@@ -1,0 +1,35 @@
+package gdn.stieglitz.rapport.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation3.runtime.NavKey
+import gdn.stieglitz.rapport.R
+import kotlinx.serialization.Serializable
+
+/** Navigation 3 keys. Every key must be @Serializable so the back stack survives process death. */
+@Serializable
+sealed interface Route : NavKey
+
+@Serializable
+data object OverviewRoute : Route
+
+@Serializable
+data object ExportRoute : Route
+
+@Serializable
+data object SettingsRoute : Route
+
+/** The three top-level destinations shown in the navigation bar or rail. */
+enum class TopLevel(val route: Route, @param:StringRes val label: Int, val icon: ImageVector) {
+    Overview(OverviewRoute, R.string.nav_overview, Icons.Outlined.Insights),
+    Export(ExportRoute, R.string.nav_export, Icons.Outlined.PictureAsPdf),
+    Settings(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
+}
+
+/** The top-level destination a back stack belongs to: its root entry. */
+fun topLevelOf(backStack: List<NavKey>): TopLevel =
+    TopLevel.entries.firstOrNull { it.route == backStack.firstOrNull() } ?: TopLevel.Overview

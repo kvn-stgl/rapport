@@ -1,0 +1,105 @@
+name: Release
+
+# Trigger: a tag like v0.2.0
+#   git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Least privilege: only the publish job can write to the repo, and it never sees the
+# signing secrets. Third-party actions are pinned to commit SHAs (Dependabot updates them).
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Signed release APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Derive version from tag
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          # Each part 0 to 99 without leading zeros, so versionCode = X*10000 + Y*100 + Z
+          # stays unique and increasing (v0.1.100 would collide with v0.2.0).
+          part='(0|[1-9][0-9]?)'
+          if [[ ! "$tag" =~ ^v${part}\.${part}\.${part}$ ]]; then
+            echo "::error::Tag '$tag' is not in the form vX.Y.Z with parts from 0 to 99"; exit 1
+          fi
+          code=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          echo "name=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version ${tag#v}, versionCode $code"
+
+      - name: Restore keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret SIGNING_KEYSTORE_BASE64 is missing (see README, section Releases)"; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - uses: ./.github/actions/setup
+
+      - name: Lint, tests, release APK and AAB
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: >
+          ./gradlew lintRelease verifyRoborazziDebug assembleRelease bundleRelease
+          -PversionName=${{ steps.version.outputs.name }}
+          -PversionCode=${{ steps.version.outputs.code }}
+
+      - name: Verify signatures and name files
+        id: files
+        run: |
+          set -euo pipefail
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          name="rapport-${{ steps.version.outputs.name }}"
+          "$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tee /dev/stderr | grep -q "jar verified"
+          cp app/build/outputs/apk/release/app-release.apk "$name.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$name.aab"
+          sha256sum "$name.apk" "$name.aab" > "$name.sha256"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: |
+            ${{ steps.files.outputs.name }}.apk
+            ${{ steps.files.outputs.name }}.aab
+            ${{ steps.files.outputs.name }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # to create the GitHub release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          files: |
+            rapport-*.apk
+            rapport-*.aab
+            rapport-*.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
