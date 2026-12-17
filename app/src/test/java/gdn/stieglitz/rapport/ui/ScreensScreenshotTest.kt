@@ -122,7 +122,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+de-h1900dp")
+    @Config(qualifiers = "+de")
     fun settings_reminder_de() = capture("settings_reminder_de") {
         SettingsContent(
             Settings(reminder = WeeklyReminder(enabled = true, time = LocalTime(18, 30))),
@@ -137,6 +137,12 @@ class ScreensScreenshotTest {
     fun settings() = capture("settings") {
         SettingsContent(Settings(maxHeartRate = 186, reportName = "Alex Example"), onChange = {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
+    }
+
+    @Test
+    @Config(qualifiers = "+de-night", fontScale = 2f)
+    fun settings_large_font_de() = capture("settings_large_font_de", dark = true) {
+        SettingsContent(Settings(reportName = "Alex Example"), onChange = {}, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
     private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})

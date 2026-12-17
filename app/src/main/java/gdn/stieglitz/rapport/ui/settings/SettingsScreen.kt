@@ -7,35 +7,32 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PrivacyTip
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,14 +43,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -64,11 +57,16 @@ import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.HeartRateZones
 import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
+import gdn.stieglitz.rapport.domain.WeeklyReminder
 import gdn.stieglitz.rapport.reminder.ReminderNotification
-import gdn.stieglitz.rapport.ui.components.SectionCard
+import gdn.stieglitz.rapport.ui.components.HintCard
+import gdn.stieglitz.rapport.ui.currentFmt
 import gdn.stieglitz.rapport.ui.onboarding.PrivacyActivity
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.toJavaDayOfWeek
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
@@ -125,13 +123,14 @@ fun SettingsContent(
     onReminder: (Boolean) -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
 ) {
+    var open by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     Column(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         val width = Modifier.widthIn(max = 720.dp).fillMaxWidth()
         Text(
@@ -139,131 +138,192 @@ fun SettingsContent(
             style = MaterialTheme.typography.headlineMedium,
             modifier = width.semantics { heading() },
         )
-        SectionCard(stringResource(R.string.settings_section_overview), width) {
-            WeekStartPicker(settings.firstDayOfWeek) { day -> onChange { it.copy(firstDayOfWeek = day) } }
-            MaxHeartRateField(settings.maxHeartRate) { bpm -> onChange { it.copy(maxHeartRate = bpm) } }
-        }
-        SectionCard(stringResource(R.string.settings_section_report), width) {
-            Text(stringResource(R.string.settings_detail_level), style = MaterialTheme.typography.labelLarge)
-            DetailLevelPicker(settings.detailLevel) { level -> onChange { it.copy(detailLevel = level) } }
-            ReportFieldPicker(settings.reportFields) { field, on ->
-                onChange { it.copy(reportFields = if (on) it.reportFields + field else it.reportFields - field) }
-            }
-            ReportNameField(settings.reportName) { name -> onChange { it.copy(reportName = name) } }
-            // The whole row toggles, so the text is the switch's label for screen readers
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_compare)) },
-                supportingContent = { Text(stringResource(R.string.settings_compare_hint)) },
-                trailingContent = { Switch(checked = settings.compareInReport, onCheckedChange = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.toggleable(value = settings.compareInReport, role = Role.Switch) { on ->
-                    onChange { it.copy(compareInReport = on) }
-                },
-            )
-        }
-        SectionCard(stringResource(R.string.reminder_title), width) {
-            ReminderSettings(
-                settings.reminder,
-                canNotify = canNotify,
-                onToggle = onReminder,
-                onChange = { reminder -> onChange { it.copy(reminder = reminder(it.reminder)) } },
-                onOpenNotificationSettings = onOpenNotificationSettings,
-            )
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SectionCard(stringResource(R.string.settings_section_appearance), width) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_dynamic_color)) },
-                    supportingContent = { Text(stringResource(R.string.settings_dynamic_color_hint)) },
-                    trailingContent = {
-                        Switch(checked = settings.dynamicColor, onCheckedChange = { on -> onChange { it.copy(dynamicColor = on) } })
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        ReportGroup(settings, width, onOpen = { open = it }, onChange = onChange)
+        Column(width, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ReminderGroup(settings.reminder, onOpen = { open = it }, onToggle = onReminder)
+            if (settings.reminder.enabled && !canNotify) {
+                HintCard(
+                    Icons.Outlined.NotificationsOff,
+                    stringResource(R.string.reminder_blocked),
+                    action = stringResource(R.string.reminder_allow),
+                    onAction = onOpenNotificationSettings,
                 )
             }
         }
-        SectionCard(stringResource(R.string.settings_section_data), width) {
-            LinkItem(Icons.Outlined.Favorite, stringResource(R.string.settings_health_connect), onOpenHealthConnect)
-            LinkItem(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_title), onOpenPrivacy)
-        }
-    }
-}
-
-@Composable
-private fun LinkItem(icon: ImageVector, text: String, onClick: () -> Unit) {
-    ListItem(
-        leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(text) },
-        trailingContent = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-    )
-}
-
-@Composable
-private fun WeekStartPicker(selected: DayOfWeek?, onSelect: (DayOfWeek?) -> Unit) {
-    val options: List<Pair<DayOfWeek?, Int>> = listOf(
-        null to R.string.settings_week_start_system,
-        DayOfWeek.MONDAY to R.string.weekday_monday,
-        DayOfWeek.SUNDAY to R.string.weekday_sunday,
-        DayOfWeek.SATURDAY to R.string.weekday_saturday,
-    )
-    Text(stringResource(R.string.settings_week_start), style = MaterialTheme.typography.labelLarge)
-    Column(Modifier.selectableGroup()) {
-        options.forEach { (day, text) ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = day == selected, onClick = { onSelect(day) }, role = Role.RadioButton)
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                RadioButton(selected = day == selected, onClick = null)
-                Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MaxHeartRateField(value: Int?, onChange: (Int?) -> Unit) {
-    // The field owns its text: stored values arrive asynchronously and must not overwrite
-    // what the user is typing. Only valid values are stored.
-    var text by rememberSaveable { mutableStateOf(value?.toString().orEmpty()) }
-    val parsed = text.toIntOrNull()
-    val valid = text.isEmpty() || parsed in Settings.MAX_HEART_RATE_RANGE
-    OutlinedTextField(
-        value = text,
-        onValueChange = { new ->
-            text = new.filter(Char::isDigit).take(3)
-            val bpm = text.toIntOrNull()
-            when {
-                text.isEmpty() -> onChange(null)
-                bpm != null && bpm in Settings.MAX_HEART_RATE_RANGE -> onChange(bpm)
-            }
-        },
-        label = { Text(stringResource(R.string.settings_max_hr)) },
-        placeholder = { Text(stringResource(R.string.settings_max_hr_default, HeartRateZones.DEFAULT_MAX_BPM)) },
-        supportingText = {
-            Text(
-                if (valid) {
-                    stringResource(R.string.settings_max_hr_hint)
-                } else {
-                    stringResource(
-                        R.string.settings_max_hr_invalid,
-                        Settings.MAX_HEART_RATE_RANGE.first,
-                        Settings.MAX_HEART_RATE_RANGE.last,
-                    )
+        TrainingGroup(settings, width, onOpen = { open = it })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SettingsGroup(
+                stringResource(R.string.settings_section_appearance),
+                width,
+                listOf {
+                    SwitchRow(
+                        Icons.Outlined.Palette,
+                        stringResource(R.string.settings_dynamic_color),
+                        stringResource(R.string.settings_dynamic_color_hint),
+                        settings.dynamicColor,
+                    ) { on -> onChange { it.copy(dynamicColor = on) } }
                 },
             )
-        },
-        isError = !valid,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
+        }
+        SettingsGroup(
+            stringResource(R.string.settings_section_data),
+            width,
+            listOf(
+                { LinkRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.settings_health_connect), onOpenHealthConnect) },
+                { LinkRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_title), onOpenPrivacy) },
+            ),
+        )
+    }
+    open?.let { dialog -> SettingsDialogs(dialog, settings, onClose = { open = null }, onChange = onChange) }
+}
+
+/** The setting being edited; its row only shows the current value. */
+private enum class SettingsDialog { DETAIL_LEVEL, REPORT_FIELDS, REPORT_NAME, REMINDER_DAY, REMINDER_TIME, WEEK_START, MAX_HEART_RATE }
+
+@Composable
+private fun ReportGroup(
+    settings: Settings,
+    modifier: Modifier,
+    onOpen: (SettingsDialog) -> Unit,
+    onChange: ((Settings) -> Settings) -> Unit,
+) {
+    val none = stringResource(R.string.settings_none)
+    val fields = ReportField.entries.filter { it in settings.reportFields }.map { stringResource(it.label) }
+    val fieldsText = fields.joinToString(stringResource(R.string.list_separator)).ifEmpty { none }
+    SettingsGroup(
+        stringResource(R.string.settings_section_report),
+        modifier,
+        listOf(
+            {
+                ValueRow(
+                    Icons.Outlined.Layers,
+                    stringResource(R.string.settings_detail_level),
+                    stringResource(settings.detailLevel.label),
+                ) { onOpen(SettingsDialog.DETAIL_LEVEL) }
+            },
+            {
+                ValueRow(Icons.Outlined.Checklist, stringResource(R.string.settings_report_fields), fieldsText) {
+                    onOpen(SettingsDialog.REPORT_FIELDS)
+                }
+            },
+            {
+                ValueRow(Icons.Outlined.Badge, stringResource(R.string.settings_report_name), settings.reportName.ifBlank { none }) {
+                    onOpen(SettingsDialog.REPORT_NAME)
+                }
+            },
+            {
+                SwitchRow(
+                    Icons.AutoMirrored.Outlined.CompareArrows,
+                    stringResource(R.string.settings_compare),
+                    stringResource(R.string.settings_compare_hint),
+                    settings.compareInReport,
+                ) { on -> onChange { it.copy(compareInReport = on) } }
+            },
+        ),
     )
 }
+
+/** Day and time appear only while the reminder is on. */
+@Composable
+private fun ReminderGroup(reminder: WeeklyReminder, onOpen: (SettingsDialog) -> Unit, onToggle: (Boolean) -> Unit) {
+    val fmt = currentFmt()
+    val rows = buildList<@Composable () -> Unit> {
+        add {
+            SwitchRow(
+                Icons.Outlined.NotificationsNone,
+                stringResource(R.string.reminder_title),
+                stringResource(R.string.reminder_hint),
+                reminder.enabled,
+                onToggle,
+            )
+        }
+        if (reminder.enabled) {
+            add {
+                ValueRow(Icons.Outlined.Today, stringResource(R.string.reminder_day), reminder.day.fullName(fmt.locale)) {
+                    onOpen(SettingsDialog.REMINDER_DAY)
+                }
+            }
+            add {
+                ValueRow(Icons.Outlined.Schedule, stringResource(R.string.reminder_time), fmt.time(reminder.time)) {
+                    onOpen(SettingsDialog.REMINDER_TIME)
+                }
+            }
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_section_reminder), rows = rows)
+}
+
+@Composable
+private fun TrainingGroup(settings: Settings, modifier: Modifier, onOpen: (SettingsDialog) -> Unit) {
+    val fmt = currentFmt()
+    SettingsGroup(
+        stringResource(R.string.settings_section_training),
+        modifier,
+        listOf(
+            {
+                ValueRow(
+                    Icons.Outlined.CalendarMonth,
+                    stringResource(R.string.settings_week_start),
+                    settings.firstDayOfWeek?.fullName(fmt.locale) ?: stringResource(R.string.settings_week_start_system),
+                ) { onOpen(SettingsDialog.WEEK_START) }
+            },
+            {
+                ValueRow(
+                    Icons.Outlined.MonitorHeart,
+                    stringResource(R.string.settings_max_hr),
+                    settings.maxHeartRate?.let { fmt.bpm(it.toLong()) }
+                        ?: stringResource(R.string.settings_max_hr_default, fmt.bpm(HeartRateZones.DEFAULT_MAX_BPM.toLong())),
+                ) { onOpen(SettingsDialog.MAX_HEART_RATE) }
+            },
+        ),
+    )
+}
+
+@Composable
+private fun SettingsDialogs(dialog: SettingsDialog, settings: Settings, onClose: () -> Unit, onChange: ((Settings) -> Settings) -> Unit) {
+    val locale = currentFmt().locale
+    fun apply(change: (Settings) -> Settings) {
+        onChange(change)
+        onClose()
+    }
+    when (dialog) {
+        SettingsDialog.DETAIL_LEVEL -> ChoiceDialog(
+            stringResource(R.string.settings_detail_level),
+            DetailLevel.entries.map { Choice(it, stringResource(it.label), stringResource(it.description)) },
+            settings.detailLevel,
+            onClose,
+        ) { level -> apply { it.copy(detailLevel = level) } }
+
+        SettingsDialog.REPORT_FIELDS -> ReportFieldsDialog(settings.reportFields, onClose) { field, on ->
+            onChange { it.copy(reportFields = if (on) it.reportFields + field else it.reportFields - field) }
+        }
+
+        SettingsDialog.REPORT_NAME -> ReportNameDialog(settings.reportName, onClose) { name -> apply { it.copy(reportName = name) } }
+
+        SettingsDialog.REMINDER_DAY -> ChoiceDialog(
+            stringResource(R.string.reminder_day),
+            DayOfWeek.entries.map { Choice(it, it.fullName(locale)) },
+            settings.reminder.day,
+            onClose,
+        ) { day -> apply { it.copy(reminder = it.reminder.copy(day = day)) } }
+
+        SettingsDialog.REMINDER_TIME -> TimeDialog(settings.reminder.time, onClose) { time ->
+            apply { it.copy(reminder = it.reminder.copy(time = time)) }
+        }
+
+        SettingsDialog.WEEK_START -> ChoiceDialog(
+            stringResource(R.string.settings_week_start),
+            listOf(Choice<DayOfWeek?>(null, stringResource(R.string.settings_week_start_system))) +
+                listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY, DayOfWeek.SATURDAY).map { Choice(it, it.fullName(locale)) },
+            settings.firstDayOfWeek,
+            onClose,
+        ) { day -> apply { it.copy(firstDayOfWeek = day) } }
+
+        SettingsDialog.MAX_HEART_RATE -> MaxHeartRateDialog(settings.maxHeartRate, onClose) { bpm -> apply { it.copy(maxHeartRate = bpm) } }
+    }
+}
+
+private fun DayOfWeek.fullName(locale: Locale): String = toJavaDayOfWeek().getDisplayName(TextStyle.FULL_STANDALONE, locale)
 
 @Composable
 internal fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) -> Unit) {
@@ -283,51 +343,8 @@ internal fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) ->
     )
 }
 
-@Composable
-private fun ReportFieldPicker(selected: Set<ReportField>, onToggle: (ReportField, Boolean) -> Unit) {
-    Text(stringResource(R.string.settings_report_fields), style = MaterialTheme.typography.labelLarge)
-    Column {
-        ReportField.entries.forEach { field ->
-            val on = field in selected
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = on, role = Role.Checkbox) { onToggle(field, it) }
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Checkbox(checked = on, onCheckedChange = null)
-                Text(stringResource(field.label), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
-    Text(
-        stringResource(R.string.settings_report_fields_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun ReportNameField(value: String, onChange: (String) -> Unit) {
-    // The field owns its text: a stored value arriving late must not overwrite newer typing
-    var text by rememberSaveable { mutableStateOf(value) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = {
-            text = it.take(Settings.REPORT_NAME_MAX_LENGTH)
-            onChange(text)
-        },
-        label = { Text(stringResource(R.string.settings_report_name)) },
-        supportingText = { Text(stringResource(R.string.settings_report_name_hint)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
 @get:StringRes
-private val ReportField.label: Int
+internal val ReportField.label: Int
     get() = when (this) {
         ReportField.ACTIVE_TIME -> R.string.kpi_time
         ReportField.DISTANCE -> R.string.kpi_distance
