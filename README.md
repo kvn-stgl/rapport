@@ -1,8 +1,16 @@
-# Rapport
+<p align="center">
+  <img src="docs/logo.svg" width="112" height="112" alt="Rapport logo">
+</p>
+
+<h1 align="center">Rapport</h1>
+
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=gdn.stieglitz.rapport">Get it on Google Play</a>
+</p>
 
 Android app that turns your activities from **Health Connect** (gym, walking, cycling, running, ...) into a clear overview and a shareable report as PDF or CSV, for any period you choose.
 
-> Status: v0.1, feature complete for a first release. See [CHANGELOG.md](CHANGELOG.md) and [docs/CONCEPT.md](docs/CONCEPT.md).
+> Status: v0.1, available on [Google Play](https://play.google.com/store/apps/details?id=gdn.stieglitz.rapport) (testing phase). See [CHANGELOG.md](CHANGELOG.md) and [docs/CONCEPT.md](docs/CONCEPT.md).
 
 <p>
   <img src="app/src/test/screenshots/overview_light.png" width="240" alt="Overview of a week">
@@ -60,12 +68,20 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 2. Under *Settings → Secrets and variables → Actions*, add the repository secrets `SIGNING_KEYSTORE_BASE64` (output of `base64 -i release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`.
 3. Tag a release: `git tag v0.1.0 && git push origin v0.1.0`. Each part is 0 to 99; `versionCode` becomes `X*10000 + Y*100 + Z`.
 
-The AAB is ready for Google Play (with Play App Signing, this keystore is the upload key). With the secret `ANDROID_PUBLISHER_CREDENTIALS` in the environment `google-play`, a tag also uploads it to the internal track and updates the store listing. The steps in the Play Console, with all form answers, are in [docs/PLAY_CONSOLE.md](docs/PLAY_CONSOLE.md).
+### Google Play
+
+The app is [on Google Play](https://play.google.com/store/apps/details?id=gdn.stieglitz.rapport); with Play App Signing, the keystore above is the upload key. The `Google Play internal track` job of the release workflow uploads the signed AAB to the internal track and updates the store listing:
+
+- Credentials: the secret `ANDROID_PUBLISHER_CREDENTIALS` (JSON key of a service account that may release to testing tracks and manage the store presence) in the environment `google-play`, which only tags `v*` may use. Without it the job is skipped.
+- Store texts, release notes and graphics: `app/src/main/play/` ([Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher) layout). The graphics are rendered by `StoreListingTest`.
+- Before each tag, update `app/src/main/play/release-notes/{de-DE,en-US}/default.txt`; the workflow refuses unchanged notes.
+- Contact details, category and the app content forms (health apps declaration, data safety) are kept in the Play Console. When the Health Connect permissions change, update the health apps declaration and [docs/PRIVACY.md](docs/PRIVACY.md) together.
+- Promotion from the internal track to closed testing and production is done by hand in the Play Console.
 
 ## Documentation
 
 - [docs/CONCEPT.md](docs/CONCEPT.md): product concept and decisions.
-- [docs/PRIVACY.md](docs/PRIVACY.md): what the app reads and where data goes; also the privacy policy for Google Play.
+- [docs/PRIVACY.md](docs/PRIVACY.md): what the app reads and where data goes; also the privacy policy for Google Play, published at https://kvn-stgl.github.io/rapport/privacy/ ([German](docs/PRIVACY.de.md)).
 - [CHANGELOG.md](CHANGELOG.md): changes per version.
 - [AGENTS.md](AGENTS.md): conventions for coding agents and contributors.
 

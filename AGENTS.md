@@ -56,7 +56,7 @@ gdn.stieglitz.rapport
 
 - Before a tag `vX.Y.Z`, update `app/src/main/play/release-notes/{de-DE,en-US}/default.txt` (Play "What's new", at most 500 characters); the release workflow refuses unchanged notes.
 - Store texts and graphics live in `app/src/main/play/`. Graphics are rendered by `StoreListingTest`; re-record them with the other screenshots when a screen changes.
-- Play Console steps and form answers: `docs/PLAY_CONSOLE.md`. Keep its Health Connect table in sync with the manifest permissions.
+- A change to the Health Connect permissions also needs `docs/PRIVACY.md`, `docs/PRIVACY.de.md` and the health apps declaration in the Play Console (the maintainer updates the latter).
 
 ## Commits
 

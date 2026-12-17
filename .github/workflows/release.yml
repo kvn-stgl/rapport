@@ -119,7 +119,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # A separate environment, so the Play credentials can be limited to tags (docs/PLAY_CONSOLE.md)
+    # A separate environment, so the Play credentials are limited to tags (README, Google Play)
     environment: google-play
     steps:
       - name: Check for Play credentials
@@ -152,7 +152,7 @@ jobs:
         if: steps.check.outputs.enabled == 'true'
         env:
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
-          # Play accepts only drafts while the app itself is still a draft (docs/PLAY_CONSOLE.md)
+          # Optional repository variable; set it to "draft" if Play refuses completed releases
           PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS }}
         run: |
           mkdir -p "$RUNNER_TEMP/bundle"

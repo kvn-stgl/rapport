@@ -5,4 +5,3 @@ theme: jekyll-theme-primer
 # Internal docs stay readable on GitHub but are not published as pages
 exclude:
   - CONCEPT.md
-  - PLAY_CONSOLE.md

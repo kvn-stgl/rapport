@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="128" height="128" role="img" aria-label="Rapport logo">
+  <!-- The launcher icon (app/src/main/res/drawable/ic_launcher_*.xml), cropped to the adaptive icon's visible area -->
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#3A2F8F"/>
+  <path fill="#FFFFFF" d="M38,30h24l10,10v34a4,4 0,0 1,-4 4h-30a4,4 0,0 1,-4 -4v-40a4,4 0,0 1,4 -4z"/>
+  <path fill="#B9AEFF" d="M62,30v8a2,2 0,0 0,2 2h8z"/>
+  <path fill="#3A2F8F" d="M41,70v-8a2,2 0,0 1,2 -2h3a2,2 0,0 1,2 2v8z"/>
+  <path fill="#3A2F8F" d="M51.5,70v-14a2,2 0,0 1,2 -2h3a2,2 0,0 1,2 2v14z"/>
+  <path fill="#FF7A59" d="M62,70v-21a2,2 0,0 1,2 -2h3a2,2 0,0 1,2 2v21z"/>
+</svg>
