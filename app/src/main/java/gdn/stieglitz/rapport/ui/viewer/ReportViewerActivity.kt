@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -53,6 +54,7 @@ import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.data.ExportFormat
 import gdn.stieglitz.rapport.ui.export.openWithOtherApp
+import gdn.stieglitz.rapport.ui.export.printPdf
 import gdn.stieglitz.rapport.ui.export.shareFile
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.IOException
@@ -136,19 +138,29 @@ private fun ReportViewer(state: ViewerState, title: String, uri: Uri, onBack: ()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val noAppText = stringResource(R.string.export_no_app)
+    val noPrintText = stringResource(R.string.export_no_print)
+    val print = {
+        if (!printPdf(context, uri)) scope.launch { snackbar.showSnackbar(noPrintText) }
+    }
     val openWith = {
         if (!openWithOtherApp(context, uri, PDF)) scope.launch { snackbar.showSnackbar(noAppText) }
     }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    // Smaller than the default and up to two lines, so a date range fits next to three actions
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
+                    IconButton(onClick = { print() }, enabled = state is ViewerState.Ready) {
+                        Icon(Icons.Outlined.Print, contentDescription = stringResource(R.string.export_print))
+                    }
                     IconButton(onClick = { openWith() }) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = stringResource(R.string.export_open_with))
                     }

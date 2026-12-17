@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## 0.2.0 (2026-12-17)
+
+- Print a PDF report directly: next to the preview and in the full screen view, through Android's print dialog.
+
 ## 0.1.1 (2026-12-17)
 
 No changes to the app.

@@ -116,7 +116,7 @@ class ScreensScreenshotTest {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
-    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
     fun export_options() = capture("export_options") {

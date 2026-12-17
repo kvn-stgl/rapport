@@ -1,1 +1,1 @@
-Rapport is now on Google Play: your workouts from Health Connect at a glance, details per workout and reports as PDF or CSV, all without internet.
+New: print reports directly. The button is next to the PDF preview and in the full screen view.

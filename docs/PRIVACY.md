@@ -12,7 +12,7 @@ Rapport reads activity data from Health Connect and turns it into reports. This 
 ## Summary
 
 - Rapport **only reads** from Health Connect. It never writes, changes or deletes health data.
-- Rapport has **no internet permission**. Health data cannot leave the device through the app, except in an export that you share or save yourself.
+- Rapport has **no internet permission**. Health data cannot leave the device through the app, except in an export that you share, save or print yourself.
 - No accounts, no analytics, no crash reporting, no ads.
 
 ## Health Connect permissions
@@ -41,13 +41,13 @@ The use of information received from Health Connect adheres to the [Health Conne
 
 - Settings (for example the first day of the week or the maximum heart rate) are stored in the app's private storage.
 - Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it.
-- Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet or by saving it to a location you pick.
+- Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet, by saving it to a location you pick, or to a printer through Android's print dialog.
 - Android backup is turned off for the app.
 - The PDF viewer of the app opens reports in an isolated process of the app, which has no access to anything else.
 
 ## Sharing
 
-Rapport shares nothing by itself. An export reaches other people or apps only when you send or save it, and the receiving app's privacy policy applies from then on.
+Rapport shares nothing by itself. An export reaches other people or apps only when you send, save or print it, and the privacy policy of the receiving app or print service applies from then on.
 
 ## Children
 

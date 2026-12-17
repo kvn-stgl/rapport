@@ -26,7 +26,7 @@
     <string name="privacy_title">Privacy</string>
     <string name="privacy_what">What Rapport reads: your exercise sessions and, if you allow it, heart rate, distance, calories, steps, speed, power and elevation from Health Connect. It never writes or deletes anything there.</string>
     <string name="privacy_where">Where the data goes: nowhere. Rapport has no internet permission, no analytics and no ads. Everything is processed on this device.</string>
-    <string name="privacy_export">Exports: a PDF or CSV is created only when you ask for it. It leaves the device only if you share or save it somewhere yourself. Temporary export files are deleted after a day.</string>
+    <string name="privacy_export">Exports: a PDF or CSV is created only when you ask for it. It leaves the device only if you share, save or print it yourself. Temporary export files are deleted after a day.</string>
     <string name="privacy_revoke">You can change or revoke the permissions at any time in the Health Connect settings.</string>
     <string name="privacy_full_policy">Full privacy policy</string>
     <string name="privacy_policy_url">https://kvn-stgl.github.io/rapport/privacy/</string>
@@ -281,6 +281,8 @@
     <string name="percent">%1$s%%</string>
     <string name="overview_share_description">Share of active time: %1$s</string>
     <string name="export_view">Full screen</string>
+    <string name="export_print">Print</string>
+    <string name="export_no_print">This phone cannot print.</string>
     <string name="export_open_with">Open in another app</string>
     <string name="export_no_app">No app on this phone can open this file.</string>
     <string name="viewer_failed">The report could not be shown.</string>

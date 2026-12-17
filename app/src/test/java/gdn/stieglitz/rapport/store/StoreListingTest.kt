@@ -116,7 +116,7 @@ class StoreListingTest {
     private val data = PeriodData(summarize(week, range, BERLIN), access, stepsWithoutWalks = false)
     private val ready = OverviewState.Ready(PeriodChoice.DEFAULT, range, today, BERLIN, data)
     private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
-    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})
 
     // ---- Icon and feature graphic --------------------------------------------------------
 

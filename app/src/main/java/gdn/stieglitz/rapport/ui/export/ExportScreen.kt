@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
@@ -123,6 +124,7 @@ fun ExportScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val fmt = currentFmt()
     val noAppText = stringResource(R.string.export_no_app)
+    val noPrintText = stringResource(R.string.export_no_print)
     val savedText = stringResource(R.string.export_saved)
     val saveFailedText = stringResource(R.string.export_save_failed)
     LaunchedEffect(saved) {
@@ -148,6 +150,11 @@ fun ExportScreen(modifier: Modifier = Modifier) {
                 onView = { d ->
                     context.startActivity(ReportViewerActivity.intent(context, container.exportFiles.uriFor(d.file), fmt.range(d.range)))
                 },
+                onPrint = { d ->
+                    if (!printPdf(context, container.exportFiles.uriFor(d.file))) {
+                        scope.launch { snackbar.showSnackbar(noPrintText) }
+                    }
+                },
                 onOpenWith = { d ->
                     if (!openWithOtherApp(context, container.exportFiles.uriFor(d.file), d.format.mimeType)) {
                         scope.launch { snackbar.showSnackbar(noAppText) }
@@ -167,6 +174,8 @@ class ExportActions(
     val onSave: (ExportResult.Done) -> Unit,
     /** Shows a PDF on the whole screen in the app. */
     val onView: (ExportResult.Done) -> Unit,
+    /** Opens the system print dialog for a PDF. */
+    val onPrint: (ExportResult.Done) -> Unit,
     /** Hands the file to the app the user prefers for its type. */
     val onOpenWith: (ExportResult.Done) -> Unit,
 )
@@ -336,10 +345,17 @@ private fun Finished(done: ExportResult.Done, actions: ExportActions) {
             )
         }
         if (done.format == ExportFormat.PDF) {
-            Button(onClick = { actions.onView(done) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Outlined.Fullscreen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                Text(stringResource(R.string.export_view))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = { actions.onView(done) }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Outlined.Fullscreen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.export_view))
+                }
+                FilledTonalButton(onClick = { actions.onPrint(done) }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Outlined.Print, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.export_print))
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

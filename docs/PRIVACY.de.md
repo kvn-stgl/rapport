@@ -12,7 +12,7 @@ Rapport liest Aktivitätsdaten aus Health Connect und macht daraus Berichte. Die
 ## Kurz gesagt
 
 - Rapport **liest nur** aus Health Connect. Die App schreibt, ändert oder löscht keine Gesundheitsdaten.
-- Rapport hat **keine Internet-Berechtigung**. Gesundheitsdaten können das Gerät über die App nicht verlassen, außer in einem Export, den du selbst teilst oder speicherst.
+- Rapport hat **keine Internet-Berechtigung**. Gesundheitsdaten können das Gerät über die App nicht verlassen, außer in einem Export, den du selbst teilst, speicherst oder druckst.
 - Keine Konten, keine Analyse, keine Absturzberichte, keine Werbung.
 
 ## Berechtigungen für Health Connect
@@ -41,13 +41,13 @@ Die Nutzung von Informationen aus Health Connect folgt der [Richtlinie zu Health
 
 - Einstellungen (zum Beispiel der erste Tag der Woche oder der Maximalpuls) liegen im privaten Speicher der App.
 - Gesundheitsdaten werden gelesen, wenn ein Bildschirm oder Bericht sie braucht, und nur im Arbeitsspeicher gehalten. Die App legt keine Kopie an.
-- Exporte (PDF, CSV) entstehen auf deinen Wunsch im privaten Cache der App und werden nach 24 Stunden gelöscht. Du entscheidest, wohin ein Export geht: über das Teilen-Menü oder durch Speichern an einem Ort deiner Wahl.
+- Exporte (PDF, CSV) entstehen auf deinen Wunsch im privaten Cache der App und werden nach 24 Stunden gelöscht. Du entscheidest, wohin ein Export geht: über das Teilen-Menü, durch Speichern an einem Ort deiner Wahl oder über den Druckdialog von Android an einen Drucker.
 - Die Android-Datensicherung ist für die App abgeschaltet.
 - Der PDF-Viewer der App öffnet Berichte in einem isolierten Prozess der App, der auf nichts anderes zugreifen kann.
 
 ## Weitergabe
 
-Rapport gibt von sich aus nichts weiter. Ein Export erreicht andere Menschen oder Apps nur, wenn du ihn sendest oder speicherst; ab dann gilt die Datenschutzerklärung der empfangenden App.
+Rapport gibt von sich aus nichts weiter. Ein Export erreicht andere Menschen oder Apps nur, wenn du ihn sendest, speicherst oder druckst; ab dann gilt die Datenschutzerklärung der empfangenden App oder des Druckdienstes.
 
 ## Kinder
 
