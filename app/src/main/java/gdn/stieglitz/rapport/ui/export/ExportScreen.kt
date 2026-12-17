@@ -1,13 +1,11 @@
 package gdn.stieglitz.rapport.ui.export
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,13 +25,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,12 +46,14 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -85,6 +88,8 @@ import gdn.stieglitz.rapport.ui.components.SectionCard
 import gdn.stieglitz.rapport.ui.currentFmt
 import gdn.stieglitz.rapport.ui.overview.PeriodPicker
 import gdn.stieglitz.rapport.ui.settings.DetailLevelPicker
+import gdn.stieglitz.rapport.ui.viewer.ReportViewerActivity
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -115,6 +120,9 @@ fun ExportScreen(modifier: Modifier = Modifier) {
         if (uri != null) vm.saveTo(uri)
     }
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val fmt = currentFmt()
+    val noAppText = stringResource(R.string.export_no_app)
     val savedText = stringResource(R.string.export_saved)
     val saveFailedText = stringResource(R.string.export_save_failed)
     LaunchedEffect(saved) {
@@ -135,27 +143,19 @@ fun ExportScreen(modifier: Modifier = Modifier) {
                 onSelectPeriod = vm::selectPeriod,
                 onOptions = vm::update,
                 onCreate = vm::create,
-                onShare = { d -> share(context, container.exportFiles.uriFor(d.file), d.format) },
+                onShare = { d -> shareFile(context, container.exportFiles.uriFor(d.file), d.format.mimeType) },
                 onSave = { d -> saveLauncher.launch(d.file.name) },
+                onView = { d ->
+                    context.startActivity(ReportViewerActivity.intent(context, container.exportFiles.uriFor(d.file), fmt.range(d.range)))
+                },
+                onOpenWith = { d ->
+                    if (!openWithOtherApp(context, container.exportFiles.uriFor(d.file), d.format.mimeType)) {
+                        scope.launch { snackbar.showSnackbar(noAppText) }
+                    }
+                },
             ),
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-    }
-}
-
-private fun share(context: Context, uri: android.net.Uri, format: ExportFormat) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = format.mimeType
-        putExtra(Intent.EXTRA_STREAM, uri)
-        // The URI must also be in the ClipData: only then does the read grant reach the
-        // system chooser (for its preview) and the app picked there
-        clipData = ClipData.newRawUri(null, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    try {
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-    } catch (_: ActivityNotFoundException) {
-        // No app can receive the file; saving still works
     }
 }
 
@@ -165,6 +165,10 @@ class ExportActions(
     val onCreate: () -> Unit,
     val onShare: (ExportResult.Done) -> Unit,
     val onSave: (ExportResult.Done) -> Unit,
+    /** Shows a PDF on the whole screen in the app. */
+    val onView: (ExportResult.Done) -> Unit,
+    /** Hands the file to the app the user prefers for its type. */
+    val onOpenWith: (ExportResult.Done) -> Unit,
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -310,6 +314,7 @@ private fun Finished(done: ExportResult.Done, actions: ExportActions) {
             style = MaterialTheme.typography.bodyMedium,
         )
         if (done.pages.isNotEmpty()) {
+            // A tap on a page opens the report in full
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 done.pages.forEachIndexed { i, page ->
                     Image(
@@ -317,7 +322,8 @@ private fun Finished(done: ExportResult.Done, actions: ExportActions) {
                         contentDescription = stringResource(R.string.export_preview_page, i + 1),
                         modifier = Modifier
                             .width(PREVIEW_WIDTH)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            .clickable(onClickLabel = stringResource(R.string.export_view)) { actions.onView(done) },
                     )
                 }
             }
@@ -329,8 +335,15 @@ private fun Finished(done: ExportResult.Done, actions: ExportActions) {
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
             )
         }
+        if (done.format == ExportFormat.PDF) {
+            Button(onClick = { actions.onView(done) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Outlined.Fullscreen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.export_view))
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { actions.onShare(done) }, modifier = Modifier.weight(1f)) {
+            FilledTonalButton(onClick = { actions.onShare(done) }, modifier = Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(stringResource(R.string.export_share))
@@ -340,6 +353,11 @@ private fun Finished(done: ExportResult.Done, actions: ExportActions) {
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(stringResource(R.string.export_save))
             }
+        }
+        TextButton(onClick = { actions.onOpenWith(done) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.export_open_with))
         }
     }
 }

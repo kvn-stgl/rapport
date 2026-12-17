@@ -276,4 +276,8 @@
     </string-array>
     <string name="percent">%1$s %%</string>
     <string name="overview_share_description">Anteil an der aktiven Zeit: %1$s</string>
+    <string name="export_view">Vollbild</string>
+    <string name="export_open_with">In anderer App öffnen</string>
+    <string name="export_no_app">Keine App auf diesem Handy kann diese Datei öffnen.</string>
+    <string name="viewer_failed">Der Bericht ließ sich nicht anzeigen.</string>
 </resources>

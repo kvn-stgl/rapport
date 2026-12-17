@@ -1,9 +1,13 @@
 package gdn.stieglitz.rapport.ui
 
+import android.content.Context
+import android.graphics.Canvas
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.core.graphics.createBitmap
+import androidx.test.core.app.ApplicationProvider
 import gdn.stieglitz.rapport.data.ExportFormat
 import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
@@ -14,8 +18,14 @@ import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
+import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
+import gdn.stieglitz.rapport.report.ReportOptions
+import gdn.stieglitz.rapport.report.buildReport
+import gdn.stieglitz.rapport.report.pdf.PdfReportRenderer
 import gdn.stieglitz.rapport.testing.BERLIN
+import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
 import gdn.stieglitz.rapport.testing.sampleWeek
 import gdn.stieglitz.rapport.ui.detail.DetailContent
@@ -30,6 +40,7 @@ import gdn.stieglitz.rapport.ui.overview.OverviewState
 import gdn.stieglitz.rapport.ui.settings.SettingsContent
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.File
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
@@ -105,7 +116,7 @@ class ScreensScreenshotTest {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
-    private val exportActions = ExportActions({}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {})
 
     @Test
     fun export_options() = capture("export_options") {
@@ -137,5 +148,44 @@ class ScreensScreenshotTest {
             ExportResult.Done(File("rapport.csv"), ExportFormat.CSV, range, 6, emptyList(), csv),
             exportActions,
         )
+    }
+
+    @Test
+    fun export_pdf_done() {
+        // Real first page of the sample report, drawn as the preview would show it
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val source = FakeActivitySource(activities = week)
+        val report = runBlocking {
+            buildReport(
+                loadPeriod(source, range, BERLIN),
+                ReportOptions(DetailLevel.STANDARD, name = "Alex Example", comment = "", filter = ActivityFilter.NONE, maxHeartRate = 190),
+                source,
+                BERLIN,
+                at("2026-12-16T09:00"),
+            )
+        }
+        val renderer = PdfReportRenderer(context.resources, Fmt(context.resources, context.resources.configuration.locales[0])) { it }
+        val layout = renderer.layout(report)
+        val count = layout.size
+        val pages = layout.mapIndexed { i, page ->
+            // 240 dp preview width at xxhdpi, as the app renders it
+            val scale = 720f / PdfReportRenderer.PAGE_WIDTH
+            createBitmap((PdfReportRenderer.PAGE_WIDTH * scale).toInt(), (PdfReportRenderer.PAGE_HEIGHT * scale).toInt()).also {
+                val canvas = Canvas(it)
+                canvas.scale(scale, scale)
+                renderer.drawPage(canvas, report, page, i, count)
+            }
+        }
+        capture("export_pdf_done") {
+            ExportContent(
+                PeriodChoice.DEFAULT,
+                range,
+                LocalDate(2026, 12, 16),
+                ExportOptions(DetailLevel.STANDARD, format = ExportFormat.PDF),
+                ActivityFilter.NONE,
+                ExportResult.Done(File("rapport.pdf"), ExportFormat.PDF, range, 6, pages, ""),
+                exportActions,
+            )
+        }
     }
 }

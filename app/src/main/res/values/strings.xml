@@ -278,4 +278,8 @@
     </string-array>
     <string name="percent">%1$s%%</string>
     <string name="overview_share_description">Share of active time: %1$s</string>
+    <string name="export_view">Full screen</string>
+    <string name="export_open_with">Open in another app</string>
+    <string name="export_no_app">No app on this phone can open this file.</string>
+    <string name="viewer_failed">The report could not be shown.</string>
 </resources>

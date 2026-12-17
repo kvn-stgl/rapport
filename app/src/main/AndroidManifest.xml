@@ -38,6 +38,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Full screen view of a created report; only opened by the app itself -->
+        <activity
+            android:name=".ui.viewer.ReportViewerActivity"
+            android:exported="false" />
+
         <!-- Privacy notice for Health Connect up to Android 13 -->
         <activity
             android:name=".ui.onboarding.PrivacyActivity"
