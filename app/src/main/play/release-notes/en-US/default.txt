@@ -1,1 +1,3 @@
-New: weekly reminder. Pick a day and time in the settings; a tap on the notification creates the report for last week.
+Fixed: the full screen view of a PDF report kept loading forever.
+
+New since 0.3.0: weekly reminder. Pick a day and time in the settings; a tap on the notification creates the report for last week.

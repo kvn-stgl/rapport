@@ -1,6 +1,7 @@
 package gdn.stieglitz.rapport
 
 import android.app.Application
+import android.os.Process
 import gdn.stieglitz.rapport.data.ExportFiles
 import gdn.stieglitz.rapport.data.HealthConnectActivitySource
 import gdn.stieglitz.rapport.data.ReportWriters
@@ -33,6 +34,9 @@ class RapportApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // androidx.pdf parses documents in an isolated process. Android creates this class there
+        // too, but without access to the app's files, so building the container would crash it.
+        if (Process.isIsolated()) return
         container = AppContainer(this)
     }
 }

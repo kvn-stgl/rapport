@@ -1,1 +1,3 @@
-Neu: wöchentliche Erinnerung. Wähle in den Einstellungen Tag und Uhrzeit; ein Tipp auf die Benachrichtigung erstellt den Bericht der letzten Woche.
+Behoben: Die Vollbildansicht eines PDF-Berichts lud endlos.
+
+Neu seit 0.3.0: wöchentliche Erinnerung. Wähle in den Einstellungen Tag und Uhrzeit; ein Tipp auf die Benachrichtigung erstellt den Bericht der letzten Woche.

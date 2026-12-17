@@ -21,8 +21,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
+// A plain Application: RapportApp plans its own, turned off reminder in the background
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class ReminderTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private var now = at("2026-12-10T12:00")

@@ -58,10 +58,14 @@ import gdn.stieglitz.rapport.ui.export.printPdf
 import gdn.stieglitz.rapport.ui.export.shareFile
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Shows a created PDF report on the whole screen, with zoom, fast scrolling and text selection
@@ -112,9 +116,14 @@ class ViewerViewModel(loader: PdfLoader, uri: Uri) : ViewModel() {
     val state: StateFlow<ViewerState> = _state
 
     init {
+        // On its own, because a sandbox process that hangs cannot be cancelled, only left behind
+        val opening = viewModelScope.async { loader.openDocument(uri) }
         viewModelScope.launch {
             _state.value = try {
-                ViewerState.Ready(loader.openDocument(uri))
+                // When the sandbox process crashes, the loader never answers
+                val document = withTimeoutOrNull(OPEN_TIMEOUT) { opening.await() }
+                if (document == null) closeWhenOpened(opening)
+                document?.let(ViewerState::Ready) ?: ViewerState.Failed
             } catch (e: CancellationException) {
                 throw e
             } catch (_: IOException) {
@@ -126,8 +135,26 @@ class ViewerViewModel(loader: PdfLoader, uri: Uri) : ViewModel() {
         }
     }
 
+    /** For a document that arrives after the error is shown. */
+    private fun closeWhenOpened(opening: Deferred<PdfDocument>) = viewModelScope.launch {
+        try {
+            opening.await().close()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            // Nothing was opened, and the error is on the screen already
+        } catch (_: RuntimeException) {
+            // As above
+        }
+    }
+
     override fun onCleared() {
         (_state.value as? ViewerState.Ready)?.document?.close()
+    }
+
+    private companion object {
+        /** Much longer than a report takes to open, even on a slow device. */
+        val OPEN_TIMEOUT = 15.seconds
     }
 }
 

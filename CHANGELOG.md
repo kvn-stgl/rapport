@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## 0.3.1 (2026-12-17)
+
+- Fixed: the full screen view of a PDF report showed a loading indicator forever (since 0.3.0). If a report really cannot be opened, the view now says so after a few seconds.
+
 ## 0.3.0 (2026-12-17)
 
 - Weekly reminder: a notification on a day and time of your choice (off by default, in the settings). A tap creates the report for last week. No health data is read in the background.
