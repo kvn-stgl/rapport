@@ -21,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Lock
@@ -60,9 +59,12 @@ import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodSummary
 import gdn.stieglitz.rapport.domain.TypeSummary
 import gdn.stieglitz.rapport.report.TypePalette
+import gdn.stieglitz.rapport.report.typeShares
 import gdn.stieglitz.rapport.ui.AppNames
 import gdn.stieglitz.rapport.ui.Fmt
+import gdn.stieglitz.rapport.ui.art.EmptyIllustration
 import gdn.stieglitz.rapport.ui.charts.DayBarChart
+import gdn.stieglitz.rapport.ui.charts.TypeRing
 import gdn.stieglitz.rapport.ui.components.HintCard
 import gdn.stieglitz.rapport.ui.components.KpiTile
 import gdn.stieglitz.rapport.ui.components.SectionCard
@@ -154,6 +156,7 @@ fun PeriodOverview(state: OverviewState.Ready, actions: OverviewActions, modifie
             }
             item(key = "types") {
                 SectionCard(stringResource(R.string.overview_by_type), Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) {
+                    TypeRingFor(summary, fmt, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
                     summary.types.forEach { TypeRow(it, summary, fmt) }
                 }
             }
@@ -270,6 +273,23 @@ private fun Kpis(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
 }
 
 @Composable
+private fun TypeRingFor(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
+    val shares = remember(summary) { typeShares(summary) }
+    // Activities without any duration: an empty ring would only say "0 min"
+    if (shares.isEmpty()) return
+    val description = shares.map { s ->
+        "${stringResource(s.type.label)} ${stringResource(R.string.percent, fmt.decimal(s.share * 100.0, 0))}"
+    }.joinToString()
+    TypeRing(
+        shares,
+        value = fmt.duration(summary.totalDuration),
+        label = stringResource(R.string.kpi_time),
+        description = stringResource(R.string.overview_share_description, description),
+        modifier = modifier,
+    )
+}
+
+@Composable
 private fun Legend(types: List<ActivityType>) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         types.sortedBy { it.ordinal }.forEach { type ->
@@ -369,7 +389,7 @@ private fun EmptyPeriod(filtered: Boolean, onClearFilter: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Icons.Outlined.EventBusy, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(48.dp))
+        EmptyIllustration(Modifier.widthIn(max = 240.dp))
         Text(stringResource(if (filtered) R.string.empty_filtered else R.string.empty_period), style = MaterialTheme.typography.bodyLarge)
         if (filtered) TextButton(onClick = onClearFilter) { Text(stringResource(R.string.action_clear_filter)) }
     }

@@ -276,4 +276,6 @@
         <item>Recorded by</item>
         <item>Notes</item>
     </string-array>
+    <string name="percent">%1$s%%</string>
+    <string name="overview_share_description">Share of active time: %1$s</string>
 </resources>

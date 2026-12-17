@@ -4,13 +4,16 @@ import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.TextPaint
+import androidx.core.graphics.withTranslation
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
@@ -21,6 +24,7 @@ import gdn.stieglitz.rapport.report.ActivityDetail
 import gdn.stieglitz.rapport.report.ChartScale
 import gdn.stieglitz.rapport.report.Report
 import gdn.stieglitz.rapport.report.TypePalette
+import gdn.stieglitz.rapport.report.typeShares
 import gdn.stieglitz.rapport.ui.Fmt
 import gdn.stieglitz.rapport.ui.label
 import java.io.OutputStream
@@ -111,6 +115,7 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
             add(Heading(resources.getString(R.string.overview_per_day)))
             add(DayChartBlock(report))
             add(Heading(resources.getString(R.string.overview_by_type)))
+            if (typeShares(report.summary).isNotEmpty()) add(RingBlock(report))
             val typeHeader = TableRow(typeColumns, typeHeaderCells(), header = true)
             add(typeHeader)
             report.summary.types.forEach { t ->
@@ -240,12 +245,49 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
             add(resources.getString(R.string.report_generated, fmt.day(generated.date), fmt.time(report.generatedAt, report.zone)) to small)
         }
 
-        override fun measure(width: Float) = lines.sumOf { (t, p) -> textHeight(t, p, width).toDouble() + 3 }.toFloat() + 14f
+        /** Text keeps clear of the logo mark in the top right corner. */
+        private fun textWidth(width: Float) = width - LOGO - 12
+
+        override fun measure(width: Float) =
+            maxOf(lines.sumOf { (t, p) -> textHeight(t, p, textWidth(width)).toDouble() + 3 }.toFloat(), LOGO) + 14f
 
         override fun draw(canvas: Canvas, x: Float, y: Float, width: Float) {
             var cy = y
-            lines.forEach { (t, p) -> cy += canvas.drawText(t, p, x, cy, width) + 3 }
-            canvas.drawLine(x, cy + 6, x + width, cy + 6, line(ACCENT, 1.5f))
+            lines.forEach { (t, p) -> cy += canvas.drawText(t, p, x, cy, textWidth(width)) + 3 }
+            cy = maxOf(cy, y + LOGO)
+            drawLogo(canvas, x + width - LOGO, y)
+            // A rule that fades from the accent into the coral of the logo
+            val rule = fill(ACCENT).apply {
+                shader = LinearGradient(x, 0f, x + width, 0f, ACCENT, CORAL, Shader.TileMode.CLAMP)
+            }
+            canvas.drawRoundRect(RectF(x, cy + 5, x + width, cy + 7.5f), 1.25f, 1.25f, rule)
+        }
+
+        /** The app's mark, as on the launcher icon: a sheet with three rising bars. */
+        private fun drawLogo(canvas: Canvas, left: Float, top: Float) {
+            val s = LOGO / 108f
+            canvas.drawRoundRect(RectF(left, top, left + LOGO, top + LOGO), 8f, 8f, fill(ACCENT))
+            canvas.withTranslation(left, top) {
+                scale(s, s)
+                drawPath(
+                    Path().apply {
+                        moveTo(38f, 30f)
+                        lineTo(62f, 30f)
+                        lineTo(72f, 40f)
+                        lineTo(72f, 74f)
+                        quadTo(72f, 78f, 68f, 78f)
+                        lineTo(38f, 78f)
+                        quadTo(34f, 78f, 34f, 74f)
+                        lineTo(34f, 34f)
+                        quadTo(34f, 30f, 38f, 30f)
+                        close()
+                    },
+                    fill(Color.WHITE),
+                )
+                drawRoundRect(RectF(41f, 60f, 48f, 70f), 2f, 2f, fill(ACCENT))
+                drawRoundRect(RectF(51.5f, 54f, 58.5f, 70f), 2f, 2f, fill(ACCENT))
+                drawRoundRect(RectF(62f, 47f, 69f, 70f), 2f, 2f, fill(CORAL))
+            }
         }
     }
 
@@ -429,6 +471,56 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         }
     }
 
+    /** Ring chart of the time per type, with the shares listed beside it. */
+    private inner class RingBlock(report: Report) : Block {
+        private val shares = typeShares(report.summary)
+        private val total = fmt.duration(report.summary.totalDuration)
+        private val totalLabel = resources.getString(R.string.kpi_time)
+
+        // Not alone at the bottom of a page, apart from the table it illustrates
+        override val keepWithNext = true
+
+        private fun listWidth(width: Float) = minOf(width - RING - 28, 200f)
+
+        /** Long names wrap, so each row is as tall as its label, at least [RING_ROW]. */
+        private fun rowHeights(width: Float) =
+            shares.map { maxOf(RING_ROW, textHeight(resources.getString(it.type.label), body, listWidth(width) - 60) + 4) }
+
+        override fun measure(width: Float) = maxOf(RING, rowHeights(width).sum()) + 14f
+
+        override fun draw(canvas: Canvas, x: Float, y: Float, width: Float) {
+            val stroke = RING * 0.15f
+            val oval = RectF(x + stroke / 2, y + 4 + stroke / 2, x + RING - stroke / 2, y + 4 + RING - stroke / 2)
+            canvas.drawArc(oval, 0f, 360f, false, line(TILE, stroke))
+            val gap = if (shares.size > 1) 2f else 0f
+            var start = -90f
+            shares.forEach { s ->
+                val sweep = 360f * s.share
+                canvas.drawArc(oval, start + gap / 2, (sweep - gap).coerceAtLeast(0.1f), false, line(TypePalette.argb(s.type), stroke))
+                start += sweep
+            }
+            val inner = RING - 2 * stroke - 8
+            val cx = x + (RING - inner) / 2
+            val valueHeight = textHeight(total, h3, inner)
+            val labelHeight = textHeight(totalLabel, small, inner)
+            val top = y + 4 + (RING - valueHeight - labelHeight) / 2
+            canvas.drawText(total, h3, cx, top, inner, Layout.Alignment.ALIGN_CENTER)
+            canvas.drawText(totalLabel, small, cx, top + valueHeight, inner, Layout.Alignment.ALIGN_CENTER)
+
+            val listX = x + RING + 28
+            val listWidth = listWidth(width)
+            val rows = rowHeights(width)
+            var ly = y + 4 + maxOf(0f, (RING - rows.sum()) / 2)
+            shares.forEachIndexed { i, s ->
+                canvas.drawCircle(listX + 4, ly + body.textSize * 0.55f, 4f, fill(TypePalette.argb(s.type)))
+                canvas.drawText(resources.getString(s.type.label), body, listX + 14, ly, listWidth - 60)
+                val percent = resources.getString(R.string.percent, fmt.decimal(s.share * 100.0, 0))
+                canvas.drawText(percent, bodyBold, listX, ly, listWidth, Layout.Alignment.ALIGN_OPPOSITE)
+                ly += rows[i]
+            }
+        }
+    }
+
     private inner class HeartRateBlock(private val detail: ActivityDetail, private val maxBpm: Int) : Block {
         override val keepWithNext = true
 
@@ -509,6 +601,9 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         private const val SWATCH = 10f
         private const val LEGEND_INDENT = 34f
         private const val LEGEND_ROW = 14f
+        private const val LOGO = 30f
+        private const val RING = 92f
+        private const val RING_ROW = 16f
 
         /** Shown for a missing value; a plain hyphen, readable in every font. */
         private const val DASH = "-"
@@ -517,6 +612,7 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         private const val TEXT = 0xFF1C1B1F.toInt()
         private const val MUTED = 0xFF5F5C66.toInt()
         private const val ACCENT = 0xFF4F46B8.toInt()
+        private const val CORAL = 0xFFFF7A59.toInt()
         private const val TILE = 0xFFEFEDF8.toInt()
         private const val GRID = 0xFFD9D7E0.toInt()
     }

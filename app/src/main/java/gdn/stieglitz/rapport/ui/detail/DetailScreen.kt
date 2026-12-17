@@ -1,5 +1,6 @@
 package gdn.stieglitz.rapport.ui.detail
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -129,28 +134,43 @@ private fun Header(activity: Activity, state: DetailState.Ready, fmt: Fmt, modif
     val context = LocalContext.current
     val appNames = remember(context) { AppNames(context.packageManager) }
     val color = Color(TypePalette.argb(activity.type))
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Icon(activity.type.icon, contentDescription = null, tint = color, modifier = Modifier.size(28.dp))
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    // A wash of the type color with rings in the corner: the activity's own "cover"
+    val background = Brush.linearGradient(listOf(lerp(surface, color, 0.30f), lerp(surface, color, 0.06f)))
+    Box(modifier.clip(MaterialTheme.shapes.extraLarge).background(background)) {
+        Canvas(Modifier.matchParentSize()) {
+            val center = Offset(size.width, 0f)
+            listOf(0.9f, 0.65f, 0.4f).forEachIndexed { i, r ->
+                drawCircle(color.copy(alpha = 0.10f + i * 0.04f), size.height * r, center, style = Stroke(size.height * 0.06f))
+            }
         }
-        Column {
-            Text(stringResource(activity.type.label), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(
-                    R.string.detail_when,
-                    fmt.longDay(activity.day(state.zone)),
-                    fmt.time(activity.start, state.zone),
-                    fmt.time(activity.end, state.zone),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            activity.sourceApp?.let {
+        Row(
+            Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Box(Modifier.size(56.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                Icon(activity.type.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(activity.type.label), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    stringResource(R.string.detail_recorded_by, appNames.nameOf(it)),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.outline,
+                    stringResource(
+                        R.string.detail_when,
+                        fmt.longDay(activity.day(state.zone)),
+                        fmt.time(activity.start, state.zone),
+                        fmt.time(activity.end, state.zone),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                activity.sourceApp?.let {
+                    Text(
+                        stringResource(R.string.detail_recorded_by, appNames.nameOf(it)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

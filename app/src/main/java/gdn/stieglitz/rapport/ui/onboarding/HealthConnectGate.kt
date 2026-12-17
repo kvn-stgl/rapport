@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -35,17 +34,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.SourceAvailability
+import gdn.stieglitz.rapport.ui.art.ConnectIllustration
 
 /** First-run screen: what the app reads and why, then the Health Connect permission dialog. */
 @Composable
 fun ConnectScreen(onConnect: () -> Unit, onOpenSettings: () -> Unit, showSettingsLink: Boolean, modifier: Modifier = Modifier) {
     CenteredColumn(modifier) {
-        Icon(
-            Icons.Outlined.Favorite,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp),
-        )
+        ConnectIllustration(Modifier.widthIn(max = 320.dp))
         Text(
             stringResource(R.string.connect_title),
             style = MaterialTheme.typography.headlineMedium,

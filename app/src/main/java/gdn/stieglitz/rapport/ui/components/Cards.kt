@@ -1,12 +1,16 @@
 package gdn.stieglitz.rapport.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -17,6 +21,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,25 +49,40 @@ fun SectionCard(title: String?, modifier: Modifier = Modifier, content: @Composa
     }
 }
 
-/** One key figure: a big value with a label. */
+/** One key figure: a big value with a label, on a soft gradient with its icon as a watermark. */
 @Composable
 fun KpiTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val background = Brush.linearGradient(listOf(c.primaryContainer, lerp(c.primaryContainer, c.tertiaryContainer, 0.45f)))
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
-            // Shrinks instead of clipping when the value is long or the font size large
-            Text(
-                value,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
+        Box(Modifier.background(background)) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = c.onPrimaryContainer.copy(alpha = 0.07f),
+                modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 14.dp).size(84.dp).rotate(-12f),
             )
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(c.surfaceContainerLowest.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                }
+                // Shrinks instead of clipping when the value is long or the font size large
+                Text(
+                    value,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.onPrimaryContainer,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
+                )
+                Text(label, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
+            }
         }
     }
 }

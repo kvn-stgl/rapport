@@ -274,4 +274,6 @@
         <item>Aufgezeichnet von</item>
         <item>Notizen</item>
     </string-array>
+    <string name="percent">%1$s %%</string>
+    <string name="overview_share_description">Anteil an der aktiven Zeit: %1$s</string>
 </resources>
