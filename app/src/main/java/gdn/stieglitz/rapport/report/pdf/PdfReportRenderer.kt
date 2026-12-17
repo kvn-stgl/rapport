@@ -13,12 +13,14 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.TextPaint
+import androidx.annotation.StringRes
 import androidx.core.graphics.withTranslation
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.HeartRateZones
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.day
 import gdn.stieglitz.rapport.report.ActivityDetail
 import gdn.stieglitz.rapport.report.ChartScale
@@ -112,23 +114,28 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
             add(TextBlock(resources.getString(R.string.empty_period), body))
             return@buildList
         }
+        val fields = report.fields
+        // Both charts show nothing but the active time
+        val charts = ReportField.ACTIVE_TIME in fields
         if (report.level != DetailLevel.COMPACT) {
-            add(Heading(resources.getString(R.string.overview_per_day)))
-            add(DayChartBlock(report))
+            if (charts) {
+                add(Heading(resources.getString(R.string.overview_per_day)))
+                add(DayChartBlock(report))
+            }
             add(Heading(resources.getString(R.string.overview_by_type)))
-            if (typeShares(report.summary).isNotEmpty()) add(RingBlock(report))
-            val typeHeader = TableRow(typeColumns, typeHeaderCells(), header = true)
+            if (charts && typeShares(report.summary).isNotEmpty()) add(RingBlock(report))
+            val typeHeader = typeTable.row(typeHeaderCells(), fields, header = true)
             add(typeHeader)
             report.summary.types.forEach { t ->
                 add(
-                    TableRow(
-                        typeColumns,
+                    typeTable.row(
                         listOf(
                             resources.getString(t.type.label),
                             fmt.integer(t.count.toLong()),
                             fmt.duration(t.totalDuration),
                             t.totalDistanceMeters?.let(fmt::distance) ?: DASH,
                         ),
+                        fields,
                         repeat = typeHeader,
                         swatch = TypePalette.argb(t.type),
                     ),
@@ -136,10 +143,10 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
             }
         }
         add(Heading(resources.getString(R.string.report_activities)))
-        val header = TableRow(activityColumns, activityHeaderCells(), header = true)
+        val header = activityTable.row(activityHeaderCells(), fields, header = true)
         add(header)
         report.summary.activities.forEach { a ->
-            add(TableRow(activityColumns, activityCells(a, report), repeat = header, swatch = TypePalette.argb(a.type)))
+            add(activityTable.row(activityCells(a, report), fields, repeat = header, swatch = TypePalette.argb(a.type)))
         }
         if (report.level == DetailLevel.DETAILED) {
             if (report.heartRateIncomplete) add(TextBlock(resources.getString(R.string.report_heart_rate_incomplete), small, after = 8f))
@@ -163,17 +170,17 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         )
         // Heading, figures, curve and zones of one activity stay on one page
         val hasHeartRate = !detail.heartRate.isEmpty
-        add(TextBlock(metricsLine(a), body, after = 12f, keepWithNext = hasHeartRate))
+        add(TextBlock(metricsLine(a, report.fields), body, after = 12f, keepWithNext = hasHeartRate))
         if (hasHeartRate) {
             add(HeartRateBlock(detail, report.maxHeartRate))
-            add(ZonesBlock(detail.zones))
+            add(ZonesBlock(detail.zones, showTime = ReportField.ACTIVE_TIME in report.fields))
         }
         detail.exercises.forEach { e ->
             val name = e.exercise?.let { resources.getString(it.label) } ?: resources.getString(R.string.detail_unnamed_exercise)
             val parts = buildList {
                 add(resources.getQuantityString(R.plurals.sets, e.sets, e.sets))
                 if (e.repetitions > 0) add(resources.getQuantityString(R.plurals.repetitions, e.repetitions, e.repetitions))
-                add(fmt.duration(e.duration))
+                if (ReportField.ACTIVE_TIME in report.fields) add(fmt.duration(e.duration))
             }
             add(TextBlock("$name: ${parts.joinToString(SEPARATOR)}", body, after = 2f))
         }
@@ -184,12 +191,14 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
     private fun activityTitle(a: Activity): String =
         a.title?.let { "${resources.getString(a.type.label)}: $it" } ?: resources.getString(a.type.label)
 
-    private fun metricsLine(a: Activity): String {
+    private fun metricsLine(a: Activity, fields: Set<ReportField>): String {
         val m = a.metrics
         return listOfNotNull(
-            "${resources.getString(R.string.kpi_time)} ${fmt.duration(a.duration)}",
-            m.distanceMeters?.let { "${resources.getString(R.string.kpi_distance)} ${fmt.distance(it)}" },
-            m.kcal?.let { "${resources.getString(R.string.kpi_calories)} ${fmt.kcal(it)}" },
+            "${resources.getString(R.string.kpi_time)} ${fmt.duration(a.duration)}".takeIf { ReportField.ACTIVE_TIME in fields },
+            m.distanceMeters?.takeIf {
+                ReportField.DISTANCE in fields
+            }?.let { "${resources.getString(R.string.kpi_distance)} ${fmt.distance(it)}" },
+            m.kcal?.takeIf { ReportField.CALORIES in fields }?.let { "${resources.getString(R.string.kpi_calories)} ${fmt.kcal(it)}" },
             m.avgHeartRate?.let { "${resources.getString(R.string.detail_avg_hr)} ${fmt.bpm(it)}" },
             m.maxHeartRate?.let { "${resources.getString(R.string.detail_max_hr)} ${fmt.bpm(it)}" },
             m.steps?.let { "${resources.getString(R.string.data_steps)} ${fmt.integer(it)}" },
@@ -199,7 +208,30 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         ).joinToString(SEPARATOR)
     }
 
-    private val activityColumns = floatArrayOf(0.17f, 0.10f, 0.27f, 0.13f, 0.12f, 0.11f, 0.10f)
+    /**
+     * Column widths as shares of the table. Columns of hidden [fields] (null: always shown) are
+     * left out, and the column [flexible] gets their width.
+     */
+    private inner class Table(private val widths: List<Float>, private val fields: List<ReportField?>, private val flexible: Int) {
+        fun row(
+            cells: List<String>,
+            shown: Set<ReportField>,
+            header: Boolean = false,
+            repeat: TableRow? = null,
+            swatch: Int? = null,
+        ): TableRow {
+            val visible = widths.indices.filter { i -> fields[i]?.let { it in shown } ?: true }
+            val freed = widths.sum() - visible.sumOf { widths[it].toDouble() }.toFloat()
+            val columns = visible.map { if (it == flexible) widths[it] + freed else widths[it] }
+            return TableRow(columns.toFloatArray(), visible.map(cells::get), header, repeat, swatch)
+        }
+    }
+
+    private val activityTable = Table(
+        listOf(0.17f, 0.10f, 0.27f, 0.13f, 0.12f, 0.11f, 0.10f),
+        listOf(null, null, null, ReportField.ACTIVE_TIME, ReportField.DISTANCE, ReportField.CALORIES, null),
+        flexible = 2,
+    )
 
     private fun activityHeaderCells() = listOf(
         resources.getString(R.string.report_col_date),
@@ -221,7 +253,11 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         a.metrics.avgHeartRate?.toString() ?: DASH,
     )
 
-    private val typeColumns = floatArrayOf(0.46f, 0.16f, 0.2f, 0.18f)
+    private val typeTable = Table(
+        listOf(0.46f, 0.16f, 0.2f, 0.18f),
+        listOf(null, null, ReportField.ACTIVE_TIME, ReportField.DISTANCE),
+        flexible = 0,
+    )
 
     private fun typeHeaderCells() = listOf(
         resources.getString(R.string.report_col_activity),
@@ -292,20 +328,27 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         }
     }
 
-    private inner class KpiBlock(private val report: Report) : Block {
-        private val tiles: List<Pair<String, String>> = with(report.summary) {
-            listOf(
-                resources.getQuantityString(R.plurals.kpi_activities, count) to fmt.integer(count.toLong()),
-                resources.getString(R.string.kpi_time) to fmt.duration(totalDuration),
-                resources.getString(R.string.kpi_distance) to (totalDistanceMeters?.let(fmt::distance) ?: DASH),
-                resources.getString(R.string.kpi_calories) to (totalKcal?.let(fmt::kcal) ?: DASH),
-            )
-        }
+    /** [change] is against the period before; null without a comparison. */
+    private class Tile(val label: String, val value: String, val change: String?)
 
-        /** Changes against the period before, in the order of the tiles; empty without a comparison. */
-        private val changes: List<String?> = report.comparison?.let { c ->
-            listOf(fmt.change(c.count)) + listOf(c.durationPercent, c.distancePercent, c.kcalPercent).map { it?.let(fmt::changePercent) }
-        }.orEmpty()
+    private inner class KpiBlock(private val report: Report) : Block {
+        private val tiles: List<Tile> = buildList {
+            val summary = report.summary
+            val c = report.comparison
+            fun add(field: ReportField, @StringRes label: Int, value: String, percent: Int?) {
+                if (field in report.fields) add(Tile(resources.getString(label), value, percent?.let(fmt::changePercent)))
+            }
+            add(
+                Tile(
+                    resources.getQuantityString(R.plurals.kpi_activities, summary.count),
+                    fmt.integer(summary.count.toLong()),
+                    c?.let { fmt.change(it.count) },
+                ),
+            )
+            add(ReportField.ACTIVE_TIME, R.string.kpi_time, fmt.duration(summary.totalDuration), c?.durationPercent)
+            add(ReportField.DISTANCE, R.string.kpi_distance, summary.totalDistanceMeters?.let(fmt::distance) ?: DASH, c?.distancePercent)
+            add(ReportField.CALORIES, R.string.kpi_calories, summary.totalKcal?.let(fmt::kcal) ?: DASH, c?.kcalPercent)
+        }
         private val caption = report.comparison?.let(fmt::comparedWith)
         private val tileHeight = if (caption == null) 46f else 58f
 
@@ -313,13 +356,15 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
 
         override fun draw(canvas: Canvas, x: Float, y: Float, width: Float) {
             val gap = 8f
-            val w = (width - gap * 3) / 4
-            tiles.forEachIndexed { i, (label, value) ->
+            // A single tile across the whole page would look empty
+            val columns = tiles.size.coerceAtLeast(2)
+            val w = (width - gap * (columns - 1)) / columns
+            tiles.forEachIndexed { i, tile ->
                 val left = x + i * (w + gap)
                 canvas.drawRoundRect(RectF(left, y, left + w, y + tileHeight), 8f, 8f, fill(TILE))
-                canvas.drawText(value, kpiValue, left + 10, y + 8, w - 20)
-                canvas.drawText(label, small, left + 10, y + 29, w - 20)
-                changes.getOrNull(i)?.let { canvas.drawText(it, kpiChange, left + 10, y + 41, w - 20) }
+                canvas.drawText(tile.value, kpiValue, left + 10, y + 8, w - 20)
+                canvas.drawText(tile.label, small, left + 10, y + 29, w - 20)
+                tile.change?.let { canvas.drawText(it, kpiChange, left + 10, y + 41, w - 20) }
             }
             caption?.let { canvas.drawText(it, small, x, y + tileHeight + 6, width) }
         }
@@ -561,7 +606,8 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         }
     }
 
-    private inner class ZonesBlock(private val zones: List<Duration>) : Block {
+    /** Without [showTime] the zones show their share, as their minutes add up to the active time. */
+    private inner class ZonesBlock(private val zones: List<Duration>, private val showTime: Boolean) : Block {
         override fun measure(width: Float) = 22f
 
         override fun draw(canvas: Canvas, x: Float, y: Float, width: Float) {
@@ -573,7 +619,14 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
                 val share = if (total.isPositive()) (zones[zone] / total).toFloat() else 0f
                 canvas.drawRoundRect(RectF(left, y + 2, left + w, y + 6), 2f, 2f, fill(GRID))
                 canvas.drawRoundRect(RectF(left, y + 2, left + w * share, y + 6), 2f, 2f, fill(TypePalette.zones[zone]))
-                canvas.drawText(resources.getString(R.string.report_zone_time, zone, fmt.duration(zones[zone])), small, left, y + 8, w)
+                val value = if (showTime) {
+                    fmt.duration(
+                        zones[zone],
+                    )
+                } else {
+                    resources.getString(R.string.percent, fmt.decimal(share * 100.0, 0))
+                }
+                canvas.drawText(resources.getString(R.string.report_zone_time, zone, value), small, left, y + 8, w)
             }
         }
     }

@@ -2,6 +2,7 @@ package gdn.stieglitz.rapport.report
 
 import gdn.stieglitz.rapport.domain.ActivityMetrics
 import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.activity
 import kotlin.time.Duration.Companion.minutes
@@ -38,6 +39,14 @@ class CsvWriterTest {
     fun `comma format uses dots and quotes values with commas`() {
         val row = rows(CsvFormat.forDecimalComma(false), run)[1]
         assertEquals("2026-12-08,07:30,08:04,running,\"Morning, easy\",34,6.12,403,148,171,,,App(com.example.watch),", row)
+    }
+
+    @Test
+    fun `hidden figures lose their column, in the header too`() {
+        val text = CsvWriter(CsvFormat.forDecimalComma(false), labels).write(listOf(run), BERLIN, setOf(ReportField.DISTANCE))
+        val (header, row) = text.removePrefix("\uFEFF").split("\r\n")
+        assertEquals("c1,c2,c3,c4,c5,c7,c9,c10,c11,c12,c13,c14", header)
+        assertEquals("2026-12-08,07:30,08:04,running,\"Morning, easy\",6.12,148,171,,,App(com.example.watch),", row)
     }
 
     @Test

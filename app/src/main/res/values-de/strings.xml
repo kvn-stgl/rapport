@@ -198,6 +198,8 @@
     <string name="settings_max_hr_default">%1$d (Standard)</string>
     <string name="settings_max_hr_hint">Grundlage der Pulszonen.</string>
     <string name="settings_max_hr_invalid">Gib einen Wert von %1$d bis %2$d ein.</string>
+    <string name="settings_report_fields">Werte im Bericht</string>
+    <string name="settings_report_fields_hint">Für PDF und CSV. Ohne aktive Zeit entfallen im PDF auch die Diagramme. Beginn und Ende bleiben stehen.</string>
     <string name="settings_report_name">Name im Bericht</string>
     <string name="settings_report_name_hint">Optional, erscheint im Kopf des Berichts.</string>
     <string name="detail_level_compact">Kompakt</string>

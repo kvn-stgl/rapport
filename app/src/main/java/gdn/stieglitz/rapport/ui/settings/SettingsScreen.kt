@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -61,6 +62,7 @@ import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.HeartRateZones
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.reminder.ReminderNotification
 import gdn.stieglitz.rapport.ui.components.SectionCard
@@ -144,6 +146,9 @@ fun SettingsContent(
         SectionCard(stringResource(R.string.settings_section_report), width) {
             Text(stringResource(R.string.settings_detail_level), style = MaterialTheme.typography.labelLarge)
             DetailLevelPicker(settings.detailLevel) { level -> onChange { it.copy(detailLevel = level) } }
+            ReportFieldPicker(settings.reportFields) { field, on ->
+                onChange { it.copy(reportFields = if (on) it.reportFields + field else it.reportFields - field) }
+            }
             ReportNameField(settings.reportName) { name -> onChange { it.copy(reportName = name) } }
             // The whole row toggles, so the text is the switch's label for screen readers
             ListItem(
@@ -279,6 +284,32 @@ internal fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) ->
 }
 
 @Composable
+private fun ReportFieldPicker(selected: Set<ReportField>, onToggle: (ReportField, Boolean) -> Unit) {
+    Text(stringResource(R.string.settings_report_fields), style = MaterialTheme.typography.labelLarge)
+    Column {
+        ReportField.entries.forEach { field ->
+            val on = field in selected
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = on, role = Role.Checkbox) { onToggle(field, it) }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Checkbox(checked = on, onCheckedChange = null)
+                Text(stringResource(field.label), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.settings_report_fields_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
 private fun ReportNameField(value: String, onChange: (String) -> Unit) {
     // The field owns its text: a stored value arriving late must not overwrite newer typing
     var text by rememberSaveable { mutableStateOf(value) }
@@ -294,6 +325,14 @@ private fun ReportNameField(value: String, onChange: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+@get:StringRes
+private val ReportField.label: Int
+    get() = when (this) {
+        ReportField.ACTIVE_TIME -> R.string.kpi_time
+        ReportField.DISTANCE -> R.string.kpi_distance
+        ReportField.CALORIES -> R.string.kpi_calories
+    }
 
 @get:StringRes
 val DetailLevel.label: Int

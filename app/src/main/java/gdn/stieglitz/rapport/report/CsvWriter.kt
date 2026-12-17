@@ -2,6 +2,7 @@ package gdn.stieglitz.rapport.report
 
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.day
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -20,15 +21,18 @@ import kotlinx.datetime.toLocalDateTime
  */
 class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
 
-    fun write(activities: List<Activity>, zone: TimeZone): String = buildString {
+    /** Columns of figures that are not in [fields] are left out. */
+    fun write(activities: List<Activity>, zone: TimeZone, fields: Set<ReportField> = ReportField.ALL): String = buildString {
+        fun List<String>.shown() = filterIndexed { i, _ -> COLUMN_FIELDS[i]?.let { it in fields } ?: true }
         // A BOM makes Excel read UTF-8 (umlauts) correctly; other tools ignore it
         append('\uFEFF')
-        appendRow(labels.header)
-        activities.sortedBy { it.start }.forEach { appendRow(row(it, zone)) }
+        appendRow(labels.header.shown())
+        activities.sortedBy { it.start }.forEach { appendRow(row(it, zone).shown()) }
     }
 
     private fun row(a: Activity, zone: TimeZone): List<String> {
         val m = a.metrics
+        // Positions matter for the header and COLUMN_FIELDS
         return listOf(
             a.day(zone).toString(),
             a.start.toLocalDateTime(zone).time.hhmm(),
@@ -76,6 +80,9 @@ class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
 
     private companion object {
         val FORMULA_START = setOf('=', '+', '-', '@', '\t', '\r')
+
+        /** Columns the user can leave out, by position. */
+        val COLUMN_FIELDS = mapOf(5 to ReportField.ACTIVE_TIME, 6 to ReportField.DISTANCE, 7 to ReportField.CALORIES)
     }
 }
 

@@ -200,6 +200,8 @@
     <string name="settings_max_hr_default">%1$d (default)</string>
     <string name="settings_max_hr_hint">Used for the heart rate zones.</string>
     <string name="settings_max_hr_invalid">Enter a value from %1$d to %2$d.</string>
+    <string name="settings_report_fields">Figures in the report</string>
+    <string name="settings_report_fields_hint">For PDF and CSV. Without the active time, the PDF has no charts either. Start and end times stay.</string>
     <string name="settings_report_name">Name in the report</string>
     <string name="settings_report_name_hint">Optional, shown in the report header.</string>
     <string name="detail_level_compact">Compact</string>

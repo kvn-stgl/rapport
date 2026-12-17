@@ -60,7 +60,7 @@
    - Detail level: **Compact** (key figures and a table of all sessions), **Standard** (plus the chart per day and the breakdown by type), **Detailed** (plus a section per session with heart rate curve, zones and exercises; a section never splits across pages).
    - Name from the settings and an optional comment in the header.
    - Format, preview (rendered PDF pages, first CSV lines), then share or save.
-6. **Settings:** first day of the week, units, maximum heart rate for zones, default detail level, theme.
+6. **Settings:** first day of the week, units, maximum heart rate for zones, default detail level, which figures a report contains (active time, distance, calories), theme.
 
 **Export formats:** PDF (A4, drawn with `PdfDocument`, same chart models as the app) and CSV (one row per session, for Excel and Sheets). The CSV follows the spreadsheet conventions of the app language: comma and decimal point, or semicolon and decimal comma (German Excel). Dates are ISO, the file starts with a UTF-8 byte order mark, and cells that a spreadsheet would run as a formula are prefixed with an apostrophe. Later: GPX per session, HTML/Markdown, JSON.
 

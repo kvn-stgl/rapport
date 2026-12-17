@@ -114,9 +114,9 @@ class ExportViewModel(
         }
     }
 
-    /** Runs after the fields below exist: a report made with the other choice must not be shared by mistake. */
-    private fun dropResultWhenComparisonChanges() = viewModelScope.launch {
-        settings.map { it.compareInReport }.distinctUntilChanged().drop(1).collect {
+    /** Runs after the fields below exist: a report made with other contents must not be shared by mistake. */
+    private fun dropResultWhenContentsChange() = viewModelScope.launch {
+        settings.map { it.compareInReport to it.reportFields }.distinctUntilChanged().drop(1).collect {
             when (_result.value) {
                 is ExportResult.Done -> _result.value = ExportResult.None
 
@@ -138,7 +138,7 @@ class ExportViewModel(
     private var job: Job? = null
 
     init {
-        dropResultWhenComparisonChanges()
+        dropResultWhenContentsChange()
     }
 
     val activeFilter: StateFlow<ActivityFilter> get() = filter
@@ -206,7 +206,7 @@ class ExportViewModel(
         val data = loadPeriod(source, range, zone)
         val report = buildReport(
             data = data,
-            options = ReportOptions(opts.level, s.reportName, opts.comment, filter.value, s.effectiveMaxHeartRate),
+            options = ReportOptions(opts.level, s.reportName, opts.comment, filter.value, s.effectiveMaxHeartRate, s.reportFields),
             source = source,
             zone = zone,
             now = clock.now(),

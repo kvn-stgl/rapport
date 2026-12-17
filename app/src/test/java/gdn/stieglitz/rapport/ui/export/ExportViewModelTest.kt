@@ -9,6 +9,7 @@ import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodPreset
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.SourceException
@@ -161,6 +162,21 @@ class ExportViewModelTest {
         advanceUntilIdle()
         assertTrue(vm.result.value is ExportResult.Done)
         assertNull(backend.pdfReports.last().comparison)
+    }
+
+    @Test
+    fun `hidden figures reach the report, and hiding one drops a finished report`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(ReportField.ALL, backend.pdfReports.last().fields)
+
+        settings.value = settings.value.copy(reportFields = ReportField.ALL - ReportField.CALORIES)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(setOf(ReportField.ACTIVE_TIME, ReportField.DISTANCE), backend.pdfReports.last().fields)
     }
 
     @Test

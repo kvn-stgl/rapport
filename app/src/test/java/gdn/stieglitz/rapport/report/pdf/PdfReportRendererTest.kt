@@ -8,6 +8,7 @@ import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.report.Report
 import gdn.stieglitz.rapport.report.ReportOptions
@@ -46,17 +47,22 @@ class PdfReportRendererTest {
         Fmt(context.resources, context.resources.configuration.locales[0]),
     ) { "Example Watch" }
 
-    private fun report(level: DetailLevel, filter: ActivityFilter = ActivityFilter.NONE, comment: String = "", compare: Boolean = true) =
-        kotlinx.coroutines.runBlocking {
-            buildReport(
-                loadPeriod(source, range, BERLIN),
-                ReportOptions(level, name = "Alex Example", comment = comment, filter = filter, maxHeartRate = 190),
-                source,
-                BERLIN,
-                at("2026-12-16T09:00"),
-                compareWith = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6)).takeIf { compare },
-            )
-        }
+    private fun report(
+        level: DetailLevel,
+        filter: ActivityFilter = ActivityFilter.NONE,
+        comment: String = "",
+        compare: Boolean = true,
+        fields: Set<ReportField> = ReportField.ALL,
+    ) = kotlinx.coroutines.runBlocking {
+        buildReport(
+            loadPeriod(source, range, BERLIN),
+            ReportOptions(level, name = "Alex Example", comment = comment, filter = filter, maxHeartRate = 190, fields = fields),
+            source,
+            BERLIN,
+            at("2026-12-16T09:00"),
+            compareWith = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6)).takeIf { compare },
+        )
+    }
 
     /** Draws every page at 1.5x and captures it as `pdf_<name>_<page>.png`. */
     private fun capture(name: String, report: Report): Int {
@@ -90,6 +96,16 @@ class PdfReportRendererTest {
     @Config(qualifiers = "de")
     fun detailed_de() {
         assertTrue(capture("detailed_de", report(DetailLevel.DETAILED)) >= 2)
+    }
+
+    @Test
+    fun without_time() {
+        capture("without_time", report(DetailLevel.DETAILED, fields = setOf(ReportField.DISTANCE)))
+    }
+
+    @Test
+    fun without_figures() {
+        capture("without_figures", report(DetailLevel.STANDARD, fields = emptySet()))
     }
 
     @Test

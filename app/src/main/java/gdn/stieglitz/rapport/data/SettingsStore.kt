@@ -9,8 +9,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.WeeklyReminder
 import java.io.IOException
@@ -57,6 +59,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[REPORT_NAME] = next.reportName
             prefs[DYNAMIC_COLOR] = next.dynamicColor
             prefs[COMPARE_IN_REPORT] = next.compareInReport
+            prefs[HIDDEN_REPORT_FIELDS] = (ReportField.ALL - next.reportFields).map { it.name }.toSet()
             prefs[REMINDER_ON] = next.reminder.enabled
             prefs[REMINDER_DAY] = next.reminder.day.isoDayNumber
             prefs[REMINDER_MINUTE] = next.reminder.time.toSecondOfDay() / 60
@@ -71,6 +74,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         dynamicColor = this[DYNAMIC_COLOR] ?: true,
         reminder = toReminder(),
         compareInReport = this[COMPARE_IN_REPORT] ?: true,
+        reportFields = this[HIDDEN_REPORT_FIELDS].orEmpty().let { hidden -> ReportField.entries.filter { it.name !in hidden }.toSet() },
     )
 
     private fun Preferences.toReminder(): WeeklyReminder {
@@ -89,6 +93,9 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         val REPORT_NAME = stringPreferencesKey("report_name")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val COMPARE_IN_REPORT = booleanPreferencesKey("compare_in_report")
+
+        /** The hidden ones, so a field added later is shown. */
+        val HIDDEN_REPORT_FIELDS = stringSetPreferencesKey("hidden_report_fields")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
         val REMINDER_DAY = intPreferencesKey("reminder_day")
 

@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- Choose which figures a report contains: active time, distance and calories can be left out in the settings, for PDF and CSV.
+
 ## 0.4.0 (2026-12-17)
 
 - Home screen widget "This week": active time, activities, distance, calories and a bar per day. It shows the numbers from the last time the app was open, says from when they are, and opens this week with a tap. No health data is read in the background.

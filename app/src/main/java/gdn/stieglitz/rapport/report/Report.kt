@@ -12,6 +12,7 @@ import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.PeriodComparison
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.PeriodSummary
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.domain.comparedWith
 import gdn.stieglitz.rapport.domain.exerciseSummaries
@@ -43,6 +44,8 @@ data class Report(
     val heartRateIncomplete: Boolean = false,
     /** Against the period before; null when there is nothing to compare with. */
     val comparison: PeriodComparison? = null,
+    /** Renderers leave out every figure that is not in here. */
+    val fields: Set<ReportField> = ReportField.ALL,
 )
 
 data class ActivityDetail(
@@ -54,7 +57,14 @@ data class ActivityDetail(
 )
 
 /** Options chosen on the export screen. */
-data class ReportOptions(val level: DetailLevel, val name: String, val comment: String, val filter: ActivityFilter, val maxHeartRate: Int)
+data class ReportOptions(
+    val level: DetailLevel,
+    val name: String,
+    val comment: String,
+    val filter: ActivityFilter,
+    val maxHeartRate: Int,
+    val fields: Set<ReportField> = ReportField.ALL,
+)
 
 /**
  * Assembles a [Report] from loaded period data. For the detailed level it reads the heart
@@ -114,5 +124,6 @@ suspend fun buildReport(
         details = details,
         heartRateIncomplete = heartRateIncomplete,
         comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone), now.toLocalDateTime(zone).date) },
+        fields = options.fields,
     )
 }

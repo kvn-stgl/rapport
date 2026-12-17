@@ -16,12 +16,26 @@ data class Settings(
     val reminder: WeeklyReminder = WeeklyReminder(),
     /** Show the change against the period before in the PDF; the overview always does. */
     val compareInReport: Boolean = true,
+    /** The figures a report (PDF and CSV) shows; the app itself always shows all. */
+    val reportFields: Set<ReportField> = ReportField.ALL,
 ) {
     val effectiveMaxHeartRate: Int get() = maxHeartRate ?: HeartRateZones.DEFAULT_MAX_BPM
 
     companion object {
         val MAX_HEART_RATE_RANGE = 120..230
         const val REPORT_NAME_MAX_LENGTH = 60
+    }
+}
+
+/** Figures that can be left out of a report. Stored codes are the enum names: never rename an entry. */
+enum class ReportField {
+    ACTIVE_TIME,
+    DISTANCE,
+    CALORIES,
+    ;
+
+    companion object {
+        val ALL: Set<ReportField> = entries.toSet()
     }
 }
 

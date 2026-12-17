@@ -6,7 +6,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.WeeklyReminder
 import java.io.File
@@ -51,6 +53,7 @@ class SettingsStoreTest {
             dynamicColor = false,
             reminder = reminder,
             compareInReport = false,
+            reportFields = setOf(ReportField.DISTANCE),
         )
         store.update { changed }
         assertEquals(changed, store.settings.first())
@@ -65,6 +68,7 @@ class SettingsStoreTest {
             it[intPreferencesKey("first_day_of_week")] = 9
             it[intPreferencesKey("max_heart_rate")] = 999
             it[stringPreferencesKey("detail_level")] = "GONE"
+            it[stringSetPreferencesKey("hidden_report_fields")] = setOf("GONE")
             it[intPreferencesKey("reminder_day")] = 0
             it[intPreferencesKey("reminder_minute")] = 1440
         }
