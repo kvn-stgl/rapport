@@ -1,16 +1,110 @@
 package gdn.stieglitz.rapport.ui.overview
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import gdn.stieglitz.rapport.R
-import gdn.stieglitz.rapport.ui.Placeholder
+import gdn.stieglitz.rapport.RapportApp
+import gdn.stieglitz.rapport.data.HealthConnectActivitySource
+import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.ui.onboarding.ConnectScreen
+import gdn.stieglitz.rapport.ui.onboarding.UnavailableScreen
 
 @Composable
 fun OverviewScreen(modifier: Modifier = Modifier) {
-    Placeholder(
-        title = stringResource(R.string.nav_overview),
-        body = stringResource(R.string.placeholder_coming_soon),
+    val container = (LocalContext.current.applicationContext as RapportApp).container
+    val vm: OverviewViewModel = viewModel {
+        OverviewViewModel(container.source, container.period, container.clock, container::zone, container::firstDayOfWeek)
+    }
+    val state by vm.state.collectAsStateWithLifecycle()
+    // After two denials Health Connect stops showing its dialog; from the first denial on the
+    // Connect screen also offers the Health Connect settings, where permissions can always be granted.
+    var deniedOnce by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        if (HealthConnectActivitySource.CORE_PERMISSION !in granted) deniedOnce = true
+        vm.refresh()
+    }
+    // Also covers returning from the Health Connect settings with changed permissions
+    LifecycleResumeEffect(vm) {
+        vm.refreshIfStale()
+        onPauseOrDispose { }
+    }
+    val context = LocalContext.current
+
+    OverviewContent(
+        state = state,
+        showSettingsLink = deniedOnce,
+        onConnect = { permissionLauncher.launch(container.source.permissionsToRequest()) },
+        onOpenSettings = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
+        onRetry = vm::refresh,
+        onSelect = vm::select,
         modifier = modifier,
     )
+}
+
+/** Stateless content, so screenshot tests can render every state. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun OverviewContent(
+    state: OverviewState,
+    showSettingsLink: Boolean,
+    onConnect: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onRetry: () -> Unit,
+    onSelect: (PeriodChoice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        OverviewState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+        is OverviewState.Unavailable -> UnavailableScreen(state.availability, modifier)
+        OverviewState.NeedsPermission -> ConnectScreen(onConnect, onOpenSettings, showSettingsLink, modifier)
+        is OverviewState.Failed -> FailedContent(state.reason, onRetry, modifier)
+        is OverviewState.Ready -> PeriodOverview(state, onSelect, modifier)
+    }
+}
+
+@Composable
+private fun FailedContent(reason: SourceException.Reason, onRetry: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            stringResource(
+                when (reason) {
+                    SourceException.Reason.RATE_LIMITED -> R.string.error_rate_limited
+                    SourceException.Reason.PERMISSION, SourceException.Reason.UNAVAILABLE -> R.string.error_unavailable
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+    }
 }

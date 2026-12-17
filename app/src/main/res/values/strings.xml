@@ -7,4 +7,54 @@
     <string name="nav_settings">Settings</string>
 
     <string name="placeholder_coming_soon">Coming soon.</string>
+
+    <string name="action_retry">Try again</string>
+    <string name="action_close">Close</string>
+    <string name="connect_title">See your activities at a glance</string>
+    <string name="connect_body">Rapport reads your workouts from Health Connect, where apps like Google Fit, Fitbit, Samsung Health, Garmin or Strava store them, and turns them into a report you can share.</string>
+    <string name="connect_fact_read_only">Read only: Rapport never changes your data.</string>
+    <string name="connect_fact_offline">Your data stays on this phone. The app has no internet access.</string>
+    <string name="connect_fact_choice">You choose what to share. Heart rate, distance and the like are optional.</string>
+    <string name="connect_denied_hint">No access yet? Health Connect stops asking after two refusals. You can allow access in its settings at any time.</string>
+    <string name="connect_open_settings">Open Health Connect settings</string>
+    <string name="connect_button">Connect Health Connect</string>
+    <string name="unavailable_title">Health Connect is needed</string>
+    <string name="unavailable_install_body">Install or update Health Connect from Google Play, then come back.</string>
+    <string name="unavailable_unsupported_body">This device does not support Health Connect, so Rapport cannot read activities here.</string>
+    <string name="unavailable_install_button">Open Google Play</string>
+    <string name="error_rate_limited">Health Connect is busy. Please try again in a minute.</string>
+    <string name="error_unavailable">Health Connect could not be read.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_what">What Rapport reads: your exercise sessions and, if you allow it, heart rate, distance, calories, steps, speed, power and elevation from Health Connect. It never writes or deletes anything there.</string>
+    <string name="privacy_where">Where the data goes: nowhere. Rapport has no internet permission, no analytics and no ads. Everything is processed on this device.</string>
+    <string name="privacy_export">Exports: a PDF or CSV is created only when you ask for it. It leaves the device only if you share or save it somewhere yourself. Temporary export files are deleted after a day.</string>
+    <string name="privacy_revoke">You can change or revoke the permissions at any time in the Health Connect settings.</string>
+    <string name="type_strength">Strength training</string>
+    <string name="type_walking">Walking</string>
+    <string name="type_running">Running</string>
+    <string name="type_cycling">Cycling</string>
+    <string name="type_swimming">Swimming</string>
+    <string name="type_hiking">Hiking</string>
+    <string name="type_workout">Workout</string>
+    <string name="type_yoga">Yoga and stretching</string>
+    <string name="type_rowing">Rowing</string>
+    <string name="type_winter_sports">Winter sports</string>
+    <string name="type_ball_sports">Ball sports</string>
+    <string name="type_racket_sports">Racket sports</string>
+    <string name="type_dancing">Dancing</string>
+    <string name="type_martial_arts">Martial arts</string>
+    <string name="type_water_sports">Water sports</string>
+    <string name="type_other">Other</string>
+    <string name="format_range">%1$s to %2$s</string>
+    <string name="format_hours_minutes">%1$d h %2$02d min</string>
+    <string name="format_minutes">%1$d min</string>
+    <string name="format_km">%1$s km</string>
+    <string name="format_m">%1$s m</string>
+    <string name="format_kcal">%1$s kcal</string>
+    <string name="format_bpm">%1$d bpm</string>
+    <string name="activity_when_duration">%1$s, %2$s, %3$s</string>
+    <plurals name="activity_count">
+        <item quantity="one">%d activity</item>
+        <item quantity="other">%d activities</item>
+    </plurals>
 </resources>

@@ -1,0 +1,39 @@
+package gdn.stieglitz.rapport.data
+
+import androidx.health.connect.client.records.ExerciseSegment
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.Exercise
+import gdn.stieglitz.rapport.domain.SegmentKind
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class HealthConnectMappingTest {
+    @Test
+    fun `common types map to the expected activity types`() {
+        assertEquals(ActivityType.STRENGTH, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING))
+        assertEquals(ActivityType.WALKING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
+        assertEquals(ActivityType.CYCLING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY))
+        assertEquals(ActivityType.SWIMMING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL))
+        assertEquals(ActivityType.WORKOUT, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT))
+    }
+
+    @Test
+    fun `unknown future types fall back to other`() {
+        assertEquals(ActivityType.OTHER, activityTypeOf(9_999))
+    }
+
+    @Test
+    fun `segments map to kinds and exercises`() {
+        assertEquals(SegmentKind.EXERCISE to Exercise.BENCH_PRESS, segmentOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS))
+        assertEquals(SegmentKind.REST to null, segmentOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_REST))
+        assertEquals(SegmentKind.PAUSE to null, segmentOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE))
+        assertEquals(SegmentKind.UNKNOWN to null, segmentOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_UNKNOWN))
+    }
+
+    @Test
+    fun `every exercise is reachable from a segment type`() {
+        val reached = (0..200).mapNotNull { segmentOf(it).second }.toSet()
+        assertEquals(Exercise.entries.toSet(), reached)
+    }
+}

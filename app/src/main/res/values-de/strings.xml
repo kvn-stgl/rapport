@@ -5,4 +5,54 @@
     <string name="nav_settings">Einstellungen</string>
 
     <string name="placeholder_coming_soon">Kommt bald.</string>
+
+    <string name="action_retry">Erneut versuchen</string>
+    <string name="action_close">Schließen</string>
+    <string name="connect_title">Deine Aktivitäten auf einen Blick</string>
+    <string name="connect_body">Rapport liest deine Trainings aus Health Connect, wo Apps wie Google Fit, Fitbit, Samsung Health, Garmin oder Strava sie speichern, und macht daraus einen Bericht zum Teilen.</string>
+    <string name="connect_fact_read_only">Nur Lesen: Rapport verändert deine Daten nie.</string>
+    <string name="connect_fact_offline">Deine Daten bleiben auf diesem Handy. Die App hat keinen Internetzugriff.</string>
+    <string name="connect_fact_choice">Du entscheidest, was du freigibst. Puls, Distanz und Ähnliches sind optional.</string>
+    <string name="connect_denied_hint">Noch kein Zugriff? Health Connect fragt nach zwei Ablehnungen nicht mehr nach. In den Einstellungen kannst du den Zugriff jederzeit erlauben.</string>
+    <string name="connect_open_settings">Health-Connect-Einstellungen öffnen</string>
+    <string name="connect_button">Health Connect verbinden</string>
+    <string name="unavailable_title">Health Connect wird benötigt</string>
+    <string name="unavailable_install_body">Installiere oder aktualisiere Health Connect über Google Play und komm dann zurück.</string>
+    <string name="unavailable_unsupported_body">Dieses Gerät unterstützt Health Connect nicht. Rapport kann hier keine Aktivitäten lesen.</string>
+    <string name="unavailable_install_button">Google Play öffnen</string>
+    <string name="error_rate_limited">Health Connect ist gerade ausgelastet. Bitte versuche es in einer Minute erneut.</string>
+    <string name="error_unavailable">Health Connect konnte nicht gelesen werden.</string>
+    <string name="privacy_title">Datenschutz</string>
+    <string name="privacy_what">Was Rapport liest: deine Trainingseinheiten und, wenn du es erlaubst, Puls, Distanz, Kalorien, Schritte, Geschwindigkeit, Leistung und Höhenmeter aus Health Connect. Die App schreibt oder löscht dort nie etwas.</string>
+    <string name="privacy_where">Wohin die Daten gehen: nirgendwohin. Rapport hat keine Internetberechtigung, keine Analyse und keine Werbung. Alles wird auf diesem Gerät verarbeitet.</string>
+    <string name="privacy_export">Exporte: Ein PDF oder CSV entsteht nur, wenn du es anforderst. Es verlässt das Gerät nur, wenn du es selbst teilst oder speicherst. Temporäre Exportdateien werden nach einem Tag gelöscht.</string>
+    <string name="privacy_revoke">Du kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen ändern oder entziehen.</string>
+    <string name="type_strength">Krafttraining</string>
+    <string name="type_walking">Gehen</string>
+    <string name="type_running">Laufen</string>
+    <string name="type_cycling">Radfahren</string>
+    <string name="type_swimming">Schwimmen</string>
+    <string name="type_hiking">Wandern</string>
+    <string name="type_workout">Workout</string>
+    <string name="type_yoga">Yoga und Dehnen</string>
+    <string name="type_rowing">Rudern</string>
+    <string name="type_winter_sports">Wintersport</string>
+    <string name="type_ball_sports">Ballsport</string>
+    <string name="type_racket_sports">Rückschlagsport</string>
+    <string name="type_dancing">Tanzen</string>
+    <string name="type_martial_arts">Kampfsport</string>
+    <string name="type_water_sports">Wassersport</string>
+    <string name="type_other">Sonstiges</string>
+    <string name="format_range">%1$s bis %2$s</string>
+    <string name="format_hours_minutes">%1$d h %2$02d min</string>
+    <string name="format_minutes">%1$d min</string>
+    <string name="format_km">%1$s km</string>
+    <string name="format_m">%1$s m</string>
+    <string name="format_kcal">%1$s kcal</string>
+    <string name="format_bpm">%1$d bpm</string>
+    <string name="activity_when_duration">%1$s, %2$s, %3$s</string>
+    <plurals name="activity_count">
+        <item quantity="one">%d Aktivität</item>
+        <item quantity="other">%d Aktivitäten</item>
+    </plurals>
 </resources>

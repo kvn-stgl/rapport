@@ -40,6 +40,8 @@
 - Per-session metrics come from the Health Connect aggregate API over the session time range, not from summing raw data ourselves (this avoids double counting across apps).
 - `READ_HEALTH_DATA_HISTORY` is needed for periods older than 30 days before the first grant.
 - Caveat: some apps record walks only as steps, not as sessions. The overview shows a hint when no sessions exist but steps do.
+- Duplicates: the same workout recorded by two apps (for example watch and phone) is shown once. Sessions count as duplicates when they overlap by at least 80 % and have the same or a compatible type (walking, hiking and running), or overlap by 95 % whatever their type. The richer session is kept.
+- Known limitation: when two different sessions overlap without being duplicates (a workout inside a walk), their overlapping time counts once in the total duration, but distance and calories of the overlap are included in both sessions and so in the totals.
 
 ## 2. Features
 

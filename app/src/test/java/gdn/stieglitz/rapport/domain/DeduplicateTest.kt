@@ -1,0 +1,64 @@
+package gdn.stieglitz.rapport.domain
+
+import gdn.stieglitz.rapport.testing.activity
+import kotlin.time.Duration.Companion.minutes
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class DeduplicateTest {
+    @Test
+    fun `same walk from two apps is kept once, the richer one`() {
+        val phone = activity("2026-12-08T07:00", 40.minutes, ActivityType.WALKING, id = "phone")
+        val watch = activity(
+            "2026-12-08T07:01",
+            40.minutes,
+            ActivityType.WALKING,
+            id = "watch",
+            metrics = ActivityMetrics(avgHeartRate = 110, distanceMeters = 3200.0),
+        )
+        assertEquals(listOf("watch"), deduplicate(listOf(phone, watch)).map { it.id })
+        assertEquals(listOf("watch"), deduplicate(listOf(watch, phone)).map { it.id })
+    }
+
+    @Test
+    fun `different types or small overlaps are kept`() {
+        val walk = activity("2026-12-08T07:00", 40.minutes, ActivityType.WALKING)
+        // Different, unrelated type overlapping 87.5 %: below the 95 % same-time rule
+        val ride = activity("2026-12-08T07:05", 40.minutes, ActivityType.CYCLING)
+        // A 10 minute warm-up walk inside a long walk overlaps only 25 % of the long one
+        val shortWalk = activity("2026-12-08T07:10", 10.minutes, ActivityType.WALKING)
+        assertEquals(3, deduplicate(listOf(walk, ride, shortWalk)).size)
+    }
+
+    @Test
+    fun `back to back sessions are not duplicates`() {
+        val a = activity("2026-12-08T07:00", 30.minutes)
+        val b = activity("2026-12-08T07:30", 30.minutes)
+        assertEquals(2, deduplicate(listOf(a, b)).size)
+    }
+
+    @Test
+    fun `result is sorted by start`() {
+        val late = activity("2026-12-09T07:00")
+        val early = activity("2026-12-08T07:00")
+        assertEquals(listOf(early, late), deduplicate(listOf(late, early)))
+    }
+
+    @Test
+    fun `a walk labeled hiking by another app is the same outing`() {
+        val hike =
+            activity("2026-12-08T07:00", 60.minutes, ActivityType.HIKING, id = "watch", metrics = ActivityMetrics(avgHeartRate = 100))
+        val walk = activity("2026-12-08T07:02", 58.minutes, ActivityType.WALKING, id = "phone")
+        assertEquals(listOf("watch"), deduplicate(listOf(walk, hike)).map { it.id })
+    }
+
+    @Test
+    fun `unrelated types need an almost exact overlap`() {
+        val cycling = activity("2026-12-08T07:00", 60.minutes, ActivityType.CYCLING)
+        val workout = activity("2026-12-08T07:05", 60.minutes, ActivityType.WORKOUT)
+        assertEquals(2, deduplicate(listOf(cycling, workout)).size)
+
+        val sameTime = activity("2026-12-08T07:00", 60.minutes, ActivityType.WORKOUT)
+        assertEquals(1, deduplicate(listOf(cycling, sameTime)).size)
+    }
+}
