@@ -101,7 +101,7 @@ suspend fun buildReport(
         emptyList()
     }
     // Last, because the details matter more if Health Connect's call quota runs out
-    val previous = compareWith?.let { loadPrevious(source, it, data.access, now.toLocalDateTime(zone).date, zone) }
+    val previous = compareWith?.let { loadPrevious(source, summary.range, it, data.access, now, zone) }
     return Report(
         summary = summary,
         level = options.level,
@@ -113,6 +113,6 @@ suspend fun buildReport(
         maxHeartRate = options.maxHeartRate,
         details = details,
         heartRateIncomplete = heartRateIncomplete,
-        comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone)) },
+        comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone), now.toLocalDateTime(zone).date) },
     )
 }

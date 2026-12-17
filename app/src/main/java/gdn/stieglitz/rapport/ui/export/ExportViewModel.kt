@@ -32,6 +32,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,6 +114,20 @@ class ExportViewModel(
         }
     }
 
+    /** Runs after the fields below exist: a report made with the other choice must not be shared by mistake. */
+    private fun dropResultWhenComparisonChanges() = viewModelScope.launch {
+        settings.map { it.compareInReport }.distinctUntilChanged().drop(1).collect {
+            when (_result.value) {
+                is ExportResult.Done -> _result.value = ExportResult.None
+
+                // Started with the old choice, for example before the settings were loaded
+                ExportResult.Working -> create()
+
+                else -> Unit
+            }
+        }
+    }
+
     private val _result = MutableStateFlow<ExportResult>(ExportResult.None)
     val result: StateFlow<ExportResult> = _result.asStateFlow()
 
@@ -119,6 +136,10 @@ class ExportViewModel(
     val saved: StateFlow<Boolean?> = _saved.asStateFlow()
 
     private var job: Job? = null
+
+    init {
+        dropResultWhenComparisonChanges()
+    }
 
     val activeFilter: StateFlow<ActivityFilter> get() = filter
 
@@ -190,7 +211,7 @@ class ExportViewModel(
             zone = zone,
             now = clock.now(),
             // The CSV lists activities only, without totals to compare
-            compareWith = if (opts.format == ExportFormat.PDF) choice.preset.previous(range) else null,
+            compareWith = if (opts.format == ExportFormat.PDF && s.compareInReport) choice.preset.previous(range) else null,
         )
         val file = backend.write(backend.fileName(range, opts.format), opts.format) { out ->
             when (opts.format) {

@@ -14,6 +14,8 @@ data class Settings(
     /** Use the wallpaper colors on Android 12+. */
     val dynamicColor: Boolean = true,
     val reminder: WeeklyReminder = WeeklyReminder(),
+    /** Show the change against the period before in the PDF; the overview always does. */
+    val compareInReport: Boolean = true,
 ) {
     val effectiveMaxHeartRate: Int get() = maxHeartRate ?: HeartRateZones.DEFAULT_MAX_BPM
 

@@ -296,4 +296,7 @@
     <string name="reminder_notification_text">Tap to create the report for %1$s.</string>
     <string name="comparison_with">Compared with %1$s</string>
     <string name="comparison_change">%1$s compared with the period before</string>
+    <string name="settings_compare">Compare with the period before</string>
+    <string name="settings_compare_hint">Shows in the PDF how the totals changed. The overview always shows it.</string>
+    <string name="comparison_with_same_time">Compared with %1$s, up to the same time of day</string>
 </resources>

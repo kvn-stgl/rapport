@@ -306,7 +306,7 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         private val changes: List<String?> = report.comparison?.let { c ->
             listOf(fmt.change(c.count)) + listOf(c.durationPercent, c.distancePercent, c.kcalPercent).map { it?.let(fmt::changePercent) }
         }.orEmpty()
-        private val caption = report.comparison?.let { resources.getString(R.string.comparison_with, fmt.range(it.previous)) }
+        private val caption = report.comparison?.let(fmt::comparedWith)
         private val tileHeight = if (caption == null) 46f else 58f
 
         override fun measure(width: Float) = tileHeight + 12f + (caption?.let { textHeight(it, small, width) + 2f } ?: 0f)

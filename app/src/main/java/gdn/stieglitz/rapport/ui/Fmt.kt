@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.PeriodComparison
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -111,6 +112,12 @@ class Fmt(private val resources: Resources, val locale: Locale) {
         difference < 0 -> "-${integer(-difference.toLong())}"
         else -> "±0"
     }
+
+    /** "Compared with Nov 30, 2026 to Dec 6, 2026" */
+    fun comparedWith(comparison: PeriodComparison): String = resources.getString(
+        if (comparison.upToSameTime) R.string.comparison_with_same_time else R.string.comparison_with,
+        range(comparison.previous),
+    )
 
     /** "+12%" or, in German, "+12 %" */
     fun changePercent(percent: Int): String = resources.getString(R.string.percent, change(percent))

@@ -62,7 +62,7 @@ sealed interface OverviewState {
         val previous: PeriodSummary? = null,
     ) : OverviewState {
         /** [summary] against the period before, with the same [filter]. */
-        val comparison: PeriodComparison? = previous?.let { summary.comparedWith(it.filtered(filter, zone)) }
+        val comparison: PeriodComparison? = previous?.let { summary.comparedWith(it.filtered(filter, zone), today) }
 
         val availableTypes: List<ActivityType> get() = data.summary.types.map { it.type }
         val availableSources: List<String> get() = data.summary.activities.mapNotNull { it.sourceApp }.distinct().sorted()
@@ -144,7 +144,7 @@ class OverviewViewModel(
             if (next is OverviewState.Ready) {
                 // Last, so the comparison neither delays the overview nor takes its call quota
                 val days = next.choice.preset.previous(next.range)
-                val previous = loadPrevious(source, days, next.data.access, next.today, next.zone)
+                val previous = loadPrevious(source, next.range, days, next.data.access, clock.now(), next.zone)
                 _state.update { current -> if (current is OverviewState.Ready) current.copy(previous = previous) else current }
             }
         }

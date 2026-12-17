@@ -276,7 +276,7 @@
         <item>Aufgezeichnet von</item>
         <item>Notizen</item>
     </string-array>
-    <string name="percent">%1$s %%</string>
+    <string name="percent">%1$s\u00A0%%</string>
     <string name="overview_share_description">Anteil an der aktiven Zeit: %1$s</string>
     <string name="export_view">Vollbild</string>
     <string name="export_print">Drucken</string>
@@ -294,4 +294,7 @@
     <string name="reminder_notification_text">Tippe, um den Bericht für %1$s zu erstellen.</string>
     <string name="comparison_with">Verglichen mit %1$s</string>
     <string name="comparison_change">%1$s gegenüber dem Zeitraum davor</string>
+    <string name="settings_compare">Vergleich mit dem Zeitraum davor</string>
+    <string name="settings_compare_hint">Zeigt im PDF, wie sich die Summen verändert haben. In der Übersicht steht der Vergleich immer.</string>
+    <string name="comparison_with_same_time">Verglichen mit %1$s, bis zur gleichen Uhrzeit</string>
 </resources>

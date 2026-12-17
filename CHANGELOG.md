@@ -4,7 +4,7 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 
 ## Unreleased
 
-- Comparison with the period before, in the overview and the PDF report: the change in activities, active time, distance and calories. This week is compared with the same weekdays of last week.
+- Comparison with the period before, in the overview and the PDF report: the change in activities, active time, distance and calories. This week is compared with the same weekdays of last week, up to the same time of day. The settings can turn it off for the PDF.
 
 ## 0.3.1 (2026-12-17)
 

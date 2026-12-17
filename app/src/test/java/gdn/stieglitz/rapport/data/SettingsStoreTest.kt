@@ -43,7 +43,15 @@ class SettingsStoreTest {
         assertEquals(Settings(), store.settings.first())
 
         val reminder = WeeklyReminder(enabled = true, day = DayOfWeek.SUNDAY, time = LocalTime(18, 45))
-        val changed = Settings(DayOfWeek.SUNDAY, 182, DetailLevel.DETAILED, "Alex", dynamicColor = false, reminder = reminder)
+        val changed = Settings(
+            DayOfWeek.SUNDAY,
+            182,
+            DetailLevel.DETAILED,
+            "Alex",
+            dynamicColor = false,
+            reminder = reminder,
+            compareInReport = false,
+        )
         store.update { changed }
         assertEquals(changed, store.settings.first())
 

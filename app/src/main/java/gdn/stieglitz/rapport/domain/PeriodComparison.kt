@@ -3,10 +3,16 @@ package gdn.stieglitz.rapport.domain
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 import kotlin.time.DurationUnit
+import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 /** How the totals of a period changed against the period before. */
 data class PeriodComparison(
@@ -18,19 +24,28 @@ data class PeriodComparison(
     val durationPercent: Int?,
     val distancePercent: Int?,
     val kcalPercent: Int?,
+    /** The period is still running, so the last day of [previous] counts only up to the same time. */
+    val upToSameTime: Boolean = false,
 )
 
 /** Compares two summaries; null when nothing was recorded [before], as there is nothing to compare with. */
-fun PeriodSummary.comparedWith(before: PeriodSummary): PeriodComparison? {
+fun PeriodSummary.comparedWith(before: PeriodSummary, today: LocalDate): PeriodComparison? {
     if (before.count == 0) return null
+    // Total calories include the resting burn, so they say nothing next to active calories
+    val sameCalories = calorieKinds().let { it.size == 1 && it == before.calorieKinds() }
     return PeriodComparison(
         previous = before.range,
         count = count - before.count,
         durationPercent = percentChange(before.totalDuration.toDouble(DurationUnit.SECONDS), totalDuration.toDouble(DurationUnit.SECONDS)),
         distancePercent = percentChange(before.totalDistanceMeters, totalDistanceMeters),
-        kcalPercent = percentChange(before.totalKcal, totalKcal),
+        kcalPercent = if (sameCalories) percentChange(before.totalKcal, totalKcal) else null,
+        upToSameTime = range.endInclusive >= today,
     )
 }
+
+/** True for active, false for total calories; both when the recording apps differ. */
+private fun PeriodSummary.calorieKinds(): Set<Boolean> =
+    activities.filter { it.metrics.kcal != null }.map { it.metrics.activeKcal != null }.toSet()
 
 private fun percentChange(before: Double?, now: Double?): Int? {
     if (before == null || now == null || before <= 0) return null
@@ -47,24 +62,42 @@ fun PeriodPreset.previous(range: DateRange): DateRange {
 }
 
 /**
- * Reads the summary of an earlier period to compare with, or null when there is none to trust.
+ * Reads the summary of [previous] to compare [range] with, or null when there is none to trust.
+ * While [range] is still running, only what had ended by the same time of day counts: a
+ * workout still to come, or not recorded until it ends, must not look like a decline.
+ *
  * The comparison is an extra: if it cannot be read, the overview and the report go on without it.
  */
 suspend fun loadPrevious(
     source: ActivitySource,
+    range: DateRange,
     previous: DateRange,
     access: SourceAccess,
-    today: LocalDate,
+    now: Instant,
     zone: TimeZone,
 ): PeriodSummary? {
-    // Without access to the history the older days may be missing, which would look like progress
-    if (access.historyLimited && previous.start < today.minus(DatePeriod(days = 30))) return null
+    if (range.days.size > MAX_DAYS) return null
+    val local = now.toLocalDateTime(zone)
+    // Without access to the history the older days may be missing, which would look like progress.
+    // The limit is a moment, not midnight, so the 30th day itself may be incomplete too.
+    if (access.historyLimited && previous.start <= local.date.minus(DatePeriod(days = 30))) return null
     return try {
         val (from, to) = previous.toInstants(zone)
-        summarize(deduplicate(source.activities(from, to)), previous, zone)
+        val sameTime = local.date.minus(previous.start.daysUntil(range.start), DateTimeUnit.DAY).atTime(local.time).toInstant(zone)
+        val end = minOf(to, sameTime)
+        if (end <= from) return null
+        val activities = deduplicate(source.activities(from, end))
+        // Only for a running period: in a finished one a workout may go on past midnight
+        summarize(if (end < to) activities.filter { it.end <= end } else activities, previous, zone)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
         null
     }
 }
+
+/**
+ * A quarter and a bit. Every activity costs a call to Health Connect, and a long period before
+ * could use up the quota that the next report needs.
+ */
+private const val MAX_DAYS = 100

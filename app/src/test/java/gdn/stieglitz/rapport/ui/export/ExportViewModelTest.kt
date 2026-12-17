@@ -15,6 +15,7 @@ import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.report.Report
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.activity
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleWeek
 import java.io.File
@@ -36,6 +37,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -125,6 +128,39 @@ class ExportViewModelTest {
         advanceUntilIdle()
         assertEquals(PeriodChoice(PeriodPreset.CUSTOM, week), period.value)
         assertEquals(week, (vm.result.value as ExportResult.Done).range)
+    }
+
+    @Test
+    fun `the comparison can be turned off, which drops a report that has it`() = runTest(dispatcher) {
+        source.activities += activity("2026-12-01T18:00")
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        assertNotNull(backend.pdfReports.last().comparison)
+
+        settings.value = settings.value.copy(compareInReport = false)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+        source.activityQueries.clear()
+        vm.create()
+        advanceUntilIdle()
+        assertNull(backend.pdfReports.last().comparison)
+        assertEquals("the days before are not even read", 1, source.activityQueries.size)
+    }
+
+    @Test
+    fun `turning the comparison off while a report is made starts over`() = runTest(dispatcher) {
+        source.activities += activity("2026-12-01T18:00")
+        val writing = CompletableDeferred<Unit>()
+        backend.blockFirstWrite = writing
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        settings.value = settings.value.copy(compareInReport = false)
+        writing.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.result.value is ExportResult.Done)
+        assertNull(backend.pdfReports.last().comparison)
     }
 
     @Test

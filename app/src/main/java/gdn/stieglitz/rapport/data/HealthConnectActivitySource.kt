@@ -206,7 +206,8 @@ class HealthConnectActivitySource(private val context: Context) : ActivitySource
     }
 
     companion object {
-        private const val CACHE_SIZE = 500
+        /** Room for a long period and the one before it, so a reload asks Health Connect only for what is new. */
+        private const val CACHE_SIZE = 2000
 
         val CORE_PERMISSION = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
 

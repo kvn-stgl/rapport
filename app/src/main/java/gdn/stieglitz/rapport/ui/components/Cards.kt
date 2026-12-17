@@ -96,6 +96,12 @@ fun KpiTile(
                             style = MaterialTheme.typography.labelMedium,
                             color = c.onPrimaryContainer,
                             maxLines = 1,
+                            softWrap = false,
+                            // Like the value: shrinks rather than losing its last characters
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 8.sp,
+                                maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                            ),
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .background(c.surfaceContainerLowest.copy(alpha = 0.6f))

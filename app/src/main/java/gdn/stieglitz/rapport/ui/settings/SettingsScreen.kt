@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -144,6 +145,16 @@ fun SettingsContent(
             Text(stringResource(R.string.settings_detail_level), style = MaterialTheme.typography.labelLarge)
             DetailLevelPicker(settings.detailLevel) { level -> onChange { it.copy(detailLevel = level) } }
             ReportNameField(settings.reportName) { name -> onChange { it.copy(reportName = name) } }
+            // The whole row toggles, so the text is the switch's label for screen readers
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_compare)) },
+                supportingContent = { Text(stringResource(R.string.settings_compare_hint)) },
+                trailingContent = { Switch(checked = settings.compareInReport, onCheckedChange = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                modifier = Modifier.toggleable(value = settings.compareInReport, role = Role.Switch) { on ->
+                    onChange { it.copy(compareInReport = on) }
+                },
+            )
         }
         SectionCard(stringResource(R.string.reminder_title), width) {
             ReminderSettings(

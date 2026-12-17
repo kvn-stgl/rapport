@@ -295,7 +295,7 @@ private fun Kpis(summary: PeriodSummary, comparison: PeriodComparison?, fmt: Fmt
         }
         if (comparison != null) {
             Text(
-                stringResource(R.string.comparison_with, fmt.range(comparison.previous)),
+                fmt.comparedWith(comparison),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),

@@ -56,6 +56,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[DETAIL_LEVEL] = next.detailLevel.name
             prefs[REPORT_NAME] = next.reportName
             prefs[DYNAMIC_COLOR] = next.dynamicColor
+            prefs[COMPARE_IN_REPORT] = next.compareInReport
             prefs[REMINDER_ON] = next.reminder.enabled
             prefs[REMINDER_DAY] = next.reminder.day.isoDayNumber
             prefs[REMINDER_MINUTE] = next.reminder.time.toSecondOfDay() / 60
@@ -69,6 +70,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         reportName = this[REPORT_NAME].orEmpty().take(Settings.REPORT_NAME_MAX_LENGTH),
         dynamicColor = this[DYNAMIC_COLOR] ?: true,
         reminder = toReminder(),
+        compareInReport = this[COMPARE_IN_REPORT] ?: true,
     )
 
     private fun Preferences.toReminder(): WeeklyReminder {
@@ -86,6 +88,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         val DETAIL_LEVEL = stringPreferencesKey("detail_level")
         val REPORT_NAME = stringPreferencesKey("report_name")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val COMPARE_IN_REPORT = booleanPreferencesKey("compare_in_report")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
         val REMINDER_DAY = intPreferencesKey("reminder_day")
 
