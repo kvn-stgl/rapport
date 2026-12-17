@@ -16,6 +16,7 @@ import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
 import gdn.stieglitz.rapport.ui.Fmt
 import gdn.stieglitz.rapport.ui.captureScreenshot
@@ -38,14 +39,14 @@ class PdfReportRendererTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val week = sampleWeek()
     private val range = DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13))
-    private val source = FakeActivitySource(activities = week, heartRate = week.flatMap(::sampleHeartRate))
+    private val source = FakeActivitySource(activities = week + samplePreviousWeek(), heartRate = week.flatMap(::sampleHeartRate))
 
     private fun renderer() = PdfReportRenderer(
         context.resources,
         Fmt(context.resources, context.resources.configuration.locales[0]),
     ) { "Example Watch" }
 
-    private fun report(level: DetailLevel, filter: ActivityFilter = ActivityFilter.NONE, comment: String = "") =
+    private fun report(level: DetailLevel, filter: ActivityFilter = ActivityFilter.NONE, comment: String = "", compare: Boolean = true) =
         kotlinx.coroutines.runBlocking {
             buildReport(
                 loadPeriod(source, range, BERLIN),
@@ -53,6 +54,7 @@ class PdfReportRendererTest {
                 source,
                 BERLIN,
                 at("2026-12-16T09:00"),
+                compareWith = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6)).takeIf { compare },
             )
         }
 
@@ -73,7 +75,7 @@ class PdfReportRendererTest {
 
     @Test
     fun compact() {
-        assertEquals(1, capture("compact", report(DetailLevel.COMPACT)))
+        assertEquals(1, capture("compact", report(DetailLevel.COMPACT, compare = false)))
     }
 
     @Test

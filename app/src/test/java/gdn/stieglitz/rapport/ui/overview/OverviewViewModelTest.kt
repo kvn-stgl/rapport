@@ -84,6 +84,17 @@ class OverviewViewModelTest {
     }
 
     @Test
+    fun `this week is compared with the same days of last week`() = runTest {
+        val vm = vm().apply { refresh() }
+        vm.select(PeriodChoice(PeriodPreset.THIS_WEEK))
+        advanceUntilIdle()
+        val comparison = (vm.state.value as OverviewState.Ready).comparison
+        assertEquals(DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 9)), comparison?.previous)
+        assertEquals(0, comparison?.count)
+        assertEquals(0, comparison?.durationPercent)
+    }
+
+    @Test
     fun `a filter cleared elsewhere is cleared on the overview too`() = runTest {
         val vm = vm().apply { refresh() }
         advanceUntilIdle()
@@ -150,19 +161,20 @@ class OverviewViewModelTest {
 
     @Test
     fun `resuming reloads only stale data`() = runTest {
+        // Each load reads the period and the one before it
         val vm = vm().apply { refreshIfStale() }
         advanceUntilIdle()
-        assertEquals(1, source.activityQueries.size)
+        assertEquals(2, source.activityQueries.size)
 
         now += 30.seconds
         vm.refreshIfStale()
         advanceUntilIdle()
-        assertEquals(1, source.activityQueries.size)
+        assertEquals(2, source.activityQueries.size)
 
         now += 2.minutes
         vm.refreshIfStale()
         advanceUntilIdle()
-        assertEquals(2, source.activityQueries.size)
+        assertEquals(4, source.activityQueries.size)
     }
 
     @Test

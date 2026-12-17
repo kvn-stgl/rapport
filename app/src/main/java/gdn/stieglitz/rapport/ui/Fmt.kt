@@ -105,6 +105,16 @@ class Fmt(private val resources: Resources, val locale: Locale) {
     /** "128 bpm" */
     fun bpm(bpm: Long): String = resources.getString(R.string.format_bpm, bpm)
 
+    /** A change with its sign: "+2", "-3", "±0". */
+    fun change(difference: Int): String = when {
+        difference > 0 -> "+${integer(difference.toLong())}"
+        difference < 0 -> "-${integer(-difference.toLong())}"
+        else -> "±0"
+    }
+
+    /** "+12%" or, in German, "+12 %" */
+    fun changePercent(percent: Int): String = resources.getString(R.string.percent, change(percent))
+
     fun integer(value: Long): String = NumberFormat.getIntegerInstance(locale).format(value)
 
     fun decimal(value: Double, digits: Int): String = NumberFormat.getNumberInstance(locale).apply {

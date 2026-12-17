@@ -27,7 +27,7 @@ Rapport liest Aktivitätsdaten aus Health Connect und macht daraus Berichte. Die
 | `READ_SPEED` | Durchschnittsgeschwindigkeit je Aktivität | Nein |
 | `READ_POWER` | Durchschnittsleistung je Aktivität (Radfahren, Rudern) | Nein |
 | `READ_ELEVATION_GAINED` | Höhenmeter je Aktivität | Nein |
-| `READ_HEALTH_DATA_HISTORY` | Berichte für Zeiträume, die mehr als 30 Tage vor der ersten Freigabe liegen | Nein |
+| `READ_HEALTH_DATA_HISTORY` | Berichte für Zeiträume, die mehr als 30 Tage vor der ersten Freigabe liegen, und der Vergleich mit dem Zeitraum davor | Nein |
 
 Ohne eine optionale Berechtigung funktioniert die App weiter; die passenden Werte bleiben leer. Alle Berechtigungen lassen sich jederzeit in den Einstellungen von Health Connect widerrufen.
 

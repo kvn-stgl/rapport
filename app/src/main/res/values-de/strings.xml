@@ -292,4 +292,6 @@
     <string name="reminder_allow">Einstellungen öffnen</string>
     <string name="reminder_notification_title">Dein Wochenbericht</string>
     <string name="reminder_notification_text">Tippe, um den Bericht für %1$s zu erstellen.</string>
+    <string name="comparison_with">Verglichen mit %1$s</string>
+    <string name="comparison_change">%1$s gegenüber dem Zeitraum davor</string>
 </resources>

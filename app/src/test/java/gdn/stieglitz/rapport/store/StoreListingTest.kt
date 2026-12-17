@@ -70,6 +70,7 @@ import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
 import gdn.stieglitz.rapport.ui.Fmt
 import gdn.stieglitz.rapport.ui.art.ConnectIllustration
@@ -114,7 +115,15 @@ class StoreListingTest {
     private val today = LocalDate(2026, 12, 16)
     private val access = SourceAccess(canReadActivities = true, missingOptional = emptySet(), historyLimited = false)
     private val data = PeriodData(summarize(week, range, BERLIN), access, stepsWithoutWalks = false)
-    private val ready = OverviewState.Ready(PeriodChoice.DEFAULT, range, today, BERLIN, data)
+    private val weekBefore = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6))
+    private val ready = OverviewState.Ready(
+        PeriodChoice.DEFAULT,
+        range,
+        today,
+        BERLIN,
+        data,
+        previous = summarize(samplePreviousWeek(), weekBefore, BERLIN),
+    )
     private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
     private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})
 
@@ -208,7 +217,7 @@ class StoreListingTest {
     /** First page of the sample report at the resolution of a phone screen. */
     private fun firstPage(): Bitmap {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val source = FakeActivitySource(activities = week)
+        val source = FakeActivitySource(activities = week + samplePreviousWeek())
         val report = runBlocking {
             buildReport(
                 loadPeriod(source, range, BERLIN),
@@ -216,6 +225,7 @@ class StoreListingTest {
                 source,
                 BERLIN,
                 at("2026-12-16T09:00"),
+                compareWith = weekBefore,
             )
         }
         val renderer = PdfReportRenderer(context.resources, Fmt(context.resources, context.resources.configuration.locales[0])) { it }

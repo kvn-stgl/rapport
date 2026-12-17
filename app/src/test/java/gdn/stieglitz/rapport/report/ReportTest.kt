@@ -11,11 +11,13 @@ import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -67,6 +69,19 @@ class ReportTest {
         assertTrue(report.heartRateIncomplete)
         assertEquals(week.size, report.details.size)
         assertEquals(2, report.details.count { !it.heartRate.isEmpty })
+    }
+
+    @Test
+    fun `the comparison uses the same filter and is read last`() = runTest {
+        source.activities = week + samplePreviousWeek()
+        val before = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6))
+        val filter = ActivityFilter.NONE.toggle(ActivityType.STRENGTH)
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.COMPACT, filter), source, BERLIN, now, before)
+        // Two strength sessions, one the week before
+        assertEquals(1, report.comparison?.count)
+        assertEquals(before, report.comparison?.previous)
+        assertNull(report.comparison?.distancePercent)
+        assertEquals(before.toInstants(BERLIN), source.activityQueries.last())
     }
 
     @Test

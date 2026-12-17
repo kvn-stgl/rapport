@@ -18,6 +18,7 @@ import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.domain.loadPeriod
+import gdn.stieglitz.rapport.domain.previous
 import gdn.stieglitz.rapport.report.Report
 import gdn.stieglitz.rapport.report.ReportOptions
 import gdn.stieglitz.rapport.report.buildReport
@@ -177,7 +178,8 @@ class ExportViewModel(
         if (source.availability() != SourceAvailability.AVAILABLE) return ExportResult.Failed(ExportResult.Failed.Reason.UNAVAILABLE)
         if (!source.access().canReadActivities) return ExportResult.Failed(ExportResult.Failed.Reason.NO_PERMISSION)
         val zone = zone()
-        val range = range()
+        val choice = period.value
+        val range = range(choice)
         val opts = _options.value
         val s = settings.value
         val data = loadPeriod(source, range, zone)
@@ -187,6 +189,8 @@ class ExportViewModel(
             source = source,
             zone = zone,
             now = clock.now(),
+            // The CSV lists activities only, without totals to compare
+            compareWith = if (opts.format == ExportFormat.PDF) choice.preset.previous(range) else null,
         )
         val file = backend.write(backend.fileName(range, opts.format), opts.format) { out ->
             when (opts.format) {

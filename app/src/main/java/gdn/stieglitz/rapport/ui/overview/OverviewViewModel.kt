@@ -8,13 +8,17 @@ import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodComparison
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.PeriodSummary
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.domain.comparedWith
 import gdn.stieglitz.rapport.domain.filtered
 import gdn.stieglitz.rapport.domain.loadPeriod
+import gdn.stieglitz.rapport.domain.loadPrevious
+import gdn.stieglitz.rapport.domain.previous
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -54,7 +58,12 @@ sealed interface OverviewState {
         val summary: PeriodSummary = data.filtered(filter, zone),
         /** A reload is running; the old data stays visible meanwhile. */
         val refreshing: Boolean = false,
+        /** The period before, unfiltered; null until it is loaded or when there is none to compare with. */
+        val previous: PeriodSummary? = null,
     ) : OverviewState {
+        /** [summary] against the period before, with the same [filter]. */
+        val comparison: PeriodComparison? = previous?.let { summary.comparedWith(it.filtered(filter, zone)) }
+
         val availableTypes: List<ActivityType> get() = data.summary.types.map { it.type }
         val availableSources: List<String> get() = data.summary.activities.mapNotNull { it.sourceApp }.distinct().sorted()
     }
@@ -129,7 +138,15 @@ class OverviewViewModel(
                 lastLoaded.value = next.data
                 filter.value = next.filter
             }
-            _state.value = next
+            // Numbers already compared stay until the new ones are there
+            val shown = (_state.value as? OverviewState.Ready)?.takeIf { it.choice == (next as? OverviewState.Ready)?.choice }
+            _state.value = if (next is OverviewState.Ready && shown?.range == next.range) next.copy(previous = shown.previous) else next
+            if (next is OverviewState.Ready) {
+                // Last, so the comparison neither delays the overview nor takes its call quota
+                val days = next.choice.preset.previous(next.range)
+                val previous = loadPrevious(source, days, next.data.access, next.today, next.zone)
+                _state.update { current -> if (current is OverviewState.Ready) current.copy(previous = previous) else current }
+            }
         }
     }
 

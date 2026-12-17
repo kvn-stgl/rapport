@@ -57,6 +57,7 @@ import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodComparison
 import gdn.stieglitz.rapport.domain.PeriodSummary
 import gdn.stieglitz.rapport.domain.TypeSummary
 import gdn.stieglitz.rapport.report.TypePalette
@@ -150,7 +151,7 @@ private fun OverviewList(state: OverviewState.Ready, actions: OverviewActions, f
             item(key = "empty") { EmptyPeriod(state.filter.isActive, actions.onClearFilter) }
             return@LazyColumn
         }
-        item(key = "kpis") { Kpis(summary, fmt, Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) }
+        item(key = "kpis") { Kpis(summary, state.comparison, fmt, Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) }
         item(key = "chart") {
             SectionCard(stringResource(R.string.overview_per_day), Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) {
                 val grow = rememberEntrance(summary.days, id = "bars", durationMillis = 1100)
@@ -270,7 +271,7 @@ private val OptionalData.label: Int
     }
 
 @Composable
-private fun Kpis(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
+private fun Kpis(summary: PeriodSummary, comparison: PeriodComparison?, fmt: Fmt, modifier: Modifier) {
     val dash = stringResource(R.string.value_none)
     val tiles = listOf(
         Triple(pluralStringResource(R.plurals.kpi_activities, summary.count), fmt.integer(summary.count.toLong()), Icons.Outlined.Tag),
@@ -278,15 +279,27 @@ private fun Kpis(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
         Triple(stringResource(R.string.kpi_distance), summary.totalDistanceMeters?.let(fmt::distance) ?: dash, Icons.Outlined.Route),
         Triple(stringResource(R.string.kpi_calories), summary.totalKcal?.let(fmt::kcal) ?: dash, Icons.Outlined.LocalFireDepartment),
     )
+    // In the order of the tiles
+    val changes = comparison?.let { c ->
+        listOf(fmt.change(c.count)) + listOf(c.durationPercent, c.distancePercent, c.kcalPercent).map { it?.let(fmt::changePercent) }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tiles.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { (label, value, icon) ->
                     val index = tiles.indexOfFirst { it.first == label }
                     val rise = rememberEntrance(summary, id = "kpi-$index", durationMillis = 600, delayMillis = index * 70)
-                    KpiTile(label, value, icon, Modifier.weight(1f).rising { rise.value })
+                    KpiTile(label, value, icon, Modifier.weight(1f).rising { rise.value }, change = changes?.get(index))
                 }
             }
+        }
+        if (comparison != null) {
+            Text(
+                stringResource(R.string.comparison_with, fmt.range(comparison.previous)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
         }
     }
 }

@@ -46,6 +46,7 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
     private val bodyBold = paint(9.5f, bold = true)
     private val small = paint(8f, color = MUTED)
     private val kpiValue = paint(15f, bold = true)
+    private val kpiChange = paint(8f, bold = true, color = ACCENT)
 
     /** Pages with their placed blocks; draw each with [drawPage]. */
     internal fun layout(report: Report): List<List<Placed>> =
@@ -301,17 +302,26 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
             )
         }
 
-        override fun measure(width: Float) = 58f
+        /** Changes against the period before, in the order of the tiles; empty without a comparison. */
+        private val changes: List<String?> = report.comparison?.let { c ->
+            listOf(fmt.change(c.count)) + listOf(c.durationPercent, c.distancePercent, c.kcalPercent).map { it?.let(fmt::changePercent) }
+        }.orEmpty()
+        private val caption = report.comparison?.let { resources.getString(R.string.comparison_with, fmt.range(it.previous)) }
+        private val tileHeight = if (caption == null) 46f else 58f
+
+        override fun measure(width: Float) = tileHeight + 12f + (caption?.let { textHeight(it, small, width) + 2f } ?: 0f)
 
         override fun draw(canvas: Canvas, x: Float, y: Float, width: Float) {
             val gap = 8f
             val w = (width - gap * 3) / 4
             tiles.forEachIndexed { i, (label, value) ->
                 val left = x + i * (w + gap)
-                canvas.drawRoundRect(RectF(left, y, left + w, y + 46), 8f, 8f, fill(TILE))
+                canvas.drawRoundRect(RectF(left, y, left + w, y + tileHeight), 8f, 8f, fill(TILE))
                 canvas.drawText(value, kpiValue, left + 10, y + 8, w - 20)
                 canvas.drawText(label, small, left + 10, y + 29, w - 20)
+                changes.getOrNull(i)?.let { canvas.drawText(it, kpiChange, left + 10, y + 41, w - 20) }
             }
+            caption?.let { canvas.drawText(it, small, x, y + tileHeight + 6, width) }
         }
     }
 

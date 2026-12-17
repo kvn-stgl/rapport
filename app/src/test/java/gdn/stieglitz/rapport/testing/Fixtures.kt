@@ -13,6 +13,7 @@ import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -147,6 +148,19 @@ fun sampleWeek(): List<Activity> = listOf(
         metrics = ActivityMetrics(distanceMeters = 4600.0, activeKcal = 210.0, steps = 6100),
     ).copy(sourceApp = "com.fitbit.FitbitMobile"),
 )
+
+/** The week before [sampleWeek]: one activity fewer, a bit shorter and slower. */
+fun samplePreviousWeek(): List<Activity> = sampleWeek().drop(1).map {
+    it.copy(
+        id = "${it.id}-before",
+        start = it.start - 7.days,
+        end = it.end - 7.days - 6.minutes,
+        metrics = it.metrics.copy(
+            distanceMeters = it.metrics.distanceMeters?.times(1.04),
+            activeKcal = it.metrics.activeKcal?.times(0.94),
+        ),
+    )
+}
 
 private fun strengthSets(start: Instant): List<Segment> {
     val plan = listOf(

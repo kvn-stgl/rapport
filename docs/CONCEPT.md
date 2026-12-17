@@ -65,7 +65,7 @@
 **Export formats:** PDF (A4, drawn with `PdfDocument`, same chart models as the app) and CSV (one row per session, for Excel and Sheets). The CSV follows the spreadsheet conventions of the app language: comma and decimal point, or semicolon and decimal comma (German Excel). Dates are ISO, the file starts with a UTF-8 byte order mark, and cells that a spreadsheet would run as a formula are prefixed with an apostrophe. Later: GPX per session, HTML/Markdown, JSON.
 
 **Later (v0.2+):**
-- Comparison with the previous period (Δ %).
+- Comparison with the previous period: done, for the totals in the overview and the PDF. It covers as many days directly before; a running week is compared with the same weekdays. It is left out when Health Connect may hide part of the earlier days (no history permission), and when nothing was recorded then.
 - Weekly reminder: done. It is a notification whose tap creates the report, not a report made in the background, which would need `READ_HEALTH_DATA_IN_BACKGROUND`. It uses AlarmManager, because WorkManager brings a network permission.
 - Route sketch drawn as a polyline, without a map tile service and without an API key.
 - Glance widget "This week".

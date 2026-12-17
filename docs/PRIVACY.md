@@ -27,7 +27,7 @@ Rapport reads activity data from Health Connect and turns it into reports. This 
 | `READ_SPEED` | Average speed per activity | No |
 | `READ_POWER` | Average power per activity (cycling, rowing) | No |
 | `READ_ELEVATION_GAINED` | Elevation gain per activity | No |
-| `READ_HEALTH_DATA_HISTORY` | Reports for periods more than 30 days before the first permission grant | No |
+| `READ_HEALTH_DATA_HISTORY` | Reports for periods more than 30 days before the first permission grant, and the comparison with the period before them | No |
 
 Without an optional permission the app still works; the matching numbers stay empty. All permissions can be revoked at any time in the Health Connect settings.
 

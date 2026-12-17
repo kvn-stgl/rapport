@@ -31,6 +31,8 @@ data class ActivityFilter(
     }
 }
 
-/** The summary of [data] restricted to [filter]. */
-fun PeriodData.filtered(filter: ActivityFilter, zone: TimeZone): PeriodSummary =
-    if (!filter.isActive) summary else summarize(summary.activities.filter(filter::matches), summary.range, zone)
+/** This summary restricted to [filter]. */
+fun PeriodSummary.filtered(filter: ActivityFilter, zone: TimeZone): PeriodSummary =
+    if (!filter.isActive) this else summarize(activities.filter(filter::matches), range, zone)
+
+fun PeriodData.filtered(filter: ActivityFilter, zone: TimeZone): PeriodSummary = summary.filtered(filter, zone)

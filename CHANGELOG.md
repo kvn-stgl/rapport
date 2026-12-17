@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- Comparison with the period before, in the overview and the PDF report: the change in activities, active time, distance and calories. This week is compared with the same weekdays of last week.
+
 ## 0.3.1 (2026-12-17)
 
 - Fixed: the full screen view of a PDF report showed a loading indicator forever (since 0.3.0). If a report really cannot be opened, the view now says so after a few seconds.

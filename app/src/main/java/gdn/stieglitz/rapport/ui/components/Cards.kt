@@ -28,10 +28,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import gdn.stieglitz.rapport.R
 
 /** A titled card section, the building block of the overview and the detail screen. */
 @Composable
@@ -52,7 +55,14 @@ fun SectionCard(title: String?, modifier: Modifier = Modifier, content: @Composa
 
 /** One key figure: a big value with a label, on a soft gradient with its icon as a watermark. */
 @Composable
-fun KpiTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
+fun KpiTile(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    /** The change against the period before, like "+12%"; deliberately not colored as good or bad. */
+    change: String? = null,
+) {
     val c = MaterialTheme.colorScheme
     val background = Brush.linearGradient(listOf(c.primaryContainer, lerp(c.primaryContainer, c.tertiaryContainer, 0.45f)))
     Card(
@@ -68,11 +78,31 @@ fun KpiTile(label: String, value: String, icon: ImageVector, modifier: Modifier 
                 modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 14.dp).size(84.dp).rotate(-12f),
             )
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(c.surfaceContainerLowest.copy(alpha = 0.6f)),
-                    contentAlignment = Alignment.Center,
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape).background(c.surfaceContainerLowest.copy(alpha = 0.6f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                    }
+                    if (change != null) {
+                        val description = stringResource(R.string.comparison_change, change)
+                        Text(
+                            change,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.onPrimaryContainer,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(c.surfaceContainerLowest.copy(alpha = 0.6f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .semantics { contentDescription = description },
+                        )
+                    }
                 }
                 // Shrinks instead of clipping when the value is long or the font size large
                 Text(

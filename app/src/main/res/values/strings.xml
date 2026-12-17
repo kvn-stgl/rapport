@@ -294,4 +294,6 @@
     <string name="reminder_allow">Open settings</string>
     <string name="reminder_notification_title">Your weekly report</string>
     <string name="reminder_notification_text">Tap to create the report for %1$s.</string>
+    <string name="comparison_with">Compared with %1$s</string>
+    <string name="comparison_change">%1$s compared with the period before</string>
 </resources>

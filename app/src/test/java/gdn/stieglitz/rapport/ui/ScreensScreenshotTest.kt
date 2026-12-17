@@ -28,6 +28,7 @@ import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
 import gdn.stieglitz.rapport.ui.detail.DetailContent
 import gdn.stieglitz.rapport.ui.detail.DetailState
@@ -62,7 +63,15 @@ class ScreensScreenshotTest {
     private val range = DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13))
     private val access = SourceAccess(canReadActivities = true, missingOptional = setOf(OptionalData.POWER), historyLimited = false)
     private val data = PeriodData(summarize(week, range, BERLIN), access, stepsWithoutWalks = false)
-    private val ready = OverviewState.Ready(PeriodChoice.DEFAULT, range, LocalDate(2026, 12, 16), BERLIN, data)
+    private val weekBefore = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6))
+    private val ready = OverviewState.Ready(
+        PeriodChoice.DEFAULT,
+        range,
+        LocalDate(2026, 12, 16),
+        BERLIN,
+        data,
+        previous = summarize(samplePreviousWeek(), weekBefore, BERLIN),
+    )
     private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
 
     private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
@@ -168,7 +177,7 @@ class ScreensScreenshotTest {
     fun export_pdf_done() {
         // Real first page of the sample report, drawn as the preview would show it
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val source = FakeActivitySource(activities = week)
+        val source = FakeActivitySource(activities = week + samplePreviousWeek())
         val report = runBlocking {
             buildReport(
                 loadPeriod(source, range, BERLIN),
@@ -176,6 +185,7 @@ class ScreensScreenshotTest {
                 source,
                 BERLIN,
                 at("2026-12-16T09:00"),
+                compareWith = weekBefore,
             )
         }
         val renderer = PdfReportRenderer(context.resources, Fmt(context.resources, context.resources.configuration.locales[0])) { it }

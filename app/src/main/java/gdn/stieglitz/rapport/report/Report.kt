@@ -3,19 +3,24 @@ package gdn.stieglitz.rapport.report
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivitySource
+import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.ExerciseSummary
 import gdn.stieglitz.rapport.domain.HeartRateSample
 import gdn.stieglitz.rapport.domain.HeartRateZones
 import gdn.stieglitz.rapport.domain.OptionalData
+import gdn.stieglitz.rapport.domain.PeriodComparison
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.PeriodSummary
 import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.domain.comparedWith
 import gdn.stieglitz.rapport.domain.exerciseSummaries
 import gdn.stieglitz.rapport.domain.filtered
+import gdn.stieglitz.rapport.domain.loadPrevious
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Everything a report shows, independent of the output format. Pure Kotlin (iOS later):
@@ -36,6 +41,8 @@ data class Report(
     val details: List<ActivityDetail>,
     /** Heart rate could not be read for some activities (rate limit, revoked permission). */
     val heartRateIncomplete: Boolean = false,
+    /** Against the period before; null when there is nothing to compare with. */
+    val comparison: PeriodComparison? = null,
 )
 
 data class ActivityDetail(
@@ -51,9 +58,16 @@ data class ReportOptions(val level: DetailLevel, val name: String, val comment: 
 
 /**
  * Assembles a [Report] from loaded period data. For the detailed level it reads the heart
- * rate of each activity; that is the only access to the source.
+ * rate of each activity, and then the totals of [compareWith] (null: no comparison).
  */
-suspend fun buildReport(data: PeriodData, options: ReportOptions, source: ActivitySource, zone: TimeZone, now: Instant): Report {
+suspend fun buildReport(
+    data: PeriodData,
+    options: ReportOptions,
+    source: ActivitySource,
+    zone: TimeZone,
+    now: Instant,
+    compareWith: DateRange? = null,
+): Report {
     // Like the overview: selections that do not occur in this period are dropped, so a filter
     // from another period cannot empty the report
     val all = data.summary.activities
@@ -86,6 +100,8 @@ suspend fun buildReport(data: PeriodData, options: ReportOptions, source: Activi
     } else {
         emptyList()
     }
+    // Last, because the details matter more if Health Connect's call quota runs out
+    val previous = compareWith?.let { loadPrevious(source, it, data.access, now.toLocalDateTime(zone).date, zone) }
     return Report(
         summary = summary,
         level = options.level,
@@ -97,5 +113,6 @@ suspend fun buildReport(data: PeriodData, options: ReportOptions, source: Activi
         maxHeartRate = options.maxHeartRate,
         details = details,
         heartRateIncomplete = heartRateIncomplete,
+        comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone)) },
     )
 }
