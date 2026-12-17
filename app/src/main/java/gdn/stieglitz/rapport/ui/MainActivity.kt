@@ -1,16 +1,26 @@
 package gdn.stieglitz.rapport.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.animation.PathInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        // Only on a real start: after a rotation the compat splash (Android 9 to 11) would
+        // otherwise be drawn and faded out again over the running app
+        if (savedInstanceState == null) splash.setOnExitAnimationListener(::exitSplash)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val settings = (application as RapportApp).container.settings
@@ -20,5 +30,48 @@ class MainActivity : ComponentActivity() {
                 RapportAppUi()
             }
         }
+    }
+
+    /**
+     * Hands over from the splash to the app: the logo lifts and fades while the background
+     * dissolves, so the first screen (whose own entrance starts a moment later) shows through.
+     */
+    private fun exitSplash(splash: SplashScreenViewProvider) {
+        // The app can be ready before the logo has assembled itself; let it finish first.
+        // Both values are 0 below Android 12, where the logo does not move.
+        val iconEnd = splash.iconAnimationStartMillis + splash.iconAnimationDurationMillis
+        val wait = (iconEnd - SystemClock.uptimeMillis()).coerceIn(0L, MAX_WAIT_MILLIS)
+        // A splash without icon (e.g. not started from the launcher) throws here on some versions
+        runCatching { splash.iconView }.getOrNull()?.animate()
+            ?.translationY(-splash.view.height * 0.04f)
+            ?.scaleX(1.12f)
+            ?.scaleY(1.12f)
+            ?.alpha(0f)
+            ?.setStartDelay(wait)
+            ?.setDuration(EXIT_MILLIS)
+            ?.setInterpolator(EMPHASIZED_ACCELERATE)
+            ?.start()
+        splash.view.animate()
+            .alpha(0f)
+            .setStartDelay(wait + EXIT_MILLIS / 3)
+            .setDuration(EXIT_MILLIS)
+            .setInterpolator(EMPHASIZED_ACCELERATE)
+            .setListener(
+                object : AnimatorListenerAdapter() {
+                    // Also called after a cancel, so the splash is always removed, and only once
+                    override fun onAnimationEnd(animation: Animator) = splash.remove()
+                },
+            )
+            .start()
+    }
+
+    private companion object {
+        const val EXIT_MILLIS = 300L
+
+        /** Upper bound for waiting on the logo, should the reported times be off. */
+        const val MAX_WAIT_MILLIS = 1000L
+
+        /** Material's "emphasized accelerate", for things that leave. */
+        val EMPHASIZED_ACCELERATE = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
     }
 }

@@ -4,4 +4,12 @@
     <style name="Theme.Rapport" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!-- Splash screen of MainActivity; installSplashScreen() switches to Theme.Rapport afterwards.
+         Below Android 12 the logo stays still, so this is the static one. -->
+    <style name="Theme.Rapport.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Rapport</item>
+    </style>
 </resources>

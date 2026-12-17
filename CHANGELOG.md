@@ -13,4 +13,5 @@ First release.
 - Settings for the first day of the week, maximum heart rate, default detail level, the name in the report and dynamic color.
 - Illustrations drawn in code that follow the theme, dark mode and dynamic color; a ring chart of the time per type in the overview and the PDF; a logo mark in the PDF header.
 - Charts draw themselves in once (bars grow, the ring sweeps, the heart rate curve unrolls) and the illustrations move gently; all motion stops when the system setting removes animations.
+- An animated splash screen on Android 12 and later: the logo assembles itself, then lifts away into the app.
 - German and English.
