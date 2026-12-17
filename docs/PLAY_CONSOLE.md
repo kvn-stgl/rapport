@@ -76,12 +76,12 @@ The policy also asks that the privacy policy in the store is the same one shown 
 
 *App content → Data safety*
 
-- **Does your app collect or share any of the required user data types?** Yes.
-  Google counts data as "collected" when it leaves the device. Rapport never sends anything itself, but the user can share a report through the share sheet. Google's guidance treats user-initiated sharing to another app of the user's choice as not "shared" by the developer, and on-device processing as not "collected". The safe answer, and the one that matches the privacy policy, is:
-- **Collected:** none. **Shared:** none. Answer "No" for each data type if the form asks per type.
-  If the console insists on a declaration because of the health permissions, declare *Health and fitness → Health info, Fitness info*, **Collected: no, Shared: no, processed ephemerally: yes**, purpose *App functionality*, optional for the user.
-- **Is all data encrypted in transit?** Not applicable, nothing is transmitted (answer "Yes" if the form requires a value).
-- **Can users request that data be deleted?** No data is stored; settings can be cleared by uninstalling the app.
+- **Does your app collect or share any of the required user data types?** No.
+  Google counts data as "collected" only when it is transmitted off the device. Rapport has no internet permission and sends nothing; on-device processing is not collection, and a report that the user sends to an app of their choice through the share sheet is not sharing by the developer. This matches the privacy policy, which reviewers compare with this form.
+- **Is all user data encrypted in transit?** Usually hidden after "No". If shown: Yes (nothing is transmitted).
+- **Account creation:** Users can't create an account in the app.
+- **Additional badges** (independent security review, UPI): none.
+- If the console still asks for a declaration because of the health permissions: *Health and fitness → Health info, Fitness info*, collected: no, shared: no, processed ephemerally: yes, purpose *App functionality*, optional.
 
 ## 6. Store listing
 
