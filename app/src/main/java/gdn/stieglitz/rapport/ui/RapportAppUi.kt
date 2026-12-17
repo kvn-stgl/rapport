@@ -1,12 +1,21 @@
 package gdn.stieglitz.rapport.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -32,7 +41,17 @@ fun RapportAppUi() {
     val backStack = rememberNavBackStack(OverviewRoute)
     val current = topLevelOf(backStack)
 
+    val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+    // Edge to edge: the bottom bar sits below the content and covers the bottom inset; a
+    // rail sits at the start and covers that side, so the content needs the bottom instead.
+    val contentInsets = if (layoutType == NavigationSuiteType.NavigationBar) {
+        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    } else {
+        WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom
+    }
+
     NavigationSuiteScaffold(
+        layoutType = layoutType,
         navigationSuiteItems = {
             TopLevel.entries.forEach { dest ->
                 item(
@@ -45,6 +64,8 @@ fun RapportAppUi() {
         },
     ) {
         NavDisplay(
+            // Consumed insets keep TopAppBars from adding the status bar a second time
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(contentInsets)),
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
             entryDecorators = listOf(

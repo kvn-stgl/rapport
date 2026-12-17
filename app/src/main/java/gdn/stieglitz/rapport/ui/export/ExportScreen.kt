@@ -1,6 +1,7 @@
 package gdn.stieglitz.rapport.ui.export
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,15 +48,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -139,10 +147,13 @@ private fun share(context: Context, uri: android.net.Uri, format: ExportFormat) 
     val send = Intent(Intent.ACTION_SEND).apply {
         type = format.mimeType
         putExtra(Intent.EXTRA_STREAM, uri)
+        // The URI must also be in the ClipData: only then does the read grant reach the
+        // system chooser (for its preview) and the app picked there
+        clipData = ClipData.newRawUri(null, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     try {
-        context.startActivity(Intent.createChooser(send, null))
+        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     } catch (_: ActivityNotFoundException) {
         // No app can receive the file; saving still works
     }
@@ -169,10 +180,32 @@ fun ExportContent(
     modifier: Modifier = Modifier,
 ) {
     val fmt = currentFmt()
+    val scroll = rememberScrollState()
+    // A finished export appears below the button: bring it into view
+    LaunchedEffect(result is ExportResult.Done) {
+        if (result is ExportResult.Done) {
+            // Wait one frame so the result card is laid out and maxValue includes it
+            withFrameNanos { }
+            scroll.animateScrollTo(scroll.maxValue)
+        }
+    }
+    // Pad only by the part of this screen the keyboard covers. Plain imePadding() would also
+    // count the navigation bar below the screen, which the keyboard covers anyway.
+    val density = LocalDensity.current
+    val windowHeight = LocalView.current.rootView.height
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    var bottomInWindow by remember { mutableFloatStateOf(0f) }
+    val imePadding = if (bottomInWindow == 0f) {
+        0.dp
+    } else {
+        with(density) { (imeBottom - (windowHeight - bottomInWindow)).coerceAtLeast(0f).toDp() }
+    }
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .onGloballyPositioned { bottomInWindow = it.boundsInWindow().bottom }
+            .padding(bottom = imePadding)
+            .verticalScroll(scroll)
             .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
+
+## 0.1.0 (unreleased)
+
+First release.
+
+- Connect to Health Connect with read-only permissions; optional data (heart rate, distance, calories, steps, speed, power, elevation, history older than 30 days) can be granted one by one.
+- Overview of a period with key figures, a chart of active time per day, a breakdown by type, filters by type and recording app, and the activities grouped by day. Duplicates recorded by two apps are merged; overlapping time counts once.
+- Activity details with heart rate curve and zones, exercises, laps and notes; list and detail side by side on wide screens.
+- Export as PDF (A4, compact, standard or detailed) or CSV, with preview, share and save. Exports stay in the private cache and are deleted after 24 hours.
+- Settings for the first day of the week, maximum heart rate, default detail level, the name in the report and dynamic color.
+- German and English.

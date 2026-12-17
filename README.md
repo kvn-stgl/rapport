@@ -2,13 +2,19 @@
 
 Android app that turns your activities from **Health Connect** (gym, walking, cycling, running, ...) into a clear overview and a shareable report as PDF or CSV, for any period you choose.
 
-> Status: early development. See [docs/CONCEPT.md](docs/CONCEPT.md) for the plan.
+> Status: v0.1, feature complete for a first release. See [CHANGELOG.md](CHANGELOG.md) and [docs/CONCEPT.md](docs/CONCEPT.md).
 
-## Features (planned for v0.1)
+<p>
+  <img src="app/src/test/screenshots/overview_light.png" width="240" alt="Overview of a week">
+  <img src="app/src/test/screenshots/detail_strength.png" width="240" alt="Detail of a strength training">
+  <img src="app/src/test/screenshots/pdf_standard_1.png" width="240" alt="First page of a PDF report">
+</p>
 
-- **Overview** of a period (this week, last week, last 30 days or a custom range): sessions, time, distance, calories, a chart per day and a breakdown by activity type.
-- **Session details** with heart rate curve and zones, segments and laps.
-- **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV. Preview, then share or save.
+## Features
+
+- **Overview** of a period (this week, last week, last 30 days or a custom range): activities, active time, distance, calories, a chart per day and a breakdown by activity type. Filter by activity type and recording app.
+- **Activity details** with heart rate curve and zones, exercises with sets and repetitions, laps and notes. Side by side with the list on tablets and foldables.
+- **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV for spreadsheets. Preview, then share or save.
 - **Private by design:** read-only access to Health Connect, no internet permission, no analytics.
 - **German and English UI**, following the system language.
 
@@ -59,6 +65,8 @@ The AAB is ready for Google Play (with Play App Signing, this keystore is the up
 ## Documentation
 
 - [docs/CONCEPT.md](docs/CONCEPT.md): product concept and decisions.
+- [docs/PRIVACY.md](docs/PRIVACY.md): what the app reads and where data goes; also the privacy policy for Google Play.
+- [CHANGELOG.md](CHANGELOG.md): changes per version.
 - [AGENTS.md](AGENTS.md): conventions for coding agents and contributors.
 
 ## License
