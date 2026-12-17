@@ -1,0 +1,94 @@
+package gdn.stieglitz.rapport.ui
+
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.OptionalData
+import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodData
+import gdn.stieglitz.rapport.domain.Settings
+import gdn.stieglitz.rapport.domain.SourceAccess
+import gdn.stieglitz.rapport.domain.summarize
+import gdn.stieglitz.rapport.testing.BERLIN
+import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.sampleWeek
+import gdn.stieglitz.rapport.ui.detail.DetailContent
+import gdn.stieglitz.rapport.ui.detail.DetailState
+import gdn.stieglitz.rapport.ui.overview.OverviewActions
+import gdn.stieglitz.rapport.ui.overview.OverviewContent
+import gdn.stieglitz.rapport.ui.overview.OverviewState
+import gdn.stieglitz.rapport.ui.settings.SettingsContent
+import gdn.stieglitz.rapport.ui.theme.RapportTheme
+import kotlinx.datetime.LocalDate
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+class ScreensScreenshotTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val week = sampleWeek()
+    private val range = DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13))
+    private val access = SourceAccess(canReadActivities = true, missingOptional = setOf(OptionalData.POWER), historyLimited = false)
+    private val data = PeriodData(summarize(week, range, BERLIN), access, stepsWithoutWalks = false)
+    private val ready = OverviewState.Ready(PeriodChoice.DEFAULT, range, LocalDate(2026, 12, 16), BERLIN, data)
+    private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {})
+
+    private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+        compose.setContent {
+            RapportTheme(darkTheme = dark, dynamicColor = false) { Surface { content() } }
+        }
+        compose.onRoot().captureScreenshot(name)
+    }
+
+    private fun overview(state: OverviewState) = @Composable {
+        OverviewContent(state, showSettingsLink = false, onConnect = {}, onOpenSettings = {}, onRetry = {}, actions = noActions)
+    }
+
+    @Test
+    fun overview_light() = capture("overview_light", content = overview(ready))
+
+    @Test
+    @Config(qualifiers = "+de-night")
+    fun overview_dark_de() = capture("overview_dark_de", dark = true, content = overview(ready))
+
+    @Test
+    fun overview_empty() = capture(
+        "overview_empty",
+        content = overview(
+            ready.copy(data = data.copy(summary = summarize(emptyList(), range, BERLIN)), summary = summarize(emptyList(), range, BERLIN)),
+        ),
+    )
+
+    @Test
+    fun detail_strength() {
+        val gym = week[0]
+        capture("detail_strength") {
+            DetailContent(DetailState.Ready(gym, BERLIN, 190, sampleHeartRate(gym), heartRateAllowed = true), onBack = {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun detail_cycling_de() {
+        val ride = week[4]
+        capture("detail_cycling_de") {
+            DetailContent(DetailState.Ready(ride, BERLIN, 190, sampleHeartRate(ride), heartRateAllowed = true), onBack = {})
+        }
+    }
+
+    @Test
+    fun settings() = capture("settings") {
+        SettingsContent(Settings(maxHeartRate = 186, reportName = "Alex Example"), onChange = {
+        }, onOpenHealthConnect = {}, onOpenPrivacy = {})
+    }
+}

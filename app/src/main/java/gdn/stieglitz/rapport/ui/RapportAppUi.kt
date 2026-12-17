@@ -2,6 +2,9 @@ package gdn.stieglitz.rapport.ui
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -12,6 +15,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import gdn.stieglitz.rapport.R
+import gdn.stieglitz.rapport.ui.detail.DetailScreen
 import gdn.stieglitz.rapport.ui.export.ExportScreen
 import gdn.stieglitz.rapport.ui.overview.OverviewScreen
 import gdn.stieglitz.rapport.ui.settings.SettingsScreen
@@ -21,6 +26,7 @@ import gdn.stieglitz.rapport.ui.settings.SettingsScreen
  * around a single Navigation 3 back stack whose first entry is the selected top-level
  * destination.
  */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun RapportAppUi() {
     val backStack = rememberNavBackStack(OverviewRoute)
@@ -45,13 +51,36 @@ fun RapportAppUi() {
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
             ),
+            // Overview and detail side by side on wide screens
+            sceneStrategies = listOf(rememberListDetailSceneStrategy()),
             entryProvider = entryProvider {
-                entry<OverviewRoute> { OverviewScreen() }
+                entry<OverviewRoute>(
+                    metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { DetailPlaceholder() }),
+                ) {
+                    OverviewScreen(onOpenActivity = { backStack.openDetail(ActivityRoute(it.id)) })
+                }
+                entry<ActivityRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+                    DetailScreen(route.id, onBack = { backStack.removeLastOrNull() })
+                }
                 entry<ExportRoute> { ExportScreen() }
                 entry<SettingsRoute> { SettingsScreen() }
             },
         )
     }
+}
+
+/** Shows one detail at a time: a new one replaces the current one. */
+private fun NavBackStack<NavKey>.openDetail(route: ActivityRoute) {
+    removeAll { it is ActivityRoute }
+    add(route)
+}
+
+@Composable
+private fun DetailPlaceholder() {
+    Placeholder(
+        title = stringResource(R.string.detail_placeholder_title),
+        body = stringResource(R.string.detail_placeholder_body),
+    )
 }
 
 /** Switching tabs resets the stack to that tab's root; re-selecting the current tab pops to its root. */

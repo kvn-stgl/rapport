@@ -1,8 +1,11 @@
 package gdn.stieglitz.rapport.ui.overview
 
+import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.PeriodPreset
+import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
@@ -46,7 +49,10 @@ class OverviewViewModelTest {
         override fun now(): Instant = now
     }
 
-    private fun vm() = OverviewViewModel(source, period, clock, { BERLIN }, { DayOfWeek.MONDAY })
+    private val settings = MutableStateFlow(Settings())
+    private val lastLoaded = MutableStateFlow<PeriodData?>(null)
+
+    private fun vm() = OverviewViewModel(source, period, settings, lastLoaded, clock, { BERLIN }, { DayOfWeek.MONDAY })
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -142,5 +148,33 @@ class OverviewViewModelTest {
         vm.refreshIfStale()
         advanceUntilIdle()
         assertEquals(2, source.activityQueries.size)
+    }
+
+    @Test
+    fun `filter narrows the summary and survives a reload`() = runTest {
+        source.activities = listOf(
+            activity("2026-12-08T07:00", type = ActivityType.RUNNING),
+            activity("2026-12-09T18:00", type = ActivityType.STRENGTH),
+        )
+        val vm = vm().apply { refresh() }
+        advanceUntilIdle()
+        vm.toggleType(ActivityType.RUNNING)
+        assertEquals(1, (vm.state.value as OverviewState.Ready).summary.count)
+        // The unfiltered data stays available for the chips
+        assertEquals(2, (vm.state.value as OverviewState.Ready).availableTypes.size)
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(1, (vm.state.value as OverviewState.Ready).summary.count)
+
+        vm.clearFilter()
+        assertEquals(2, (vm.state.value as OverviewState.Ready).summary.count)
+    }
+
+    @Test
+    fun `a loaded period is shared for the detail screen`() = runTest {
+        val vm = vm().apply { refresh() }
+        advanceUntilIdle()
+        assertEquals(1, lastLoaded.value?.summary?.count)
     }
 }

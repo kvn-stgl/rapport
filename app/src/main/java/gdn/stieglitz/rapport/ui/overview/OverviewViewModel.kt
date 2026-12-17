@@ -3,12 +3,17 @@ package gdn.stieglitz.rapport.ui.overview
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivitySource
+import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
+import gdn.stieglitz.rapport.domain.PeriodSummary
+import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.domain.filtered
 import gdn.stieglitz.rapport.domain.loadPeriod
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -18,10 +23,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
@@ -37,10 +45,19 @@ sealed interface OverviewState {
     data class Ready(
         val choice: PeriodChoice,
         val range: DateRange,
+        val today: LocalDate,
+        val zone: TimeZone,
+        /** Everything loaded for the period, before filtering. */
         val data: PeriodData,
-        /** A reload for a new period is running; the old data stays visible meanwhile. */
+        val filter: ActivityFilter = ActivityFilter.NONE,
+        /** [data] restricted to [filter]; what the screen shows. */
+        val summary: PeriodSummary = data.filtered(filter, zone),
+        /** A reload is running; the old data stays visible meanwhile. */
         val refreshing: Boolean = false,
-    ) : OverviewState
+    ) : OverviewState {
+        val availableTypes: List<ActivityType> get() = data.summary.types.map { it.type }
+        val availableSources: List<String> get() = data.summary.activities.mapNotNull { it.sourceApp }.distinct().sorted()
+    }
 
     data class Failed(val reason: SourceException.Reason) : OverviewState
 }
@@ -48,6 +65,8 @@ sealed interface OverviewState {
 class OverviewViewModel(
     private val source: ActivitySource,
     private val period: MutableStateFlow<PeriodChoice>,
+    private val settings: StateFlow<Settings>,
+    private val lastLoaded: MutableStateFlow<PeriodData?>,
     private val clock: Clock,
     private val zone: () -> TimeZone,
     private val firstDayOfWeek: () -> DayOfWeek,
@@ -58,15 +77,30 @@ class OverviewViewModel(
 
     private var loadJob: Job? = null
     private var loadedAt: Instant? = null
+    private var filter = ActivityFilter.NONE
 
     init {
-        // The screen calls refresh() on every resume, which also covers the first load.
-        // Reload when the period changes (here or on the export screen).
+        // The screen calls refreshIfStale() on every resume, which also covers the first load.
+        // Reload when the period changes (here or on the export screen) or the week start does.
         viewModelScope.launch { period.drop(1).collect { refresh() } }
+        viewModelScope.launch { settings.map { it.firstDayOfWeek }.distinctUntilChanged().drop(1).collect { refresh() } }
     }
 
     fun select(choice: PeriodChoice) {
         period.value = choice
+    }
+
+    fun toggleType(type: ActivityType) = updateFilter { it.toggle(type) }
+
+    fun toggleSource(source: String) = updateFilter { it.toggle(source) }
+
+    fun clearFilter() = updateFilter { ActivityFilter.NONE }
+
+    private fun updateFilter(change: (ActivityFilter) -> ActivityFilter) {
+        filter = change(filter)
+        _state.update { current ->
+            if (current is OverviewState.Ready) current.withFilter(filter) else current
+        }
     }
 
     /**
@@ -86,7 +120,11 @@ class OverviewViewModel(
         loadJob = viewModelScope.launch {
             _state.update { current -> if (current is OverviewState.Ready) current.copy(refreshing = true) else OverviewState.Loading }
             val next = load()
-            if (next is OverviewState.Ready) loadedAt = clock.now()
+            if (next is OverviewState.Ready) {
+                loadedAt = clock.now()
+                lastLoaded.value = next.data
+                filter = next.filter
+            }
             _state.value = next
         }
     }
@@ -101,8 +139,9 @@ class OverviewViewModel(
             else -> {
                 val zone = zone()
                 val choice = period.value
-                val range = choice.resolve(clock.todayIn(zone), firstDayOfWeek())
-                OverviewState.Ready(choice, range, loadPeriod(source, range, zone))
+                val today = clock.todayIn(zone)
+                val range = choice.resolve(today, firstDayOfWeek())
+                OverviewState.Ready(choice, range, today, zone, loadPeriod(source, range, zone)).withFilter(filter)
             }
         }
     } catch (e: CancellationException) {
@@ -121,6 +160,11 @@ class OverviewViewModel(
         // Health Connect may fail in ways it does not document; never crash the app for it
         Log.w(TAG, "Loading activities failed", e)
         OverviewState.Failed(SourceException.Reason.UNAVAILABLE)
+    }
+
+    private fun OverviewState.Ready.withFilter(wanted: ActivityFilter): OverviewState.Ready {
+        val f = wanted.restrictTo(availableTypes.toSet(), availableSources.toSet())
+        return copy(filter = f, summary = data.filtered(f, zone))
     }
 
     private companion object {

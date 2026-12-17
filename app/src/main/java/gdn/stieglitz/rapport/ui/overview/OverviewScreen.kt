@@ -30,16 +30,24 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.data.HealthConnectActivitySource
-import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.ui.onboarding.ConnectScreen
 import gdn.stieglitz.rapport.ui.onboarding.UnavailableScreen
 
 @Composable
-fun OverviewScreen(modifier: Modifier = Modifier) {
+fun OverviewScreen(onOpenActivity: (Activity) -> Unit, modifier: Modifier = Modifier) {
     val container = (LocalContext.current.applicationContext as RapportApp).container
     val vm: OverviewViewModel = viewModel {
-        OverviewViewModel(container.source, container.period, container.clock, container::zone, container::firstDayOfWeek)
+        OverviewViewModel(
+            source = container.source,
+            period = container.period,
+            settings = container.settings,
+            lastLoaded = container.lastLoaded,
+            clock = container.clock,
+            zone = container::zone,
+            firstDayOfWeek = container::firstDayOfWeek,
+        )
     }
     val state by vm.state.collectAsStateWithLifecycle()
     // After two denials Health Connect stops showing its dialog; from the first denial on the
@@ -56,13 +64,23 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
     }
     val context = LocalContext.current
 
+    val openSettings = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) }
+
     OverviewContent(
         state = state,
         showSettingsLink = deniedOnce,
         onConnect = { permissionLauncher.launch(container.source.permissionsToRequest()) },
-        onOpenSettings = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
+        onOpenSettings = openSettings,
         onRetry = vm::refresh,
-        onSelect = vm::select,
+        actions = OverviewActions(
+            onSelectPeriod = vm::select,
+            onToggleType = vm::toggleType,
+            onToggleSource = vm::toggleSource,
+            onClearFilter = vm::clearFilter,
+            onRefresh = vm::refresh,
+            onOpenActivity = onOpenActivity,
+            onOpenHealthConnectSettings = openSettings,
+        ),
         modifier = modifier,
     )
 }
@@ -76,7 +94,7 @@ fun OverviewContent(
     onConnect: () -> Unit,
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
-    onSelect: (PeriodChoice) -> Unit,
+    actions: OverviewActions,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -84,7 +102,7 @@ fun OverviewContent(
         is OverviewState.Unavailable -> UnavailableScreen(state.availability, modifier)
         OverviewState.NeedsPermission -> ConnectScreen(onConnect, onOpenSettings, showSettingsLink, modifier)
         is OverviewState.Failed -> FailedContent(state.reason, onRetry, modifier)
-        is OverviewState.Ready -> PeriodOverview(state, onSelect, modifier)
+        is OverviewState.Ready -> PeriodOverview(state, actions, modifier)
     }
 }
 

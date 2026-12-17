@@ -23,6 +23,10 @@ data object ExportRoute : Route
 @Serializable
 data object SettingsRoute : Route
 
+/** Detail of one activity of the overview's last loaded period. */
+@Serializable
+data class ActivityRoute(val id: String) : Route
+
 /** The three top-level destinations shown in the navigation bar or rail. */
 enum class TopLevel(val route: Route, @param:StringRes val label: Int, val icon: ImageVector) {
     Overview(OverviewRoute, R.string.nav_overview, Icons.Outlined.Insights),

@@ -1,0 +1,67 @@
+package gdn.stieglitz.rapport.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.Settings
+import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.isoDayNumber
+
+// A corrupt file is replaced with defaults instead of failing every read
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
+
+/**
+ * Persists [Settings] in a Preferences DataStore. Keys and stored values are part of the
+ * on-disk format: never rename them. Unknown or invalid values fall back to the defaults.
+ */
+class SettingsStore(private val dataStore: DataStore<Preferences>) {
+
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
+
+    /** Never fails: an unreadable file yields the defaults, so the app always starts. */
+    val settings: Flow<Settings> = dataStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { it.toSettings() }
+
+    suspend fun update(transform: (Settings) -> Settings) {
+        dataStore.edit { prefs ->
+            val next = transform(prefs.toSettings())
+            next.firstDayOfWeek?.let { prefs[FIRST_DAY] = it.isoDayNumber } ?: prefs.remove(FIRST_DAY)
+            next.maxHeartRate?.let { prefs[MAX_HR] = it } ?: prefs.remove(MAX_HR)
+            prefs[DETAIL_LEVEL] = next.detailLevel.name
+            prefs[REPORT_NAME] = next.reportName
+            prefs[DYNAMIC_COLOR] = next.dynamicColor
+        }
+    }
+
+    private fun Preferences.toSettings() = Settings(
+        firstDayOfWeek = this[FIRST_DAY]?.takeIf { it in 1..7 }?.let { DayOfWeek(it) },
+        maxHeartRate = this[MAX_HR]?.takeIf { it in Settings.MAX_HEART_RATE_RANGE },
+        detailLevel = this[DETAIL_LEVEL]?.let { name -> DetailLevel.entries.firstOrNull { it.name == name } } ?: DetailLevel.STANDARD,
+        reportName = this[REPORT_NAME].orEmpty().take(Settings.REPORT_NAME_MAX_LENGTH),
+        dynamicColor = this[DYNAMIC_COLOR] ?: true,
+    )
+
+    private companion object {
+        val FIRST_DAY = intPreferencesKey("first_day_of_week")
+        val MAX_HR = intPreferencesKey("max_heart_rate")
+        val DETAIL_LEVEL = stringPreferencesKey("detail_level")
+        val REPORT_NAME = stringPreferencesKey("report_name")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+    }
+}

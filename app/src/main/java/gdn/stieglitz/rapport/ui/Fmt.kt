@@ -34,6 +34,36 @@ class Fmt(private val resources: Resources, val locale: Locale) {
     /** "Mon, Dec 15" */
     fun day(date: LocalDate): String = dayFormat.format(date.toJavaLocalDate())
 
+    private val weekdayFormat = DateTimeFormatter.ofPattern("EEE", locale)
+    private val dayOfMonthFormat = DateTimeFormatter.ofPattern("d", locale)
+    private val monthDayFormat = DateTimeFormatter.ofPattern(bestPattern("Md"), locale)
+
+    /** Axis label of a day: the weekday for a week, the day of month for a month, else day and month. */
+    fun chartDayLabel(date: LocalDate, dayCount: Int): String = when {
+        dayCount <= 7 -> weekdayFormat.format(date.toJavaLocalDate())
+        dayCount <= 31 -> dayOfMonthFormat.format(date.toJavaLocalDate())
+        else -> monthDayFormat.format(date.toJavaLocalDate())
+    }
+
+    /** Axis label for minutes: "45m", "1h", "1h30". Compact on purpose; full units are in the description. */
+    fun chartMinutes(minutes: Long): String = when {
+        minutes < 60 -> resources.getString(R.string.chart_minutes, minutes)
+        minutes % 60 == 0L -> resources.getString(R.string.chart_hours, minutes / 60)
+        else -> resources.getString(R.string.chart_hours_minutes, minutes / 60, minutes % 60)
+    }
+
+    /** "5:30 /km" for a speed in meters per second. */
+    fun pace(metersPerSecond: Double): String {
+        val secondsPerKm = (1000 / metersPerSecond).toLong()
+        return resources.getString(R.string.format_pace, secondsPerKm / 60, secondsPerKm % 60)
+    }
+
+    /** "18.4 km/h" */
+    fun speed(metersPerSecond: Double): String = resources.getString(R.string.format_speed, decimal(metersPerSecond * 3.6, 1))
+
+    /** "180 W" */
+    fun watts(watts: Double): String = resources.getString(R.string.format_watts, decimal(watts, 0))
+
     /** "Monday, December 15" */
     fun longDay(date: LocalDate): String = longDayFormat.format(date.toJavaLocalDate())
 
