@@ -2,7 +2,14 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## 0.1.0 (unreleased)
+## 0.1.1 (2026-12-17)
+
+No changes to the app.
+
+- First release uploaded to Google Play by the release workflow, together with the store listing.
+- The README and the project site link to the Play listing and show the app logo.
+
+## 0.1.0 (2026-12-17)
 
 First release.
 

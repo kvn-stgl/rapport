@@ -1,1 +1,1 @@
-First release: an overview of your workouts from Health Connect, details per workout and reports as PDF or CSV.
+Rapport is now on Google Play: your workouts from Health Connect at a glance, details per workout and reports as PDF or CSV, all without internet.
