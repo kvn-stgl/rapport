@@ -1,3 +1,3 @@
 Neu:
-• Widget „Diese Woche“ für den Startbildschirm: aktive Zeit, Aktivitäten, Distanz, Kalorien und ein Balken pro Tag, Stand vom letzten Öffnen der App.
-• Vergleich mit dem Zeitraum davor, in der Übersicht und im PDF-Bericht. Im PDF lässt er sich in den Einstellungen abschalten.
+• Wähle in den Einstellungen, ob aktive Zeit, Distanz und Kalorien im Bericht stehen, für PDF und CSV.
+• Übersichtlichere Einstellungen: Jede Zeile zeigt den aktuellen Wert, geändert wird in einem Dialog.

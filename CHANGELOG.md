@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## Unreleased
+## 0.5.0 (2026-12-17)
 
 - Clearer settings: short groups in which every row shows its current value and opens a dialog to change it.
 - Choose which figures a report contains: active time, distance and calories can be left out in the settings, for PDF and CSV.

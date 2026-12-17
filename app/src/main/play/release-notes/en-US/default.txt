@@ -1,3 +1,3 @@
 New:
-• Home screen widget "This week": active time, activities, distance, calories and a bar per day, as of the last time you opened the app.
-• Comparison with the period before, in the overview and the PDF report. The settings can turn it off for the PDF.
+• Choose in the settings whether a report contains active time, distance and calories, for PDF and CSV.
+• Clearer settings: every row shows its current value and opens a dialog to change it.
