@@ -218,6 +218,7 @@
         <item quantity="other">%d reps</item>
     </plurals>
     <!-- Export -->
+    <string name="overview_create_report">Create report</string>
     <string name="export_format">Format</string>
     <string name="export_format_pdf">PDF</string>
     <string name="export_format_csv">CSV</string>

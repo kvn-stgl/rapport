@@ -57,7 +57,10 @@ fun RapportAppUi() {
                 entry<OverviewRoute>(
                     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { DetailPlaceholder() }),
                 ) {
-                    OverviewScreen(onOpenActivity = { backStack.openDetail(ActivityRoute(it.id)) })
+                    OverviewScreen(
+                        onOpenActivity = { backStack.openDetail(ActivityRoute(it.id)) },
+                        onExport = { backStack.openExport() },
+                    )
                 }
                 entry<ActivityRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
                     DetailScreen(route.id, onBack = { backStack.removeLastOrNull() })
@@ -81,6 +84,11 @@ private fun DetailPlaceholder() {
         title = stringResource(R.string.detail_placeholder_title),
         body = stringResource(R.string.detail_placeholder_body),
     )
+}
+
+/** Puts the export on top of the overview, keeping an open detail, so back returns to both. */
+private fun NavBackStack<NavKey>.openExport() {
+    if (lastOrNull() != ExportRoute) add(ExportRoute)
 }
 
 /** Switching tabs resets the stack to that tab's root; re-selecting the current tab pops to its root. */

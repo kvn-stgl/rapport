@@ -36,7 +36,7 @@ import gdn.stieglitz.rapport.ui.onboarding.ConnectScreen
 import gdn.stieglitz.rapport.ui.onboarding.UnavailableScreen
 
 @Composable
-fun OverviewScreen(onOpenActivity: (Activity) -> Unit, modifier: Modifier = Modifier) {
+fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
     val container = (LocalContext.current.applicationContext as RapportApp).container
     val vm: OverviewViewModel = viewModel {
         OverviewViewModel(
@@ -81,6 +81,7 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, modifier: Modifier = Modi
             onRefresh = vm::refresh,
             onOpenActivity = onOpenActivity,
             onOpenHealthConnectSettings = openSettings,
+            onExport = onExport,
         ),
         modifier = modifier,
     )

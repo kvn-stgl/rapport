@@ -34,6 +34,9 @@ enum class TopLevel(val route: Route, @param:StringRes val label: Int, val icon:
     Settings(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
 }
 
-/** The top-level destination a back stack belongs to: its root entry. */
+/**
+ * The top-level destination shown: the last top-level route on the stack. Usually that is the
+ * root, but "Create report" puts the export on top of the overview so back returns there.
+ */
 fun topLevelOf(backStack: List<NavKey>): TopLevel =
-    TopLevel.entries.firstOrNull { it.route == backStack.firstOrNull() } ?: TopLevel.Overview
+    backStack.asReversed().firstNotNullOfOrNull { key -> TopLevel.entries.firstOrNull { it.route == key } } ?: TopLevel.Overview

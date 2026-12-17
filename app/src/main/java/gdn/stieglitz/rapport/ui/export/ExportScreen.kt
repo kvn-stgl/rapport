@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -57,6 +58,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -172,14 +174,21 @@ fun ExportContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            Text(stringResource(R.string.nav_export), style = MaterialTheme.typography.headlineLarge)
+        // Same readable width as the overview and the settings on large screens
+        val width = Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxWidth()
+        Column(width.padding(horizontal = 16.dp)) {
+            Text(
+                stringResource(R.string.nav_export),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(fmt.range(range), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PeriodPicker(choice, today, actions.onSelectPeriod)
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(width.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (filter.isActive) {
                 HintCard(Icons.Outlined.FilterAlt, stringResource(R.string.export_filter_active))
             }
@@ -317,4 +326,5 @@ private val ExportResult.Failed.Reason.message: Int
     }
 
 private val PREVIEW_WIDTH = 240.dp
+private val MAX_CONTENT_WIDTH = 720.dp
 private const val COMMENT_MAX_LENGTH = 500

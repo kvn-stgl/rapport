@@ -13,7 +13,7 @@
     <string name="connect_fact_offline">Deine Daten bleiben auf diesem Handy. Die App hat keinen Internetzugriff.</string>
     <string name="connect_fact_choice">Du entscheidest, was du freigibst. Puls, Distanz und Ähnliches sind optional.</string>
     <string name="connect_denied_hint">Noch kein Zugriff? Health Connect fragt nach zwei Ablehnungen nicht mehr nach. In den Einstellungen kannst du den Zugriff jederzeit erlauben.</string>
-    <string name="connect_open_settings">Health-Connect-Einstellungen öffnen</string>
+    <string name="connect_open_settings">Einstellungen von Health Connect öffnen</string>
     <string name="connect_button">Health Connect verbinden</string>
     <string name="unavailable_title">Health Connect wird benötigt</string>
     <string name="unavailable_install_body">Installiere oder aktualisiere Health Connect über Google Play und komm dann zurück.</string>
@@ -216,6 +216,7 @@
         <item quantity="other">%d Wiederholungen</item>
     </plurals>
     <!-- Export -->
+    <string name="overview_create_report">Bericht erstellen</string>
     <string name="export_format">Format</string>
     <string name="export_format_pdf">PDF</string>
     <string name="export_format_csv">CSV</string>

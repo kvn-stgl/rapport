@@ -50,7 +50,7 @@ class ScreensScreenshotTest {
     private val access = SourceAccess(canReadActivities = true, missingOptional = setOf(OptionalData.POWER), historyLimited = false)
     private val data = PeriodData(summarize(week, range, BERLIN), access, stepsWithoutWalks = false)
     private val ready = OverviewState.Ready(PeriodChoice.DEFAULT, range, LocalDate(2026, 12, 16), BERLIN, data)
-    private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {})
+    private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
 
     private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
@@ -69,6 +69,10 @@ class ScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+de-night")
     fun overview_dark_de() = capture("overview_dark_de", dark = true, content = overview(ready))
+
+    @Test
+    @Config(qualifiers = "+de", fontScale = 2f)
+    fun overview_large_font_de() = capture("overview_large_font_de", content = overview(ready))
 
     @Test
     fun overview_empty() = capture(

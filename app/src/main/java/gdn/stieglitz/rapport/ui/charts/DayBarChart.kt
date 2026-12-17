@@ -44,8 +44,10 @@ fun DayBarChart(days: List<DaySummary>, fmt: Fmt, description: String, modifier:
             .height(180.dp)
             .semantics { contentDescription = description },
     ) {
-        val axisWidth = 36.dp.toPx()
-        val labelHeight = 20.dp.toPx()
+        // Sized from the measured labels, so large font sizes do not run into the bars
+        val tickLabels = scale.ticks.filter { it > 0 }.associateWith { textMeasurer.measure(fmt.chartMinutes(it), labelStyle) }
+        val axisWidth = maxOf(36.dp.toPx(), (tickLabels.values.maxOfOrNull { it.size.width } ?: 0) + 6.dp.toPx())
+        val labelHeight = maxOf(20.dp.toPx(), textMeasurer.measure("0", labelStyle).size.height + 4.dp.toPx())
         val chartHeight = size.height - labelHeight
         val chartWidth = size.width - axisWidth
         val slot = chartWidth / days.size.coerceAtLeast(1)
@@ -62,10 +64,7 @@ fun DayBarChart(days: List<DaySummary>, fmt: Fmt, description: String, modifier:
                 strokeWidth = 1.dp.toPx(),
                 pathEffect = if (tick == 0L) null else PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
             )
-            if (tick > 0) {
-                val layout = textMeasurer.measure(fmt.chartMinutes(tick), labelStyle)
-                drawText(layout, topLeft = Offset(0f, y - layout.size.height / 2f))
-            }
+            tickLabels[tick]?.let { layout -> drawText(layout, topLeft = Offset(0f, y - layout.size.height / 2f)) }
         }
 
         days.forEachIndexed { i, day ->

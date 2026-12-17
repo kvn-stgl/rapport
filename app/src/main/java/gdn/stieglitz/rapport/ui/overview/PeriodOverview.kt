@@ -25,10 +25,12 @@ import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +51,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
@@ -78,6 +81,8 @@ class OverviewActions(
     val onRefresh: () -> Unit,
     val onOpenActivity: (Activity) -> Unit,
     val onOpenHealthConnectSettings: () -> Unit,
+    /** Opens the export for the period and filter shown. */
+    val onExport: () -> Unit,
 )
 
 /** The overview of a loaded period. */
@@ -90,9 +95,20 @@ fun PeriodOverview(state: OverviewState.Ready, actions: OverviewActions, modifie
     val summary = state.summary
 
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = actions.onRefresh, modifier = modifier.fillMaxSize()) {
+        val canExport = summary.count > 0
+        if (canExport) {
+            // Leads straight to the main task: a report of what is on screen
+            ExtendedFloatingActionButton(
+                onClick = actions.onExport,
+                icon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
+                text = { Text(stringResource(R.string.overview_create_report)) },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).zIndex(1f),
+            )
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            // Room below the last card so the button does not cover it
+            contentPadding = PaddingValues(bottom = if (canExport) 96.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item(key = "header") {
@@ -271,18 +287,26 @@ private fun TypeRow(type: TypeSummary, summary: PeriodSummary, fmt: Fmt) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(type.type.icon, contentDescription = null, tint = Color(TypePalette.argb(type.type)))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(type.type.label), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    pluralStringResource(R.plurals.activity_count, type.count, type.count),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(fmt.duration(type.totalDuration), style = MaterialTheme.typography.bodyLarge)
-                type.totalDistanceMeters?.let {
-                    Text(fmt.distance(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Name left, figures right; with large fonts the figures move below the name
+            // instead of squeezing it into a broken word
+            FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.padding(end = 12.dp)) {
+                    Text(stringResource(type.type.label), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        pluralStringResource(R.plurals.activity_count, type.count, type.count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(fmt.duration(type.totalDuration), style = MaterialTheme.typography.bodyLarge)
+                    type.totalDistanceMeters?.let {
+                        Text(
+                            fmt.distance(it),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
