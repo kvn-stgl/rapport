@@ -52,6 +52,12 @@ gdn.stieglitz.rapport
 - Exports are written to the app cache and cleaned up. Never write health data to shared storage without the user choosing the location (Storage Access Framework).
 - Test fixtures are synthetic. Never commit real health data.
 
+## Releases
+
+- Before a tag `vX.Y.Z`, update `app/src/main/play/release-notes/{de-DE,en-US}/default.txt` (Play "What's new", at most 500 characters); the release workflow refuses unchanged notes.
+- Store texts and graphics live in `app/src/main/play/`. Graphics are rendered by `StoreListingTest`; re-record them with the other screenshots when a screen changes.
+- Play Console steps and form answers: `docs/PLAY_CONSOLE.md`. Keep its Health Connect table in sync with the manifest permissions.
+
 ## Commits
 
 - English, imperative subject line, body explains why.

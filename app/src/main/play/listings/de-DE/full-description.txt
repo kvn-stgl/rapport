@@ -1,0 +1,29 @@
+Rapport macht aus deinen Trainings einen Bericht, den du teilen kannst: mit deiner Trainerin, deinem Physiotherapeuten, deinem Verein oder einfach mit dir selbst.
+
+Die Daten kommen aus Health Connect, wo Apps wie Google Fit, Fitbit, Samsung Health, Garmin oder Strava deine Aktivitäten ablegen. Rapport liest sie, fasst sie zusammen und erstellt daraus ein PDF oder eine CSV-Datei.
+
+ÜBERSICHT
+• Diese Woche, letzte Woche, die letzten 30 Tage oder ein beliebiger Zeitraum
+• Kennzahlen: Anzahl, aktive Zeit, Distanz, Kalorien
+• Aktive Zeit pro Tag als Balkendiagramm, Anteile je Sportart als Ringdiagramm
+• Filter nach Sportart und aufzeichnender App
+• Doppelt erfasste Trainings werden zusammengeführt
+
+DETAILS JE TRAINING
+• Puls mit Kurve und Zeit in den Pulszonen
+• Übungen und Sätze beim Krafttraining, Runden, Notizen
+• Geschwindigkeit oder Pace, Leistung, Höhenmeter
+
+BERICHT
+• PDF in A4 in drei Detailstufen: kompakt, standard, ausführlich
+• CSV für Excel, Numbers oder Google Tabellen
+• Mit deinem Namen und einem Kommentar
+• Im Vollbild ansehen, teilen oder speichern
+
+DATENSCHUTZ
+• Nur Lesen: Rapport verändert deine Daten nie
+• Keine Internet-Berechtigung: Deine Daten verlassen das Handy nur, wenn du einen Bericht selbst teilst
+• Kein Konto, keine Werbung, keine Analyse
+• Optionale Daten wie Puls oder Distanz gibst du einzeln frei
+
+Rapport ist quelloffen (MIT-Lizenz). Rapport ist kein Medizinprodukt und stellt keine Diagnosen.

@@ -60,7 +60,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 2. Under *Settings → Secrets and variables → Actions*, add the repository secrets `SIGNING_KEYSTORE_BASE64` (output of `base64 -i release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`.
 3. Tag a release: `git tag v0.1.0 && git push origin v0.1.0`. Each part is 0 to 99; `versionCode` becomes `X*10000 + Y*100 + Z`.
 
-The AAB is ready for Google Play (with Play App Signing, this keystore is the upload key).
+The AAB is ready for Google Play (with Play App Signing, this keystore is the upload key). With the secret `ANDROID_PUBLISHER_CREDENTIALS` in the environment `google-play`, a tag also uploads it to the internal track and updates the store listing. The steps in the Play Console, with all form answers, are in [docs/PLAY_CONSOLE.md](docs/PLAY_CONSOLE.md).
 
 ## Documentation
 

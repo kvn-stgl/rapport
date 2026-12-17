@@ -1,0 +1,8 @@
+# GitHub Pages: the public pages of Rapport (privacy policy for Google Play)
+title: Rapport
+description: Activity reports from Health Connect
+theme: jekyll-theme-primer
+# Internal docs stay readable on GitHub but are not published as pages
+exclude:
+  - CONCEPT.md
+  - PLAY_CONSOLE.md

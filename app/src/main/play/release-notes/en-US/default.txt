@@ -1,0 +1,1 @@
+First release: an overview of your workouts from Health Connect, details per workout and reports as PDF or CSV.

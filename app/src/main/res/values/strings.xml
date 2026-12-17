@@ -28,6 +28,8 @@
     <string name="privacy_where">Where the data goes: nowhere. Rapport has no internet permission, no analytics and no ads. Everything is processed on this device.</string>
     <string name="privacy_export">Exports: a PDF or CSV is created only when you ask for it. It leaves the device only if you share or save it somewhere yourself. Temporary export files are deleted after a day.</string>
     <string name="privacy_revoke">You can change or revoke the permissions at any time in the Health Connect settings.</string>
+    <string name="privacy_full_policy">Full privacy policy</string>
+    <string name="privacy_policy_url">https://kvn-stgl.github.io/rapport/privacy/</string>
     <string name="type_strength">Strength training</string>
     <string name="type_walking">Walking</string>
     <string name="type_running">Running</string>

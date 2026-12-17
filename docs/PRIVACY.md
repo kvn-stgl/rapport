@@ -1,4 +1,11 @@
-# Privacy
+---
+permalink: /privacy/
+title: Rapport privacy policy
+---
+
+# Privacy policy
+
+*Effective December 17, 2026. [Deutsche Fassung](../privacy/de/)*
 
 Rapport reads activity data from Health Connect and turns it into reports. This page lists exactly what it reads, why, and where the data goes. It is also the privacy policy for distribution through Google Play.
 
@@ -26,12 +33,29 @@ Without an optional permission the app still works; the matching numbers stay em
 
 Rapport does not read exercise routes (GPS), sleep, weight, nutrition or any medical data.
 
+### Limited use
+
+The use of information received from Health Connect adheres to the [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/12991134), including the Limited Use requirements. In particular, Rapport uses health data only to show it to you and to build the reports you ask for. It does not sell it, does not use it for advertising, does not transfer it to anyone, and no human reads it.
+
 ## Data on the device
 
 - Settings (for example the first day of the week or the maximum heart rate) are stored in the app's private storage.
 - Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it.
 - Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet or by saving it to a location you pick.
 - Android backup is turned off for the app.
+- The PDF viewer of the app opens reports in an isolated process of the app, which has no access to anything else.
+
+## Sharing
+
+Rapport shares nothing by itself. An export reaches other people or apps only when you send or save it, and the receiving app's privacy policy applies from then on.
+
+## Children
+
+Rapport is not directed at children under 13.
+
+## Changes
+
+Changes to this policy are published on this page with a new effective date. The history is visible in the [project repository](https://github.com/kvn-stgl/rapport/commits/main/docs/PRIVACY.md).
 
 ## Contact
 

@@ -26,6 +26,8 @@
     <string name="privacy_where">Wohin die Daten gehen: nirgendwohin. Rapport hat keine Internetberechtigung, keine Analyse und keine Werbung. Alles wird auf diesem Gerät verarbeitet.</string>
     <string name="privacy_export">Exporte: Ein PDF oder CSV entsteht nur, wenn du es anforderst. Es verlässt das Gerät nur, wenn du es selbst teilst oder speicherst. Temporäre Exportdateien werden nach einem Tag gelöscht.</string>
     <string name="privacy_revoke">Du kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen ändern oder entziehen.</string>
+    <string name="privacy_full_policy">Vollständige Datenschutzerklärung</string>
+    <string name="privacy_policy_url">https://kvn-stgl.github.io/rapport/privacy/de/</string>
     <string name="type_strength">Krafttraining</string>
     <string name="type_walking">Gehen</string>
     <string name="type_running">Laufen</string>
