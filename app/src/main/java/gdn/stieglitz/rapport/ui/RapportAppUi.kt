@@ -38,10 +38,17 @@ import gdn.stieglitz.rapport.ui.settings.SettingsScreen
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun RapportAppUi(reportRequested: Boolean = false) {
+fun RapportAppUi(reportRequested: Boolean = false, overviewRequested: Boolean = false, onOverviewShown: () -> Unit = {}) {
     val backStack = rememberNavBackStack(OverviewRoute)
     // The weekly reminder was tapped: the export takes over from there
     LaunchedEffect(reportRequested) { if (reportRequested) backStack.openExport() }
+    // The widget was tapped
+    LaunchedEffect(overviewRequested) {
+        if (overviewRequested) {
+            backStack.selectTopLevel(TopLevel.Overview)
+            onOverviewShown()
+        }
+    }
     val current = topLevelOf(backStack)
 
     val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())

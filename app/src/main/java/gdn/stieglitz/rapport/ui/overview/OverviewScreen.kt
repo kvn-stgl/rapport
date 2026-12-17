@@ -34,6 +34,7 @@ import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.ui.onboarding.ConnectScreen
 import gdn.stieglitz.rapport.ui.onboarding.UnavailableScreen
+import kotlinx.coroutines.flow.update
 
 @Composable
 fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
@@ -48,6 +49,7 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, mod
             clock = container.clock,
             zone = container::zone,
             firstDayOfWeek = container::firstDayOfWeek,
+            onLoaded = { container.loads.update { it + 1 } },
         )
     }
     val state by vm.state.collectAsStateWithLifecycle()

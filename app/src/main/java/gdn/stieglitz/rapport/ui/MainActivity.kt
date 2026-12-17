@@ -12,10 +12,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import gdn.stieglitz.rapport.RapportApp
+import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodPreset
 import gdn.stieglitz.rapport.reminder.ReminderNotification
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
+import gdn.stieglitz.rapport.widget.WeekWidget
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,11 +36,17 @@ class MainActivity : ComponentActivity() {
         val container = (application as RapportApp).container
         // Not after a rotation, which delivers the same intent again
         if (savedInstanceState == null) handle(intent)
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { container.keepWidgetFresh() } }
         setContent {
             val current by container.settings.collectAsStateWithLifecycle()
             val reportRequest by container.reportRequest.collectAsStateWithLifecycle()
+            val overviewRequest by container.overviewRequest.collectAsStateWithLifecycle()
             RapportTheme(dynamicColor = current.dynamicColor) {
-                RapportAppUi(reportRequested = reportRequest != null)
+                RapportAppUi(
+                    reportRequested = reportRequest != null,
+                    overviewRequested = overviewRequest,
+                    onOverviewShown = { container.overviewRequest.value = false },
+                )
             }
         }
     }
@@ -42,10 +56,19 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** A tap on the weekly reminder asks for a report; a normal start does nothing here. */
+    /**
+     * A tap on the weekly reminder asks for a report, one on the widget for the week it shows;
+     * a normal start does nothing here.
+     */
     private fun handle(intent: Intent) {
-        val week = ReminderNotification.requestedWeek(intent) ?: return
-        (application as RapportApp).container.reportRequest.value = week
+        val container = (application as RapportApp).container
+        if (WeekWidget.isTap(intent)) {
+            container.period.value = PeriodChoice(PeriodPreset.THIS_WEEK)
+            // The widget counts everything
+            container.filter.value = ActivityFilter.NONE
+            container.overviewRequest.value = true
+        }
+        ReminderNotification.requestedWeek(intent)?.let { container.reportRequest.value = it }
     }
 
     /**

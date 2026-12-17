@@ -12,6 +12,7 @@ import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.reminder.ReminderScheduler
+import gdn.stieglitz.rapport.widget.WeekWidget
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.time.Clock
@@ -21,6 +22,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -78,6 +81,14 @@ class AppContainer(app: Application) {
      */
     val lastLoaded = MutableStateFlow<PeriodData?>(null)
 
+    /** Counts the overview's loads; unlike [lastLoaded] it also changes when the data did not. */
+    val loads = MutableStateFlow(0)
+
+    /** True after a tap on the widget, until the overview is shown. */
+    val overviewRequest = MutableStateFlow(false)
+
+    val weekWidget = WeekWidget(app, clock, ::zone)
+
     val exportFiles = ExportFiles(app)
     val reportWriters = ReportWriters(app)
 
@@ -99,6 +110,16 @@ class AppContainer(app: Application) {
 
     /** Suspends until [settings] holds the stored values, which matters right after a cold start. */
     suspend fun awaitSettings() = settingsLoaded.await()
+
+    /**
+     * Keeps the widget up to date for as long as it runs: at the start, after the overview has
+     * read new data, and when the week starts on another day. Only while the app is visible.
+     */
+    suspend fun keepWidgetFresh() {
+        awaitSettings()
+        combine(settings.map { it.firstDayOfWeek }.distinctUntilChanged(), loads) { _, _ -> }
+            .collectLatest { weekWidget.refresh(source, firstDayOfWeek()) }
+    }
 
     /** Shows the weekly reminder if it is due and plans the next one. */
     fun syncReminder(onDone: () -> Unit) {

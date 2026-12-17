@@ -26,6 +26,7 @@ Android app that turns your activities from **Health Connect** (gym, walking, cy
 - **Activity details** with heart rate curve and zones, exercises with sets and repetitions, laps and notes. Side by side with the list on tablets and foldables.
 - **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV for spreadsheets. Preview, then share or save.
 - **Weekly reminder** (optional): a notification on a day and time you pick; a tap creates the report for last week.
+- **Widget "This week"** for the home screen, with the numbers from the last time the app was open.
 - **Private by design:** read-only access to Health Connect, no internet permission, no analytics.
 - **German and English UI**, following the system language.
 

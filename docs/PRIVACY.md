@@ -49,7 +49,8 @@ The reminder reads no health data in the background. Its notification names only
 ## Data on the device
 
 - Settings (for example the first day of the week, the maximum heart rate or the time of the weekly reminder) are stored in the app's private storage.
-- Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it.
+- Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it, with one exception:
+- If you place the widget "This week" on your home screen, the app stores the totals it shows (number of activities, active time per day, distance and calories of the current week) in its private storage. They are updated only while the app is open and deleted when you remove the widget. Anyone who can see your home screen can see the widget.
 - Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet, by saving it to a location you pick, or to a printer through Android's print dialog.
 - Android backup is turned off for the app.
 - The PDF viewer of the app opens reports in an isolated process of the app, which has no access to anything else.

@@ -4,6 +4,7 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 
 ## Unreleased
 
+- Home screen widget "This week": active time, activities, distance, calories and a bar per day. It shows the numbers from the last time the app was open, says from when they are, and opens this week with a tap. No health data is read in the background.
 - Comparison with the period before, in the overview and the PDF report: the change in activities, active time, distance and calories. This week is compared with the same weekdays of last week, up to the same time of day. The settings can turn it off for the PDF.
 
 ## 0.3.1 (2026-12-17)

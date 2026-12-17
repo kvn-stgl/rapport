@@ -3,4 +3,8 @@
     <color name="window_background">#FFFCF8F6</color>
     <color name="launcher_background">#FF3A2F8F</color>
     <color name="splash_background">#FF3A2F8F</color>
+    <color name="widget_background">#FFFCF8FF</color>
+    <color name="widget_text">#FF1B1B21</color>
+    <color name="widget_text_muted">#FF5E5B71</color>
+    <color name="widget_accent">#FF4F46B8</color>
 </resources>

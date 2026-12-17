@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Example bars for the widget picker, in the form of WeekBars.kt -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="72dp"
+    android:viewportWidth="420"
+    android:viewportHeight="216">
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M13,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M13,143a17,17 0,0 1,34 0v56a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M73,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M133,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M133,83a17,17 0,0 1,34 0v116a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M193,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M193,173a17,17 0,0 1,34 0v26a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M253,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M313,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M313,33a17,17 0,0 1,34 0v166a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.18" android:pathData="M373,17a17,17 0,0 1,34 0v182a17,17 0,0 1,-34 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M373,123a17,17 0,0 1,34 0v76a17,17 0,0 1,-34 0z" />
+</vector>

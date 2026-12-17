@@ -62,6 +62,7 @@ fun PrivacyScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 R.string.privacy_what,
                 R.string.privacy_where,
                 R.string.privacy_export,
+                R.string.privacy_widget,
                 R.string.privacy_revoke,
             ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
             // The full policy is the one in the Play listing; the browser opens it, the app stays offline

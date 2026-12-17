@@ -49,7 +49,8 @@ Die Erinnerung liest im Hintergrund keine Gesundheitsdaten. Ihre Benachrichtigun
 ## Daten auf dem Gerät
 
 - Einstellungen (zum Beispiel der erste Tag der Woche, der Maximalpuls oder die Uhrzeit der wöchentlichen Erinnerung) liegen im privaten Speicher der App.
-- Gesundheitsdaten werden gelesen, wenn ein Bildschirm oder Bericht sie braucht, und nur im Arbeitsspeicher gehalten. Die App legt keine Kopie an.
+- Gesundheitsdaten werden gelesen, wenn ein Bildschirm oder Bericht sie braucht, und nur im Arbeitsspeicher gehalten. Die App legt keine Kopie an, mit einer Ausnahme:
+- Wenn du das Widget „Diese Woche“ auf den Startbildschirm legst, speichert die App die Summen, die es zeigt (Anzahl der Aktivitäten, aktive Zeit pro Tag, Distanz und Kalorien der laufenden Woche), in ihrem privaten Speicher. Sie werden nur aktualisiert, während die App geöffnet ist, und gelöscht, wenn du das Widget entfernst. Wer deinen Startbildschirm sieht, sieht auch das Widget.
 - Exporte (PDF, CSV) entstehen auf deinen Wunsch im privaten Cache der App und werden nach 24 Stunden gelöscht. Du entscheidest, wohin ein Export geht: über das Teilen-Menü, durch Speichern an einem Ort deiner Wahl oder über den Druckdialog von Android an einen Drucker.
 - Die Android-Datensicherung ist für die App abgeschaltet.
 - Der PDF-Viewer der App öffnet Berichte in einem isolierten Prozess der App, der auf nichts anderes zugreifen kann.

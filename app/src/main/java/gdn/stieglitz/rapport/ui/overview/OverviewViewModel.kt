@@ -80,6 +80,8 @@ class OverviewViewModel(
     private val clock: Clock,
     private val zone: () -> TimeZone,
     private val firstDayOfWeek: () -> DayOfWeek,
+    /** Called after every successful load, also when nothing has changed. */
+    private val onLoaded: () -> Unit = {},
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<OverviewState>(OverviewState.Loading)
@@ -137,6 +139,7 @@ class OverviewViewModel(
                 loadedAt = clock.now()
                 lastLoaded.value = next.data
                 filter.value = next.filter
+                onLoaded()
             }
             // Numbers already compared stay until the new ones are there
             val shown = (_state.value as? OverviewState.Ready)?.takeIf { it.choice == (next as? OverviewState.Ready)?.choice }

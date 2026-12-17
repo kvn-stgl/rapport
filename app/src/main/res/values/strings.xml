@@ -27,6 +27,7 @@
     <string name="privacy_what">What Rapport reads: your exercise sessions and, if you allow it, heart rate, distance, calories, steps, speed, power and elevation from Health Connect. It never writes or deletes anything there.</string>
     <string name="privacy_where">Where the data goes: nowhere. Rapport has no internet permission, no analytics and no ads. Everything is processed on this device.</string>
     <string name="privacy_export">Exports: a PDF or CSV is created only when you ask for it. It leaves the device only if you share, save or print it yourself. Temporary export files are deleted after a day.</string>
+    <string name="privacy_widget">Widget: if you place it on your home screen, the app stores this week\'s totals on the device until you remove it. Anyone who sees your home screen can see them.</string>
     <string name="privacy_revoke">You can change or revoke the permissions at any time in the Health Connect settings.</string>
     <string name="privacy_full_policy">Full privacy policy</string>
     <string name="privacy_policy_url">https://kvn-stgl.github.io/rapport/privacy/</string>
@@ -299,4 +300,11 @@
     <string name="settings_compare">Compare with the period before</string>
     <string name="settings_compare_hint">Shows in the PDF how the totals changed. The overview always shows it.</string>
     <string name="comparison_with_same_time">Compared with %1$s, up to the same time of day</string>
+    <string name="widget_name">Rapport: this week</string>
+    <string name="widget_description">Active time, activities and days of this week, as of the last time you opened the app.</string>
+    <string name="widget_open_app">Open Rapport to see this week.</string>
+    <string name="widget_as_of">As of %1$s, %2$s</string>
+    <string name="widget_preview_time">3 h 45 min</string>
+    <string name="widget_preview_count">4 activities</string>
+    <string name="widget_preview_details">12.4 km · 980 kcal</string>
 </resources>

@@ -68,7 +68,7 @@
 - Comparison with the previous period: done, for the totals in the overview and the PDF (there it can be turned off in the settings, as reports are given to others). It covers as many days directly before; a running week is compared with the same weekdays, and a running day only up to the same time. It is left out when Health Connect may hide part of the earlier days (no history permission), when nothing was recorded then, and for periods over 100 days, to save Health Connect's call quota.
 - Weekly reminder: done. It is a notification whose tap creates the report, not a report made in the background, which would need `READ_HEALTH_DATA_IN_BACKGROUND`. It uses AlarmManager, because WorkManager brings a network permission.
 - Route sketch drawn as a polyline, without a map tile service and without an API key.
-- Glance widget "This week".
+- Widget "This week": done. It shows the numbers the app saved when it was last open, because reading in the background would need `READ_HEALTH_DATA_IN_BACKGROUND`. It uses plain RemoteViews, because Glance brings WorkManager and with it a network permission.
 
 ## 3. UI/UX
 

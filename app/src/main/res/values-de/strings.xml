@@ -25,6 +25,7 @@
     <string name="privacy_what">Was Rapport liest: deine Trainingseinheiten und, wenn du es erlaubst, Puls, Distanz, Kalorien, Schritte, Geschwindigkeit, Leistung und Höhenmeter aus Health Connect. Die App schreibt oder löscht dort nie etwas.</string>
     <string name="privacy_where">Wohin die Daten gehen: nirgendwohin. Rapport hat keine Internetberechtigung, keine Analyse und keine Werbung. Alles wird auf diesem Gerät verarbeitet.</string>
     <string name="privacy_export">Exporte: Ein PDF oder CSV entsteht nur, wenn du es anforderst. Es verlässt das Gerät nur, wenn du es selbst teilst, speicherst oder druckst. Temporäre Exportdateien werden nach einem Tag gelöscht.</string>
+    <string name="privacy_widget">Widget: Wenn du es auf den Startbildschirm legst, speichert die App die Summen dieser Woche auf dem Gerät, bis du es entfernst. Wer deinen Startbildschirm sieht, sieht auch sie.</string>
     <string name="privacy_revoke">Du kannst die Berechtigungen jederzeit in den Health-Connect-Einstellungen ändern oder entziehen.</string>
     <string name="privacy_full_policy">Vollständige Datenschutzerklärung</string>
     <string name="privacy_policy_url">https://kvn-stgl.github.io/rapport/privacy/de/</string>
@@ -297,4 +298,11 @@
     <string name="settings_compare">Vergleich mit dem Zeitraum davor</string>
     <string name="settings_compare_hint">Zeigt im PDF, wie sich die Summen verändert haben. In der Übersicht steht der Vergleich immer.</string>
     <string name="comparison_with_same_time">Verglichen mit %1$s, bis zur gleichen Uhrzeit</string>
+    <string name="widget_name">Rapport: diese Woche</string>
+    <string name="widget_description">Aktive Zeit, Aktivitäten und Tage dieser Woche, Stand vom letzten Öffnen der App.</string>
+    <string name="widget_open_app">Öffne Rapport, um diese Woche zu sehen.</string>
+    <string name="widget_as_of">Stand: %1$s, %2$s</string>
+    <string name="widget_preview_time">3 h 45 min</string>
+    <string name="widget_preview_count">4 Aktivitäten</string>
+    <string name="widget_preview_details">12,4 km · 980 kcal</string>
 </resources>

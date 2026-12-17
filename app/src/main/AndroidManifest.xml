@@ -81,6 +81,22 @@
             </intent-filter>
         </receiver>
 
+        <!-- The home screen widget "This week"; only the system and the app's own alarm call it -->
+        <receiver
+            android:name=".widget.WeekWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/week_widget" />
+        </receiver>
+
         <!-- Shares exports from the private cache with the app the user picks -->
         <provider
             android:name="androidx.core.content.FileProvider"
