@@ -6,6 +6,8 @@
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=gdn.stieglitz.rapport">Get it on Google Play</a>
+  ·
+  <a href="https://kvn-stgl.github.io/rapport/">Website</a>
 </p>
 
 Android app that turns your activities from **Health Connect** (gym, walking, cycling, running, ...) into a clear overview and a shareable report as PDF or CSV, for any period you choose.
@@ -80,6 +82,7 @@ The app is [on Google Play](https://play.google.com/store/apps/details?id=gdn.st
 
 ## Documentation
 
+- [Website](https://kvn-stgl.github.io/rapport/) (German, English): built from `docs/`. Texts live in `scripts/site.py` (run it to regenerate `docs/index.html` and `docs/en/index.html`); images come from the store graphics via `scripts/site-images.sh`.
 - [docs/CONCEPT.md](docs/CONCEPT.md): product concept and decisions.
 - [docs/PRIVACY.md](docs/PRIVACY.md): what the app reads and where data goes; also the privacy policy for Google Play, published at https://kvn-stgl.github.io/rapport/privacy/ ([German](docs/PRIVACY.de.md)).
 - [CHANGELOG.md](CHANGELOG.md): changes per version.
