@@ -4,7 +4,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import gdn.stieglitz.rapport.data.ExportFormat
+import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
@@ -16,11 +20,16 @@ import gdn.stieglitz.rapport.testing.sampleHeartRate
 import gdn.stieglitz.rapport.testing.sampleWeek
 import gdn.stieglitz.rapport.ui.detail.DetailContent
 import gdn.stieglitz.rapport.ui.detail.DetailState
+import gdn.stieglitz.rapport.ui.export.ExportActions
+import gdn.stieglitz.rapport.ui.export.ExportContent
+import gdn.stieglitz.rapport.ui.export.ExportOptions
+import gdn.stieglitz.rapport.ui.export.ExportResult
 import gdn.stieglitz.rapport.ui.overview.OverviewActions
 import gdn.stieglitz.rapport.ui.overview.OverviewContent
 import gdn.stieglitz.rapport.ui.overview.OverviewState
 import gdn.stieglitz.rapport.ui.settings.SettingsContent
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
+import java.io.File
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
@@ -90,5 +99,39 @@ class ScreensScreenshotTest {
     fun settings() = capture("settings") {
         SettingsContent(Settings(maxHeartRate = 186, reportName = "Alex Example"), onChange = {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
+    }
+
+    private val exportActions = ExportActions({}, {}, {}, {}, {})
+
+    @Test
+    fun export_options() = capture("export_options") {
+        ExportContent(
+            PeriodChoice.DEFAULT,
+            range,
+            LocalDate(2026, 12, 16),
+            ExportOptions(DetailLevel.STANDARD),
+            ActivityFilter.NONE.toggle(ActivityType.CYCLING),
+            ExportResult.None,
+            exportActions,
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun export_csv_done_de() = capture("export_csv_done_de") {
+        val csv = listOf(
+            "Datum;Start;Ende;Art;Titel;Dauer (min)",
+            "2026-12-07;18:05;19:07;Krafttraining;Upper body;62",
+            "2026-12-08;07:10;07:44;Laufen;;34",
+        ).joinToString("\n")
+        ExportContent(
+            PeriodChoice.DEFAULT,
+            range,
+            LocalDate(2026, 12, 16),
+            ExportOptions(DetailLevel.STANDARD, format = ExportFormat.CSV),
+            ActivityFilter.NONE,
+            ExportResult.Done(File("rapport.csv"), ExportFormat.CSV, range, 6, emptyList(), csv),
+            exportActions,
+        )
     }
 }

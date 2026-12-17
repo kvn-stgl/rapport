@@ -204,7 +204,7 @@ private fun MaxHeartRateField(value: Int?, onChange: (Int?) -> Unit) {
 }
 
 @Composable
-private fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) -> Unit) {
+internal fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) -> Unit) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         DetailLevel.entries.forEachIndexed { i, level ->
             SegmentedButton(

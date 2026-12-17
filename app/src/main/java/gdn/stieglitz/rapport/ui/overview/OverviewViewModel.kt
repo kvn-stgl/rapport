@@ -65,6 +65,7 @@ sealed interface OverviewState {
 class OverviewViewModel(
     private val source: ActivitySource,
     private val period: MutableStateFlow<PeriodChoice>,
+    private val filter: MutableStateFlow<ActivityFilter>,
     private val settings: StateFlow<Settings>,
     private val lastLoaded: MutableStateFlow<PeriodData?>,
     private val clock: Clock,
@@ -77,7 +78,6 @@ class OverviewViewModel(
 
     private var loadJob: Job? = null
     private var loadedAt: Instant? = null
-    private var filter = ActivityFilter.NONE
 
     init {
         // The screen calls refreshIfStale() on every resume, which also covers the first load.
@@ -97,9 +97,9 @@ class OverviewViewModel(
     fun clearFilter() = updateFilter { ActivityFilter.NONE }
 
     private fun updateFilter(change: (ActivityFilter) -> ActivityFilter) {
-        filter = change(filter)
+        filter.value = change(filter.value)
         _state.update { current ->
-            if (current is OverviewState.Ready) current.withFilter(filter) else current
+            if (current is OverviewState.Ready) current.withFilter(filter.value) else current
         }
     }
 
@@ -123,7 +123,7 @@ class OverviewViewModel(
             if (next is OverviewState.Ready) {
                 loadedAt = clock.now()
                 lastLoaded.value = next.data
-                filter = next.filter
+                filter.value = next.filter
             }
             _state.value = next
         }
@@ -141,7 +141,7 @@ class OverviewViewModel(
                 val choice = period.value
                 val today = clock.todayIn(zone)
                 val range = choice.resolve(today, firstDayOfWeek())
-                OverviewState.Ready(choice, range, today, zone, loadPeriod(source, range, zone)).withFilter(filter)
+                OverviewState.Ready(choice, range, today, zone, loadPeriod(source, range, zone)).withFilter(filter.value)
             }
         }
     } catch (e: CancellationException) {

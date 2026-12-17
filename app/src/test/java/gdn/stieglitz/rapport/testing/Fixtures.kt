@@ -32,9 +32,20 @@ fun activity(
     id: String = "$type@$start",
     metrics: ActivityMetrics = ActivityMetrics(),
     title: String? = null,
+    sourceApp: String? = null,
+    notes: String? = null,
 ): Activity {
     val s = at(start)
-    return Activity(id = id, type = type, start = s, end = s + length, title = title, metrics = metrics)
+    return Activity(
+        id = id,
+        type = type,
+        start = s,
+        end = s + length,
+        title = title,
+        metrics = metrics,
+        sourceApp = sourceApp,
+        notes = notes,
+    )
 }
 
 /** In-memory [ActivitySource] with call recording. */
@@ -67,7 +78,15 @@ class FakeActivitySource(
         return activities.filter { it.start >= from && it.start < to }
     }
 
-    override suspend fun heartRate(from: Instant, to: Instant) = heartRate.filter { it.time >= from && it.time < to }
+    /** Thrown by heartRate() after this many successful calls; null for never. */
+    var heartRateFailsAfter: Int? = null
+    private var heartRateCalls = 0
+
+    override suspend fun heartRate(from: Instant, to: Instant): List<HeartRateSample> {
+        heartRateFailsAfter?.let { if (heartRateCalls >= it) throw SourceException(SourceException.Reason.RATE_LIMITED) }
+        heartRateCalls++
+        return heartRate.filter { it.time >= from && it.time < to }
+    }
 
     override suspend fun steps(from: Instant, to: Instant): Long? = if (OptionalData.STEPS in access.missingOptional) null else steps
 }

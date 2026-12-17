@@ -1,0 +1,105 @@
+package gdn.stieglitz.rapport.report.pdf
+
+import android.content.Context
+import android.graphics.Canvas
+import androidx.core.graphics.createBitmap
+import androidx.test.core.app.ApplicationProvider
+import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.loadPeriod
+import gdn.stieglitz.rapport.report.Report
+import gdn.stieglitz.rapport.report.ReportOptions
+import gdn.stieglitz.rapport.report.buildReport
+import gdn.stieglitz.rapport.testing.BERLIN
+import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.at
+import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.sampleWeek
+import gdn.stieglitz.rapport.ui.Fmt
+import gdn.stieglitz.rapport.ui.captureScreenshot
+import kotlinx.datetime.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Golden images of rendered report pages, plus checks on pagination. Pages are drawn on a
+ * bitmap canvas: Robolectric has no native PdfDocument, so the file itself is not written here.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PdfReportRendererTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val week = sampleWeek()
+    private val range = DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13))
+    private val source = FakeActivitySource(activities = week, heartRate = week.flatMap(::sampleHeartRate))
+
+    private fun renderer() = PdfReportRenderer(
+        context.resources,
+        Fmt(context.resources, context.resources.configuration.locales[0]),
+    ) { "Example Watch" }
+
+    private fun report(level: DetailLevel, filter: ActivityFilter = ActivityFilter.NONE, comment: String = "") =
+        kotlinx.coroutines.runBlocking {
+            buildReport(
+                loadPeriod(source, range, BERLIN),
+                ReportOptions(level, name = "Alex Example", comment = comment, filter = filter, maxHeartRate = 190),
+                source,
+                BERLIN,
+                at("2026-12-16T09:00"),
+            )
+        }
+
+    /** Draws every page at 1.5x and captures it as `pdf_<name>_<page>.png`. */
+    private fun capture(name: String, report: Report): Int {
+        val r = renderer()
+        val pages = r.layout(report)
+        pages.forEachIndexed { i, page ->
+            val scale = 1.5f
+            val bitmap = createBitmap((PdfReportRenderer.PAGE_WIDTH * scale).toInt(), (PdfReportRenderer.PAGE_HEIGHT * scale).toInt())
+            val canvas = Canvas(bitmap)
+            canvas.scale(scale, scale)
+            r.drawPage(canvas, report, page, i, pages.size)
+            bitmap.captureScreenshot("pdf_${name}_${i + 1}")
+        }
+        return pages.size
+    }
+
+    @Test
+    fun compact() {
+        assertEquals(1, capture("compact", report(DetailLevel.COMPACT)))
+    }
+
+    @Test
+    fun standard() {
+        val filter = ActivityFilter.NONE.toggle(
+            ActivityType.STRENGTH,
+        ).toggle(ActivityType.WALKING).toggle(ActivityType.RUNNING).toggle(ActivityType.CYCLING)
+        capture("standard", report(DetailLevel.STANDARD, filter, comment = "Week 50, before the 10 km race."))
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun detailed_de() {
+        assertTrue(capture("detailed_de", report(DetailLevel.DETAILED)) >= 2)
+    }
+
+    @Test
+    fun `blocks never overflow the page`() {
+        val r = renderer()
+        val many = (0 until 120).map { i -> week[i % week.size].copy(id = "a$i") }
+        val big = report(DetailLevel.STANDARD).let { it.copy(summary = it.summary.copy(activities = many)) }
+        val pages = r.layout(big)
+        assertTrue(pages.size >= 3)
+        pages.forEach { page ->
+            val last = page.last()
+            assertTrue(last.y + last.block.measure(515f) <= PdfReportRenderer.PAGE_HEIGHT - 40f - 18f + 0.5f)
+        }
+    }
+}

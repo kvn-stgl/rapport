@@ -57,6 +57,16 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Shares exports from the private cache with the app the user picks -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
     <!-- Needed to detect whether Health Connect is installed (Android 13 and lower) -->

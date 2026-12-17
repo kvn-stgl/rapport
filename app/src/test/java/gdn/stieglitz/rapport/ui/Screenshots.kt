@@ -20,3 +20,14 @@ fun SemanticsNodeInteraction.captureScreenshot(name: String) {
         ),
     )
 }
+
+/** Captures a reference image of a bitmap, such as a rendered PDF page, with the same tolerance. */
+@OptIn(ExperimentalRoborazziApi::class)
+fun android.graphics.Bitmap.captureScreenshot(name: String) {
+    captureRoboImage(
+        filePath = "src/test/screenshots/$name.png",
+        roborazziOptions = RoborazziOptions(
+            compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f),
+        ),
+    )
+}

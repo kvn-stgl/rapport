@@ -1,4 +1,4 @@
-# Rapport – Concept
+# Rapport: concept
 
 **Rapport** is an Android app that reads your activities (gym, walking, cycling, running, swimming, ...) from Health Connect, shows them clearly and exports any period (default: last week) as a PDF or CSV. The report can be shared with a coach, a doctor, a physio or kept for yourself.
 
@@ -23,7 +23,7 @@
 
 ## 1. Data source
 
-**Health Connect** (Jetpack `androidx.health.connect:connect-client`) is the Android "Google Health" layer. It is part of the system since Android 14 and is available as an app on Android 9–13. Google Fit, Fitbit, Samsung Health, Garmin, Strava and others write into it. Reads happen on the device: no server, no OAuth, no Google verification. The Google Fit APIs are deprecated. The cloud Google Health API would need OAuth and a Google review, and is out of scope.
+**Health Connect** (Jetpack `androidx.health.connect:connect-client`) is the Android "Google Health" layer. It is part of the system since Android 14 and is available as an app on Android 9 to 13. Google Fit, Fitbit, Samsung Health, Garmin, Strava and others write into it. Reads happen on the device: no server, no OAuth, no Google verification. The Google Fit APIs are deprecated. The cloud Google Health API would need OAuth and a Google review, and is out of scope.
 
 **Records read (read-only):**
 
@@ -56,13 +56,13 @@
 3. **Filter** by activity type and source app.
 4. **Session detail:** key metrics, heart rate curve with zones, segments/sets, laps, notes, source app.
 5. **Export:**
-   - Period (taken over from the overview).
-   - Detail level: **Compact** (one page with summary and table), **Standard** (plus charts per type), **Detailed** (plus one page per session with heart rate curve and segments).
-   - Optional name and comment in the header.
-   - Format, preview, then share or save.
+   - Period and activity filter (shared with the overview).
+   - Detail level: **Compact** (key figures and a table of all sessions), **Standard** (plus the chart per day and the breakdown by type), **Detailed** (plus a section per session with heart rate curve, zones and exercises; a section never splits across pages).
+   - Name from the settings and an optional comment in the header.
+   - Format, preview (rendered PDF pages, first CSV lines), then share or save.
 6. **Settings:** first day of the week, units, maximum heart rate for zones, default detail level, theme.
 
-**Export formats:** PDF (main format) and CSV (one row per session, for Excel and Sheets). Later: GPX per session, HTML/Markdown, JSON.
+**Export formats:** PDF (A4, drawn with `PdfDocument`, same chart models as the app) and CSV (one row per session, for Excel and Sheets). The CSV follows the spreadsheet conventions of the app language: comma and decimal point, or semicolon and decimal comma (German Excel). Dates are ISO, the file starts with a UTF-8 byte order mark, and cells that a spreadsheet would run as a formula are prefixed with an apostrophe. Later: GPX per session, HTML/Markdown, JSON.
 
 **Later (v0.2+):**
 - Comparison with the previous period (Δ %).

@@ -4,7 +4,6 @@
     <string name="nav_export">Export</string>
     <string name="nav_settings">Einstellungen</string>
 
-    <string name="placeholder_coming_soon">Kommt bald.</string>
 
     <string name="action_retry">Erneut versuchen</string>
     <string name="action_close">Schließen</string>
@@ -138,7 +137,7 @@
     <string name="data_speed">Geschwindigkeit</string>
     <string name="data_power">Leistung</string>
     <string name="data_elevation">Höhenmeter</string>
-    <string name="value_none">–</string>
+    <string name="value_none">-</string>
     <string name="kpi_time">Aktive Zeit</string>
     <string name="kpi_distance">Distanz</string>
     <string name="kpi_calories">Kalorien</string>
@@ -216,4 +215,62 @@
         <item quantity="one">%d Wiederholung</item>
         <item quantity="other">%d Wiederholungen</item>
     </plurals>
+    <!-- Export -->
+    <string name="export_format">Format</string>
+    <string name="export_format_pdf">PDF</string>
+    <string name="export_format_csv">CSV</string>
+    <string name="export_pdf_description">Ein gestalteter Bericht zum Lesen, Drucken oder Versenden.</string>
+    <string name="export_csv_description">Eine Zeile pro Aktivität, für Tabellenkalkulationen.</string>
+    <string name="export_filter_active">Der Filter der Übersicht gilt: Nur die ausgewählten Aktivitäten werden exportiert.</string>
+    <string name="export_detail_level">Detailgrad</string>
+    <string name="export_comment">Kommentar</string>
+    <string name="export_comment_hint">Optional, erscheint unter dem Titel des PDFs.</string>
+    <string name="export_create_pdf">PDF erstellen</string>
+    <string name="export_create_csv">CSV erstellen</string>
+    <string name="export_working">Export wird erstellt</string>
+    <string name="export_ready">Fertig</string>
+    <plurals name="export_summary">
+        <item quantity="one">%1$d Aktivität, %2$s</item>
+        <item quantity="other">%1$d Aktivitäten, %2$s</item>
+    </plurals>
+    <string name="export_preview_page">Vorschau von Seite %1$d</string>
+    <string name="export_share">Teilen</string>
+    <string name="export_save">Speichern</string>
+    <string name="export_saved">Gespeichert.</string>
+    <string name="export_save_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="export_error_permission">Rapport darf keine Aktivitäten lesen. Verbinde zuerst Health Connect in der Übersicht.</string>
+    <string name="export_error_write">Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.</string>
+
+    <!-- Report (PDF) -->
+    <string name="report_title">Aktivitätsbericht</string>
+    <string name="report_running_header">Aktivitätsbericht, %1$s</string>
+    <string name="report_footer">Erstellt mit %1$s aus Daten von Health Connect</string>
+    <string name="report_page">Seite %1$d von %2$d</string>
+    <string name="report_generated">Erstellt am %1$s um %2$s</string>
+    <string name="report_filtered">Nur: %1$s</string>
+    <string name="report_activities">Aktivitäten</string>
+    <string name="report_col_date">Datum</string>
+    <string name="report_col_time">Start</string>
+    <string name="report_col_activity">Aktivität</string>
+    <string name="report_col_kcal">kcal</string>
+    <string name="report_col_avg_hr">Ø Puls</string>
+    <string name="report_col_count">Anzahl</string>
+    <string name="report_heart_rate_incomplete">Der Puls konnte nicht für alle Aktivitäten gelesen werden, Health Connect hat weitere Anfragen abgelehnt. Versuche es später erneut für einen vollständigen Bericht.</string>
+    <string name="report_zone_time">Zone %1$d: %2$s</string>
+    <string-array name="csv_header">
+        <item>Datum</item>
+        <item>Start</item>
+        <item>Ende</item>
+        <item>Art</item>
+        <item>Titel</item>
+        <item>Dauer (min)</item>
+        <item>Distanz (km)</item>
+        <item>Kalorien (kcal)</item>
+        <item>Ø Puls (bpm)</item>
+        <item>Max. Puls (bpm)</item>
+        <item>Schritte</item>
+        <item>Höhenmeter (m)</item>
+        <item>Aufgezeichnet von</item>
+        <item>Notizen</item>
+    </string-array>
 </resources>

@@ -1,5 +1,6 @@
 package gdn.stieglitz.rapport.ui.overview
 
+import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.PeriodChoice
@@ -52,7 +53,9 @@ class OverviewViewModelTest {
     private val settings = MutableStateFlow(Settings())
     private val lastLoaded = MutableStateFlow<PeriodData?>(null)
 
-    private fun vm() = OverviewViewModel(source, period, settings, lastLoaded, clock, { BERLIN }, { DayOfWeek.MONDAY })
+    private val filter = MutableStateFlow(ActivityFilter.NONE)
+
+    private fun vm() = OverviewViewModel(source, period, filter, settings, lastLoaded, clock, { BERLIN }, { DayOfWeek.MONDAY })
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

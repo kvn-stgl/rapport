@@ -1,0 +1,79 @@
+package gdn.stieglitz.rapport.report
+
+import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.OptionalData
+import gdn.stieglitz.rapport.domain.SourceAccess
+import gdn.stieglitz.rapport.domain.loadPeriod
+import gdn.stieglitz.rapport.testing.BERLIN
+import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.at
+import gdn.stieglitz.rapport.testing.sampleHeartRate
+import gdn.stieglitz.rapport.testing.sampleWeek
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ReportTest {
+    private val week = sampleWeek()
+    private val range = DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13))
+    private val source = FakeActivitySource(activities = week, heartRate = week.flatMap(::sampleHeartRate))
+    private val now = at("2026-12-16T09:00")
+
+    private fun options(level: DetailLevel, filter: ActivityFilter = ActivityFilter.NONE) =
+        ReportOptions(level, name = "  Alex  ", comment = " ", filter = filter, maxHeartRate = 190)
+
+    @Test
+    fun `standard report has no per-activity details and trims texts`() = runTest {
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.STANDARD), source, BERLIN, now)
+        assertEquals(week.size, report.summary.count)
+        assertTrue(report.details.isEmpty())
+        assertEquals("Alex", report.name)
+        assertEquals("", report.comment)
+    }
+
+    @Test
+    fun `detailed report reads heart rate per activity`() = runTest {
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.DETAILED), source, BERLIN, now)
+        assertEquals(report.summary.activities.map { it.id }, report.details.map { it.activity.id })
+        assertTrue(report.details.all { !it.heartRate.isEmpty && it.zones.size == 6 })
+        assertTrue(report.details.first { it.activity.type == ActivityType.STRENGTH }.exercises.isNotEmpty())
+    }
+
+    @Test
+    fun `detailed report skips heart rate without permission`() = runTest {
+        source.access = SourceAccess(canReadActivities = true, missingOptional = setOf(OptionalData.HEART_RATE), historyLimited = false)
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.DETAILED), source, BERLIN, now)
+        assertTrue(report.details.all { it.heartRate.isEmpty && it.zones.isEmpty() })
+    }
+
+    @Test
+    fun `filter applies to the report`() = runTest {
+        val filter = ActivityFilter.NONE.toggle(ActivityType.CYCLING)
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.COMPACT, filter), source, BERLIN, now)
+        assertTrue(report.summary.activities.all { it.type == ActivityType.CYCLING })
+        assertFalse(report.summary.activities.isEmpty())
+    }
+
+    @Test
+    fun `a refused heart rate read degrades instead of failing`() = runTest {
+        source.heartRateFailsAfter = 2
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.DETAILED), source, BERLIN, now)
+        assertTrue(report.heartRateIncomplete)
+        assertEquals(week.size, report.details.size)
+        assertEquals(2, report.details.count { !it.heartRate.isEmpty })
+    }
+
+    @Test
+    fun `a filter for types missing in the period is dropped`() = runTest {
+        val filter = ActivityFilter.NONE.toggle(ActivityType.SWIMMING)
+        val report = buildReport(loadPeriod(source, range, BERLIN), options(DetailLevel.COMPACT, filter), source, BERLIN, now)
+        assertEquals(week.size, report.summary.count)
+        assertFalse(report.filter.isActive)
+    }
+}

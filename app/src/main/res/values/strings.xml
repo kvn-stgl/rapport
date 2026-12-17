@@ -6,7 +6,6 @@
     <string name="nav_export">Export</string>
     <string name="nav_settings">Settings</string>
 
-    <string name="placeholder_coming_soon">Coming soon.</string>
 
     <string name="action_retry">Try again</string>
     <string name="action_close">Close</string>
@@ -140,7 +139,7 @@
     <string name="data_speed">Speed</string>
     <string name="data_power">Power</string>
     <string name="data_elevation">Elevation gain</string>
-    <string name="value_none">–</string>
+    <string name="value_none">-</string>
     <string name="kpi_time">Active time</string>
     <string name="kpi_distance">Distance</string>
     <string name="kpi_calories">Calories</string>
@@ -218,4 +217,62 @@
         <item quantity="one">%d rep</item>
         <item quantity="other">%d reps</item>
     </plurals>
+    <!-- Export -->
+    <string name="export_format">Format</string>
+    <string name="export_format_pdf">PDF</string>
+    <string name="export_format_csv">CSV</string>
+    <string name="export_pdf_description">A formatted report to read, print or send.</string>
+    <string name="export_csv_description">One row per activity, for spreadsheets.</string>
+    <string name="export_filter_active">The filter from the overview applies: only the selected activities are exported.</string>
+    <string name="export_detail_level">Detail level</string>
+    <string name="export_comment">Comment</string>
+    <string name="export_comment_hint">Optional, shown below the title of the PDF.</string>
+    <string name="export_create_pdf">Create PDF</string>
+    <string name="export_create_csv">Create CSV</string>
+    <string name="export_working">Creating the export</string>
+    <string name="export_ready">Ready</string>
+    <plurals name="export_summary">
+        <item quantity="one">%1$d activity, %2$s</item>
+        <item quantity="other">%1$d activities, %2$s</item>
+    </plurals>
+    <string name="export_preview_page">Preview of page %1$d</string>
+    <string name="export_share">Share</string>
+    <string name="export_save">Save</string>
+    <string name="export_saved">Saved.</string>
+    <string name="export_save_failed">Could not save the file.</string>
+    <string name="export_error_permission">Rapport is not allowed to read activities. Connect Health Connect on the overview first.</string>
+    <string name="export_error_write">The file could not be created. Please try again.</string>
+
+    <!-- Report (PDF) -->
+    <string name="report_title">Activity report</string>
+    <string name="report_running_header">Activity report, %1$s</string>
+    <string name="report_footer">Created with %1$s from Health Connect data</string>
+    <string name="report_page">Page %1$d of %2$d</string>
+    <string name="report_generated">Created on %1$s at %2$s</string>
+    <string name="report_filtered">Only: %1$s</string>
+    <string name="report_activities">Activities</string>
+    <string name="report_col_date">Date</string>
+    <string name="report_col_time">Start</string>
+    <string name="report_col_activity">Activity</string>
+    <string name="report_col_kcal">kcal</string>
+    <string name="report_col_avg_hr">Avg. bpm</string>
+    <string name="report_col_count">Count</string>
+    <string name="report_heart_rate_incomplete">Heart rate could not be read for all activities; Health Connect refused further requests. Try again later for a complete report.</string>
+    <string name="report_zone_time">Zone %1$d: %2$s</string>
+    <string-array name="csv_header">
+        <item>Date</item>
+        <item>Start</item>
+        <item>End</item>
+        <item>Type</item>
+        <item>Title</item>
+        <item>Duration (min)</item>
+        <item>Distance (km)</item>
+        <item>Calories (kcal)</item>
+        <item>Avg. heart rate (bpm)</item>
+        <item>Max. heart rate (bpm)</item>
+        <item>Steps</item>
+        <item>Elevation gain (m)</item>
+        <item>Recorded by</item>
+        <item>Notes</item>
+    </string-array>
 </resources>

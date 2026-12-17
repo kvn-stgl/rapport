@@ -42,6 +42,7 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, modifier: Modifier = Modi
         OverviewViewModel(
             source = container.source,
             period = container.period,
+            filter = container.filter,
             settings = container.settings,
             lastLoaded = container.lastLoaded,
             clock = container.clock,
