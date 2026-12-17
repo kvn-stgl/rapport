@@ -61,6 +61,8 @@ import gdn.stieglitz.rapport.ui.components.SectionCard
 import gdn.stieglitz.rapport.ui.currentFmt
 import gdn.stieglitz.rapport.ui.icon
 import gdn.stieglitz.rapport.ui.label
+import gdn.stieglitz.rapport.ui.motion.rememberEntrance
+import gdn.stieglitz.rapport.ui.motion.revealFromStart
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -231,6 +233,7 @@ private fun HeartRateSection(state: DetailState.Ready, fmt: Fmt, modifier: Modif
             return@SectionCard
         }
         val activity = state.activity
+        val reveal = rememberEntrance(samples, durationMillis = 1400)
         HeartRateChart(
             samples,
             activity.start,
@@ -241,6 +244,7 @@ private fun HeartRateSection(state: DetailState.Ready, fmt: Fmt, modifier: Modif
                 fmt.bpm(activity.metrics.avgHeartRate ?: samples.map { it.bpm }.average().toLong()),
                 fmt.bpm(activity.metrics.maxHeartRate ?: samples.maxOf { it.bpm }.toLong()),
             ),
+            modifier = Modifier.revealFromStart { reveal.value },
         )
         HorizontalDivider()
         val zones = remember(samples, state.maxHeartRate) { HeartRateZones.timeInZones(samples, state.maxHeartRate) }
@@ -255,7 +259,11 @@ private fun HeartRateSection(state: DetailState.Ready, fmt: Fmt, modifier: Modif
                     modifier = Modifier.widthIn(min = 64.dp),
                 )
                 Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-                    Box(Modifier.fillMaxWidth(share).height(10.dp).clip(CircleShape).background(Color(TypePalette.zones[zone])))
+                    Box(
+                        Modifier.fillMaxWidth(
+                            share * reveal.value,
+                        ).height(10.dp).clip(CircleShape).background(Color(TypePalette.zones[zone])),
+                    )
                 }
                 Text(fmt.duration(zones[zone]), style = MaterialTheme.typography.labelMedium, modifier = Modifier.widthIn(min = 64.dp))
             }

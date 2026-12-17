@@ -38,6 +38,8 @@ fun TypeRing(
     description: String,
     modifier: Modifier = Modifier,
     diameter: Dp = 168.dp,
+    /** How much of the ring is drawn, 0 to 1, for the entrance. */
+    progress: () -> Float = { 1f },
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(
@@ -54,18 +56,25 @@ fun TypeRing(
             drawArc(track, 0f, 360f, useCenter = false, topLeft = topLeft, size = arcSize, style = Stroke(stroke))
             // Flat ends with a small gap read as one ring split into parts, also for tiny shares
             val gap = if (shares.size > 1) 2.5f else 0f
+            // The segments sweep in one after another, clockwise from the top
+            val p = progress()
             var start = -90f
             shares.forEach { s ->
                 val sweep = 360f * s.share
-                drawArc(
-                    Color(TypePalette.argb(s.type)),
-                    start + gap / 2,
-                    (sweep - gap).coerceAtLeast(0.5f),
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(stroke),
-                )
+                val full = (sweep - gap).coerceAtLeast(0.5f)
+                // While sweeping in, cut each arc at the front; once done, draw them whole
+                val visible = if (p >= 1f) full else full.coerceAtMost(360f * p - (start + 90f + gap / 2))
+                if (visible > 0f) {
+                    drawArc(
+                        Color(TypePalette.argb(s.type)),
+                        start + gap / 2,
+                        visible,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(stroke),
+                    )
+                }
                 start += sweep
             }
         }

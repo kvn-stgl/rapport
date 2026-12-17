@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,9 @@ import gdn.stieglitz.rapport.ui.components.SectionCard
 import gdn.stieglitz.rapport.ui.currentFmt
 import gdn.stieglitz.rapport.ui.icon
 import gdn.stieglitz.rapport.ui.label
+import gdn.stieglitz.rapport.ui.motion.LocalPlayedEntrances
+import gdn.stieglitz.rapport.ui.motion.rememberEntrance
+import gdn.stieglitz.rapport.ui.motion.rising
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.minus
 
@@ -107,77 +111,88 @@ fun PeriodOverview(state: OverviewState.Ready, actions: OverviewActions, modifie
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).zIndex(1f),
             )
         }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            // Room below the last card so the button does not cover it
-            contentPadding = PaddingValues(bottom = if (canExport) 96.dp else 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item(key = "header") {
-                Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                    Text(
-                        stringResource(R.string.overview_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
-                    )
-                    Text(
-                        fmt.range(state.range),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                    PeriodPicker(state.choice, state.today, actions.onSelectPeriod, Modifier.padding(top = 8.dp))
-                    FilterRow(state, appNames, actions)
-                }
-            }
-            item(key = "hints") { Hints(state, actions, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) }
+        // Charts play their entrance once, not again after scrolling back to them
+        val played = remember { mutableSetOf<Any>() }
+        CompositionLocalProvider(LocalPlayedEntrances provides played) { OverviewList(state, actions, fmt, appNames) }
+    }
+}
 
-            if (summary.count == 0) {
-                item(key = "empty") { EmptyPeriod(state.filter.isActive, actions.onClearFilter) }
-                return@LazyColumn
+@Composable
+private fun OverviewList(state: OverviewState.Ready, actions: OverviewActions, fmt: Fmt, appNames: AppNames) {
+    val summary = state.summary
+    val canExport = summary.count > 0
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        // Room below the last card so the button does not cover it
+        contentPadding = PaddingValues(bottom = if (canExport) 96.dp else 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item(key = "header") {
+            Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Text(
+                    stringResource(R.string.overview_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+                )
+                Text(
+                    fmt.range(state.range),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                PeriodPicker(state.choice, state.today, actions.onSelectPeriod, Modifier.padding(top = 8.dp))
+                FilterRow(state, appNames, actions)
             }
-            item(key = "kpis") { Kpis(summary, fmt, Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) }
-            item(key = "chart") {
-                SectionCard(stringResource(R.string.overview_per_day), Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) {
-                    DayBarChart(
-                        summary.days,
-                        fmt,
-                        description = summary.days.count { it.activities.isNotEmpty() }.let { activeDays ->
-                            pluralStringResource(
-                                R.plurals.overview_chart_description,
-                                activeDays,
-                                fmt.duration(summary.totalDuration),
-                                activeDays,
-                            )
-                        },
-                    )
-                    Legend(summary.types.map { it.type })
-                }
+        }
+        item(key = "hints") { Hints(state, actions, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) }
+
+        if (summary.count == 0) {
+            item(key = "empty") { EmptyPeriod(state.filter.isActive, actions.onClearFilter) }
+            return@LazyColumn
+        }
+        item(key = "kpis") { Kpis(summary, fmt, Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) }
+        item(key = "chart") {
+            SectionCard(stringResource(R.string.overview_per_day), Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) {
+                val grow = rememberEntrance(summary.days, id = "bars", durationMillis = 1100)
+                DayBarChart(
+                    summary.days,
+                    fmt,
+                    progress = { grow.value },
+                    description = summary.days.count { it.activities.isNotEmpty() }.let { activeDays ->
+                        pluralStringResource(
+                            R.plurals.overview_chart_description,
+                            activeDays,
+                            fmt.duration(summary.totalDuration),
+                            activeDays,
+                        )
+                    },
+                )
+                Legend(summary.types.map { it.type })
             }
-            item(key = "types") {
-                SectionCard(stringResource(R.string.overview_by_type), Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) {
-                    TypeRingFor(summary, fmt, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
-                    summary.types.forEach { TypeRow(it, summary, fmt) }
-                }
+        }
+        item(key = "types") {
+            SectionCard(stringResource(R.string.overview_by_type), Modifier.widthIn(max = MAX_WIDTH).padding(16.dp)) {
+                TypeRingFor(summary, fmt, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
+                summary.types.forEach { TypeRow(it, summary, fmt) }
             }
-            summary.days.asReversed().filter { it.activities.isNotEmpty() }.forEach { day ->
-                item(key = "day-${day.date}") {
-                    Text(
-                        fmt.longDay(day.date),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.widthIn(
-                            max = MAX_WIDTH,
-                        ).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp).semantics {
-                            heading()
-                        },
-                    )
-                }
-                items(day.activities.asReversed(), key = { it.id }) { activity ->
-                    ActivityRow(activity, state, fmt, appNames, {
-                        actions.onOpenActivity(activity)
-                    }, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp, vertical = 4.dp))
-                }
+        }
+        summary.days.asReversed().filter { it.activities.isNotEmpty() }.forEach { day ->
+            item(key = "day-${day.date}") {
+                Text(
+                    fmt.longDay(day.date),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.widthIn(
+                        max = MAX_WIDTH,
+                    ).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp).semantics {
+                        heading()
+                    },
+                )
+            }
+            items(day.activities.asReversed(), key = { it.id }) { activity ->
+                ActivityRow(activity, state, fmt, appNames, {
+                    actions.onOpenActivity(activity)
+                }, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp, vertical = 4.dp))
             }
         }
     }
@@ -266,7 +281,11 @@ private fun Kpis(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tiles.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (label, value, icon) -> KpiTile(label, value, icon, Modifier.weight(1f)) }
+                row.forEach { (label, value, icon) ->
+                    val index = tiles.indexOfFirst { it.first == label }
+                    val rise = rememberEntrance(summary, id = "kpi-$index", durationMillis = 600, delayMillis = index * 70)
+                    KpiTile(label, value, icon, Modifier.weight(1f).rising { rise.value })
+                }
             }
         }
     }
@@ -277,6 +296,7 @@ private fun TypeRingFor(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
     val shares = remember(summary) { typeShares(summary) }
     // Activities without any duration: an empty ring would only say "0 min"
     if (shares.isEmpty()) return
+    val sweep = rememberEntrance(shares, id = "ring", durationMillis = 1200, delayMillis = 150)
     val description = shares.map { s ->
         "${stringResource(s.type.label)} ${stringResource(R.string.percent, fmt.decimal(s.share * 100.0, 0))}"
     }.joinToString()
@@ -286,6 +306,7 @@ private fun TypeRingFor(summary: PeriodSummary, fmt: Fmt, modifier: Modifier) {
         label = stringResource(R.string.kpi_time),
         description = stringResource(R.string.overview_share_description, description),
         modifier = modifier,
+        progress = { sweep.value },
     )
 }
 
@@ -304,6 +325,7 @@ private fun Legend(types: List<ActivityType>) {
 @Composable
 private fun TypeRow(type: TypeSummary, summary: PeriodSummary, fmt: Fmt) {
     val share = if (summary.totalDuration.isPositive()) (type.totalDuration / summary.totalDuration).toFloat().coerceIn(0f, 1f) else 0f
+    val fill = rememberEntrance(summary, id = "type-${type.type}", durationMillis = 900, delayMillis = 250)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(type.type.icon, contentDescription = null, tint = Color(TypePalette.argb(type.type)))
@@ -331,7 +353,7 @@ private fun TypeRow(type: TypeSummary, summary: PeriodSummary, fmt: Fmt) {
             }
         }
         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-            Box(Modifier.fillMaxWidth(share).height(6.dp).clip(CircleShape).background(Color(TypePalette.argb(type.type))))
+            Box(Modifier.fillMaxWidth(share * fill.value).height(6.dp).clip(CircleShape).background(Color(TypePalette.argb(type.type))))
         }
     }
 }

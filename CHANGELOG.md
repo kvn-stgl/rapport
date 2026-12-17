@@ -12,4 +12,5 @@ First release.
 - Export as PDF (A4, compact, standard or detailed) or CSV, with preview, share and save. Exports stay in the private cache and are deleted after 24 hours.
 - Settings for the first day of the week, maximum heart rate, default detail level, the name in the report and dynamic color.
 - Illustrations drawn in code that follow the theme, dark mode and dynamic color; a ring chart of the time per type in the overview and the PDF; a logo mark in the PDF header.
+- Charts draw themselves in once (bars grow, the ring sweeps, the heart rate curve unrolls) and the illustrations move gently; all motion stops when the system setting removes animations.
 - German and English.

@@ -27,7 +27,14 @@ import gdn.stieglitz.rapport.ui.Fmt
  * The PDF draws the same chart from [ChartScale], so both agree.
  */
 @Composable
-fun DayBarChart(days: List<DaySummary>, fmt: Fmt, description: String, modifier: Modifier = Modifier) {
+fun DayBarChart(
+    days: List<DaySummary>,
+    fmt: Fmt,
+    description: String,
+    modifier: Modifier = Modifier,
+    /** Growth of the bars, 0 to 1, for the entrance. */
+    progress: () -> Float = { 1f },
+) {
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val gridColor = MaterialTheme.colorScheme.outlineVariant
@@ -67,7 +74,11 @@ fun DayBarChart(days: List<DaySummary>, fmt: Fmt, description: String, modifier:
             tickLabels[tick]?.let { layout -> drawText(layout, topLeft = Offset(0f, y - layout.size.height / 2f)) }
         }
 
+        // Bars grow from the axis one shortly after another
+        val p = progress()
+        val step = minOf(0.06f, 0.4f / days.size.coerceAtLeast(1))
         days.forEachIndexed { i, day ->
+            val grow = ((p - i * step) / (1 - (days.size - 1) * step)).coerceIn(0f, 1f)
             val x = axisWidth + slot * i + (slot - barWidth) / 2
             var top = chartHeight
             if (day.durationByType.isEmpty()) {
@@ -75,7 +86,7 @@ fun DayBarChart(days: List<DaySummary>, fmt: Fmt, description: String, modifier:
             }
             // Stack in a fixed type order so colors line up across days
             day.durationByType.entries.sortedBy { it.key.ordinal }.forEach { (type, duration) ->
-                val h = chartHeight * duration.inWholeMinutes.toFloat() / scale.max
+                val h = chartHeight * duration.inWholeMinutes.toFloat() / scale.max * grow
                 top -= h
                 drawRoundRect(Color(TypePalette.argb(type)), Offset(x, top), Size(barWidth, h), radius)
             }

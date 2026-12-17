@@ -1,10 +1,13 @@
 package gdn.stieglitz.rapport.ui.art
 
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -27,6 +31,9 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.report.TypePalette
 import gdn.stieglitz.rapport.ui.icon
+import gdn.stieglitz.rapport.ui.motion.rememberEntrance
+import gdn.stieglitz.rapport.ui.motion.rememberReducedMotion
+import gdn.stieglitz.rapport.ui.motion.swing
 
 // Illustrations drawn in code: no bitmaps, sharp at any size, and they take their colors from
 // the theme, so they follow dark mode and dynamic color. All are decorative (no semantics).
@@ -36,7 +43,20 @@ import gdn.stieglitz.rapport.ui.icon
 fun ConnectIllustration(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val badges = listOf(ActivityType.RUNNING, ActivityType.CYCLING, ActivityType.STRENGTH).associateWith { rememberVectorPainter(it.icon) }
+    // Once, after the splash screen has faded: the sheet settles into its tilt and the
+    // pulse line draws itself.
+    // Then, until the screen goes: badges float and the heart beats softly.
+    val enter = rememberEntrance(Unit, durationMillis = 1400, delayMillis = 350)
+    val reduced = rememberReducedMotion()
+    val loop = rememberInfiniteTransition(label = "connect")
+    val floatA by loop.swing(0f, 1f, 2600, reduced, "floatA")
+    val floatB by loop.swing(0f, 1f, 3100, reduced, "floatB")
+    val floatC by loop.swing(0f, 1f, 2900, reduced, "floatC")
+    val beat by loop.swing(1f, 1.12f, 650, reduced, "beat")
+    val pulsePath = remember { Path() }
+    val pulseMeasure = remember { PathMeasure() }
     Canvas(modifier.fillMaxWidth().aspectRatio(CONNECT_W / CONNECT_H)) {
+        val e = enter.value
         inViewport(CONNECT_W, CONNECT_H) {
             // Backdrop: a soft glow and a few floating dots
             drawCircle(
@@ -61,10 +81,13 @@ fun ConnectIllustration(modifier: Modifier = Modifier) {
                 lineTo(246f, 134f)
                 lineTo(274f, 134f)
             }
-            drawPath(pulse, c.primary, style = Stroke(3.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            pulseMeasure.setPath(pulse, false)
+            pulsePath.reset()
+            pulseMeasure.getSegment(0f, pulseMeasure.length * e, pulsePath, true)
+            drawPath(pulsePath, c.primary, style = Stroke(3.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
             // The report sheet, slightly tilted, with a soft shadow
-            rotate(-6f, Offset(150f, 110f)) {
+            rotate(-6f * e, Offset(150f, 110f)) {
                 drawRoundRect(c.onSurface.copy(alpha = 0.08f), Offset(102f, 45f), Size(104f, 140f), CornerRadius(12f))
                 drawRoundRect(c.surfaceContainerLowest, Offset(98f, 40f), Size(104f, 140f), CornerRadius(12f))
                 drawRoundRect(c.primary, Offset(112f, 56f), Size(46f, 6f), CornerRadius(3f))
@@ -83,13 +106,15 @@ fun ConnectIllustration(modifier: Modifier = Modifier) {
             }
 
             // Heart badge on the sheet's corner
-            drawCircle(c.tertiary, 19f, Offset(200f, 44f))
-            drawPath(heart(Offset(200f, 45f), 18f), c.onTertiary)
+            scale(beat, Offset(200f, 44f)) {
+                drawCircle(c.tertiary, 19f, Offset(200f, 44f))
+                drawPath(heart(Offset(200f, 45f), 18f), c.onTertiary)
+            }
 
             // Activity badges around the sheet
-            badge(badges.getValue(ActivityType.RUNNING), ActivityType.RUNNING, Offset(62f, 98f), 18f)
-            badge(badges.getValue(ActivityType.CYCLING), ActivityType.CYCLING, Offset(244f, 178f), 17f)
-            badge(badges.getValue(ActivityType.STRENGTH), ActivityType.STRENGTH, Offset(80f, 176f), 14f)
+            badge(badges.getValue(ActivityType.RUNNING), ActivityType.RUNNING, Offset(62f, 98f - 6f * floatA), 18f)
+            badge(badges.getValue(ActivityType.CYCLING), ActivityType.CYCLING, Offset(244f, 178f - 6f * floatB), 17f)
+            badge(badges.getValue(ActivityType.STRENGTH), ActivityType.STRENGTH, Offset(80f, 176f - 5f * floatC), 14f)
         }
     }
 }
@@ -98,11 +123,17 @@ fun ConnectIllustration(modifier: Modifier = Modifier) {
 @Composable
 fun EmptyIllustration(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
+    // Clouds drift and the flag flutters; slow enough to stay in the background
+    val reduced = rememberReducedMotion()
+    val loop = rememberInfiniteTransition(label = "empty")
+    val driftA by loop.swing(0f, 1f, 6000, reduced, "driftA")
+    val driftB by loop.swing(0f, 1f, 7500, reduced, "driftB")
+    val flutter by loop.swing(0f, 1f, 900, reduced, "flutter")
     Canvas(modifier.fillMaxWidth().aspectRatio(EMPTY_W / EMPTY_H)) {
         inViewport(EMPTY_W, EMPTY_H) {
             drawCircle(c.tertiaryContainer, 22f, Offset(204f, 40f))
-            cloud(Offset(64f, 38f), c.surfaceContainerHighest)
-            cloud(Offset(162f, 22f), c.surfaceContainerHigh, 0.7f)
+            cloud(Offset(64f + 10f * driftA, 38f), c.surfaceContainerHighest)
+            cloud(Offset(162f - 8f * driftB, 22f), c.surfaceContainerHigh, 0.7f)
 
             val back = Path().apply {
                 moveTo(0f, 122f)
@@ -135,8 +166,8 @@ fun EmptyIllustration(modifier: Modifier = Modifier) {
             drawLine(c.onSurfaceVariant, Offset(125f, 79f), Offset(125f, 50f), 2f, StrokeCap.Round)
             val flag = Path().apply {
                 moveTo(126f, 50f)
-                lineTo(146f, 56f)
-                lineTo(126f, 63f)
+                quadraticTo(136f, 52f - 3f * flutter, 146f, 56f + 2f * flutter)
+                quadraticTo(136f, 60f + 2f * flutter, 126f, 63f)
                 close()
             }
             drawPath(flag, c.tertiary)
