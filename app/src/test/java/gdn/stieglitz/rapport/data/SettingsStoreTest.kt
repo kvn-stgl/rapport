@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.Settings
+import gdn.stieglitz.rapport.domain.WeeklyReminder
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +18,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -39,7 +42,8 @@ class SettingsStoreTest {
     fun `defaults, round trip and reset`() = testScope.runTest {
         assertEquals(Settings(), store.settings.first())
 
-        val changed = Settings(DayOfWeek.SUNDAY, 182, DetailLevel.DETAILED, "Alex", dynamicColor = false)
+        val reminder = WeeklyReminder(enabled = true, day = DayOfWeek.SUNDAY, time = LocalTime(18, 45))
+        val changed = Settings(DayOfWeek.SUNDAY, 182, DetailLevel.DETAILED, "Alex", dynamicColor = false, reminder = reminder)
         store.update { changed }
         assertEquals(changed, store.settings.first())
 
@@ -53,6 +57,8 @@ class SettingsStoreTest {
             it[intPreferencesKey("first_day_of_week")] = 9
             it[intPreferencesKey("max_heart_rate")] = 999
             it[stringPreferencesKey("detail_level")] = "GONE"
+            it[intPreferencesKey("reminder_day")] = 0
+            it[intPreferencesKey("reminder_minute")] = 1440
         }
         assertEquals(Settings(), store.settings.first())
     }
@@ -65,5 +71,6 @@ class SettingsStoreTest {
             override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = throw IOException("disk")
         }
         assertEquals(Settings(), SettingsStore(failing).settings.first())
+        assertNull(SettingsStore(failing).readOrNull())
     }
 }

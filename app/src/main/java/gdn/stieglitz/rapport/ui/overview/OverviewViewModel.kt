@@ -83,6 +83,8 @@ class OverviewViewModel(
         // The screen calls refreshIfStale() on every resume, which also covers the first load.
         // Reload when the period changes (here or on the export screen) or the week start does.
         viewModelScope.launch { period.drop(1).collect { refresh() } }
+        // The filter is shared: the weekly reminder clears it on the export screen
+        viewModelScope.launch { filter.collect { showFilter(it) } }
         viewModelScope.launch { settings.map { it.firstDayOfWeek }.distinctUntilChanged().drop(1).collect { refresh() } }
     }
 
@@ -98,9 +100,11 @@ class OverviewViewModel(
 
     private fun updateFilter(change: (ActivityFilter) -> ActivityFilter) {
         filter.value = change(filter.value)
-        _state.update { current ->
-            if (current is OverviewState.Ready) current.withFilter(filter.value) else current
-        }
+        showFilter(filter.value)
+    }
+
+    private fun showFilter(wanted: ActivityFilter) = _state.update { current ->
+        if (current is OverviewState.Ready) current.withFilter(wanted) else current
     }
 
     /**

@@ -2,6 +2,7 @@ package gdn.stieglitz.rapport.ui
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.animation.PathInterpolator
@@ -13,6 +14,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gdn.stieglitz.rapport.RapportApp
+import gdn.stieglitz.rapport.reminder.ReminderNotification
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,13 +25,27 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) splash.setOnExitAnimationListener(::exitSplash)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val settings = (application as RapportApp).container.settings
+        val container = (application as RapportApp).container
+        // Not after a rotation, which delivers the same intent again
+        if (savedInstanceState == null) handle(intent)
         setContent {
-            val current by settings.collectAsStateWithLifecycle()
+            val current by container.settings.collectAsStateWithLifecycle()
+            val reportRequest by container.reportRequest.collectAsStateWithLifecycle()
             RapportTheme(dynamicColor = current.dynamicColor) {
-                RapportAppUi()
+                RapportAppUi(reportRequested = reportRequest != null)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    /** A tap on the weekly reminder asks for a report; a normal start does nothing here. */
+    private fun handle(intent: Intent) {
+        val week = ReminderNotification.requestedWeek(intent) ?: return
+        (application as RapportApp).container.reportRequest.value = week
     }
 
     /**

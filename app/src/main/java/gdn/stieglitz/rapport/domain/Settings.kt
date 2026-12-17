@@ -13,6 +13,7 @@ data class Settings(
     val reportName: String = "",
     /** Use the wallpaper colors on Android 12+. */
     val dynamicColor: Boolean = true,
+    val reminder: WeeklyReminder = WeeklyReminder(),
 ) {
     val effectiveMaxHeartRate: Int get() = maxHeartRate ?: HeartRateZones.DEFAULT_MAX_BPM
 

@@ -286,4 +286,12 @@
     <string name="export_open_with">Open in another app</string>
     <string name="export_no_app">No app on this phone can open this file.</string>
     <string name="viewer_failed">The report could not be shown.</string>
+    <string name="reminder_title">Weekly reminder</string>
+    <string name="reminder_hint">A notification once a week; tap it to get the report for last week.</string>
+    <string name="reminder_day">Day</string>
+    <string name="reminder_time">Time</string>
+    <string name="reminder_blocked">Notifications are turned off for Rapport, so the reminder cannot appear.</string>
+    <string name="reminder_allow">Open settings</string>
+    <string name="reminder_notification_title">Your weekly report</string>
+    <string name="reminder_notification_text">Tap to create the report for %1$s.</string>
 </resources>

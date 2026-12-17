@@ -284,4 +284,12 @@
     <string name="export_open_with">In anderer App öffnen</string>
     <string name="export_no_app">Keine App auf diesem Handy kann diese Datei öffnen.</string>
     <string name="viewer_failed">Der Bericht ließ sich nicht anzeigen.</string>
+    <string name="reminder_title">Wöchentliche Erinnerung</string>
+    <string name="reminder_hint">Einmal pro Woche eine Benachrichtigung; ein Tipp darauf erstellt den Bericht der letzten Woche.</string>
+    <string name="reminder_day">Tag</string>
+    <string name="reminder_time">Uhrzeit</string>
+    <string name="reminder_blocked">Benachrichtigungen sind für Rapport ausgeschaltet, die Erinnerung kann nicht erscheinen.</string>
+    <string name="reminder_allow">Einstellungen öffnen</string>
+    <string name="reminder_notification_title">Dein Wochenbericht</string>
+    <string name="reminder_notification_text">Tippe, um den Bericht für %1$s zu erstellen.</string>
 </resources>

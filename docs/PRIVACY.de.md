@@ -37,9 +37,18 @@ Rapport liest keine Routen (GPS), keinen Schlaf, kein Gewicht, keine Ernährung 
 
 Die Nutzung von Informationen aus Health Connect folgt der [Richtlinie zu Health-Connect-Berechtigungen](https://support.google.com/googleplay/android-developer/answer/12991134), einschließlich der Anforderungen zur eingeschränkten Nutzung („Limited Use“). Rapport nutzt Gesundheitsdaten nur, um sie dir anzuzeigen und die Berichte zu erstellen, die du anforderst. Die App verkauft sie nicht, nutzt sie nicht für Werbung, gibt sie an niemanden weiter, und kein Mensch liest sie.
 
+## Weitere Berechtigungen
+
+| Berechtigung | Wofür | Nötig |
+|---|---|---|
+| `POST_NOTIFICATIONS` | Die wöchentliche Erinnerung, wenn du sie in den Einstellungen einschaltest | Nein |
+| `RECEIVE_BOOT_COMPLETED` | Die Erinnerung nach einem Neustart des Geräts wieder einplanen | Nein |
+
+Die Erinnerung liest im Hintergrund keine Gesundheitsdaten. Ihre Benachrichtigung nennt nur die Tage der Woche; der Bericht entsteht erst, wenn du darauf tippst.
+
 ## Daten auf dem Gerät
 
-- Einstellungen (zum Beispiel der erste Tag der Woche oder der Maximalpuls) liegen im privaten Speicher der App.
+- Einstellungen (zum Beispiel der erste Tag der Woche, der Maximalpuls oder die Uhrzeit der wöchentlichen Erinnerung) liegen im privaten Speicher der App.
 - Gesundheitsdaten werden gelesen, wenn ein Bildschirm oder Bericht sie braucht, und nur im Arbeitsspeicher gehalten. Die App legt keine Kopie an.
 - Exporte (PDF, CSV) entstehen auf deinen Wunsch im privaten Cache der App und werden nach 24 Stunden gelöscht. Du entscheidest, wohin ein Export geht: über das Teilen-Menü, durch Speichern an einem Ort deiner Wahl oder über den Druckdialog von Android an einen Drucker.
 - Die Android-Datensicherung ist für die App abgeschaltet.

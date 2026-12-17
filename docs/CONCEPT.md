@@ -66,7 +66,7 @@
 
 **Later (v0.2+):**
 - Comparison with the previous period (Δ %).
-- Scheduled weekly report (WorkManager, notification with a share action).
+- Weekly reminder: done. It is a notification whose tap creates the report, not a report made in the background, which would need `READ_HEALTH_DATA_IN_BACKGROUND`. It uses AlarmManager, because WorkManager brings a network permission.
 - Route sketch drawn as a polyline, without a map tile service and without an API key.
 - Glance widget "This week".
 

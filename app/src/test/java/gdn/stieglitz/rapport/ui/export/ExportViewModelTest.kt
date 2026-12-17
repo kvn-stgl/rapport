@@ -21,15 +21,19 @@ import java.io.File
 import java.io.OutputStream
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -79,6 +83,48 @@ class ExportViewModelTest {
         assertEquals(report.summary.count, done.activityCount)
         assertEquals("Alex", report.name)
         assertEquals(report.summary.count, report.details.size)
+    }
+
+    @Test
+    fun `the weekly reminder creates a pdf with the stored detail level`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.update { it.copy(format = ExportFormat.CSV, comment = "for another report") }
+        period.value = PeriodChoice(PeriodPreset.THIS_WEEK)
+        // Stored settings arriving in the same moment as the tap, as after a cold start
+        settings.value = settings.value.copy(detailLevel = DetailLevel.COMPACT)
+        vm.createFor(DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13)))
+        assertEquals(DetailLevel.COMPACT, vm.options.value.level)
+        assertEquals("", vm.options.value.comment)
+        advanceUntilIdle()
+        assertEquals(PeriodChoice.DEFAULT, period.value)
+        assertEquals("rapport_2026-12-07_2026-12-13.pdf", (vm.result.value as ExportResult.Done).file.name)
+    }
+
+    @Test
+    fun `a second export waits until the first has stopped writing`() = runTest(dispatcher) {
+        val writing = CompletableDeferred<Unit>()
+        backend.blockFirstWrite = writing
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        vm.createFor(DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13)))
+        advanceUntilIdle()
+        assertEquals(1, backend.writes)
+        assertEquals(ExportResult.Working, vm.result.value)
+        writing.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(2, backend.writes)
+        assertTrue(vm.result.value is ExportResult.Done)
+    }
+
+    @Test
+    fun `a reminder tapped a week late still means its own week`() = runTest(dispatcher) {
+        val vm = vm()
+        val week = DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6))
+        vm.createFor(week)
+        advanceUntilIdle()
+        assertEquals(PeriodChoice(PeriodPreset.CUSTOM, week), period.value)
+        assertEquals(week, (vm.result.value as ExportResult.Done).range)
     }
 
     @Test
@@ -156,8 +202,13 @@ class ExportViewModelTest {
         val pdfReports = mutableListOf<Report>()
         val csvReports = mutableListOf<Report>()
         var failWrite = false
+        var writes = 0
+
+        /** Keeps the first write going, even when cancelled, like a blocking file write. */
+        var blockFirstWrite: CompletableDeferred<Unit>? = null
 
         override suspend fun write(name: String, format: ExportFormat, content: (OutputStream) -> Unit): File {
+            if (writes++ == 0) blockFirstWrite?.let { withContext(NonCancellable) { it.await() } }
             if (failWrite) throw java.io.IOException("disk full")
             content(OutputStream.nullOutputStream())
             return File(name)

@@ -37,9 +37,18 @@ Rapport does not read exercise routes (GPS), sleep, weight, nutrition or any med
 
 The use of information received from Health Connect adheres to the [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/12991134), including the Limited Use requirements. In particular, Rapport uses health data only to show it to you and to build the reports you ask for. It does not sell it, does not use it for advertising, does not transfer it to anyone, and no human reads it.
 
+## Other permissions
+
+| Permission | Used for | Required |
+|---|---|---|
+| `POST_NOTIFICATIONS` | The weekly reminder, if you turn it on in the settings | No |
+| `RECEIVE_BOOT_COMPLETED` | Planning the reminder again after a restart of the device | No |
+
+The reminder reads no health data in the background. Its notification names only the dates of the week; the report is created after you tap it.
+
 ## Data on the device
 
-- Settings (for example the first day of the week or the maximum heart rate) are stored in the app's private storage.
+- Settings (for example the first day of the week, the maximum heart rate or the time of the weekly reminder) are stored in the app's private storage.
 - Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it.
 - Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet, by saving it to a location you pick, or to a printer through Android's print dialog.
 - Android backup is turned off for the app.

@@ -51,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,6 +132,17 @@ fun ExportScreen(modifier: Modifier = Modifier) {
         val ok = saved ?: return@LaunchedEffect
         snackbar.showSnackbar(if (ok) savedText else saveFailedText)
         vm.savedMessageShown()
+    }
+
+    val request by container.reportRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(request) {
+        val week = request ?: return@LaunchedEffect
+        // Right after a cold start the week start and the detail level are not loaded yet
+        container.awaitSettings()
+        container.reportRequest.value = null
+        // The reminder promises the whole week, whatever the overview was filtered by
+        container.filter.value = ActivityFilter.NONE
+        vm.createFor(week)
     }
 
     Box(modifier.fillMaxSize()) {
@@ -267,7 +279,9 @@ fun ExportContent(
                     // The picker shows the description of the selected level
                     DetailLevelPicker(options.level) { level -> actions.onOptions { it.copy(level = level) } }
                 }
-                CommentField(options.comment) { text -> actions.onOptions { it.copy(comment = text) } }
+                key(options.commentResets) {
+                    CommentField(options.comment) { text -> actions.onOptions { it.copy(comment = text) } }
+                }
             }
             val working = result is ExportResult.Working
             Button(

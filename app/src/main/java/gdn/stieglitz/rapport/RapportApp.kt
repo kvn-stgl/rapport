@@ -6,18 +6,22 @@ import gdn.stieglitz.rapport.data.HealthConnectActivitySource
 import gdn.stieglitz.rapport.data.ReportWriters
 import gdn.stieglitz.rapport.data.SettingsStore
 import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
+import gdn.stieglitz.rapport.reminder.ReminderScheduler
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.time.Clock
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
@@ -44,8 +48,19 @@ class AppContainer(app: Application) {
     val clock: Clock = Clock.System
     val settingsStore = SettingsStore(app)
 
+    private val _settings = MutableStateFlow(Settings())
+    private val settingsLoaded = CompletableDeferred<Unit>()
+
     /** Current settings; defaults until the store has been read once. */
-    val settings: StateFlow<Settings> = settingsStore.settings.stateIn(appScope, SharingStarted.Eagerly, Settings())
+    val settings: StateFlow<Settings> = _settings.asStateFlow()
+
+    private val reminders = ReminderScheduler(app, clock)
+
+    /**
+     * The week a tapped reminder asks a report for: the app opens the export, which creates the
+     * report and sets this back to null.
+     */
+    val reportRequest = MutableStateFlow<DateRange?>(null)
 
     /** The selected period, shared by the overview and the export while the app runs. */
     val period = MutableStateFlow(PeriodChoice.DEFAULT)
@@ -65,6 +80,38 @@ class AppContainer(app: Application) {
     init {
         // Exports are temporary: remove those older than a day
         appScope.launch { exportFiles.cleanUp() }
+        appScope.launch {
+            settingsStore.settings.collect {
+                _settings.value = it
+                settingsLoaded.complete(Unit)
+            }
+        }
+        // Also on every start of the process, which brings the alarm back after a force stop
+        appScope.launch {
+            awaitSettings()
+            settings.map { it.reminder }.distinctUntilChanged().collect { syncReminder() }
+        }
+    }
+
+    /** Suspends until [settings] holds the stored values, which matters right after a cold start. */
+    suspend fun awaitSettings() = settingsLoaded.await()
+
+    /** Shows the weekly reminder if it is due and plans the next one. */
+    fun syncReminder(onDone: () -> Unit) {
+        appScope.launch {
+            try {
+                awaitSettings()
+                syncReminder()
+            } finally {
+                onDone()
+            }
+        }
+    }
+
+    private suspend fun syncReminder() {
+        // An unreadable file must not look like "turned off", which would cancel the alarm
+        val stored = settingsStore.readOrNull() ?: return
+        reminders.sync(stored.reminder, firstDayOfWeek(), zone())
     }
 
     /** Read on every use, so a change of time zone or locale applies without a restart. */

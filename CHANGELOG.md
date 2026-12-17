@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- Weekly reminder: a notification on a day and time of your choice (off by default, in the settings). A tap creates the report for last week. No health data is read in the background.
+
 ## 0.2.0 (2026-12-17)
 
 - Print a PDF report directly: next to the preview and in the full screen view, through Android's print dialog.

@@ -14,9 +14,11 @@ import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toJavaLocalTime
 import kotlinx.datetime.toLocalDateTime
 
 /**
@@ -73,6 +75,9 @@ class Fmt(private val resources: Resources, val locale: Locale) {
         shortDateFormat.format(range.start.toJavaLocalDate()),
         shortDateFormat.format(range.endInclusive.toJavaLocalDate()),
     )
+
+    /** A time of day, e.g. 18:30 or 6:30 PM. */
+    fun time(time: LocalTime): String = timeFormat.format(time.toJavaLocalTime())
 
     /** "07:30" or "7:30 AM" */
     fun time(instant: Instant, zone: TimeZone): String = timeFormat.format(instant.toLocalDateTime(zone).toJavaLocalDateTime())

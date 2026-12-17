@@ -18,6 +18,7 @@ import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
+import gdn.stieglitz.rapport.domain.WeeklyReminder
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
 import gdn.stieglitz.rapport.report.ReportOptions
@@ -42,6 +43,7 @@ import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -108,6 +110,18 @@ class ScreensScreenshotTest {
         capture("detail_cycling_de") {
             DetailContent(DetailState.Ready(ride, BERLIN, 190, sampleHeartRate(ride), heartRateAllowed = true), onBack = {})
         }
+    }
+
+    @Test
+    @Config(qualifiers = "+de-h1900dp")
+    fun settings_reminder_de() = capture("settings_reminder_de") {
+        SettingsContent(
+            Settings(reminder = WeeklyReminder(enabled = true, time = LocalTime(18, 30))),
+            onChange = {},
+            onOpenHealthConnect = {},
+            onOpenPrivacy = {},
+            canNotify = false,
+        )
     }
 
     @Test

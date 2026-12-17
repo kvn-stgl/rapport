@@ -84,6 +84,18 @@ class OverviewViewModelTest {
     }
 
     @Test
+    fun `a filter cleared elsewhere is cleared on the overview too`() = runTest {
+        val vm = vm().apply { refresh() }
+        advanceUntilIdle()
+        val type = (vm.state.value as OverviewState.Ready).data.summary.activities.single().type
+        vm.toggleType(type)
+        assertTrue((vm.state.value as OverviewState.Ready).filter.isActive)
+        filter.value = ActivityFilter.NONE
+        advanceUntilIdle()
+        assertEquals(ActivityFilter.NONE, (vm.state.value as OverviewState.Ready).filter)
+    }
+
+    @Test
     fun `without permission the app asks for it`() = runTest {
         source.access = SourceAccess.NONE
         val vm = vm().apply { refresh() }

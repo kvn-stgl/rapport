@@ -34,6 +34,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  
 gdn.stieglitz.rapport
 ├── data/      Health Connect access and settings (Android)
 ├── domain/    models and pure logic (no Android imports)
+├── reminder/  alarm and notification of the weekly reminder (Android)
 ├── report/    report model, CSV (pure) and the PDF renderer (Android canvas)
 └── ui/        Compose screens, one package per destination, theme/
 ```
@@ -49,6 +50,7 @@ gdn.stieglitz.rapport
 - The app reads Health Connect and **never writes** to it.
 - The manifest has **no `INTERNET` permission**. Do not add one, and do not add libraries that need it (analytics, crash reporting, remote fonts, map tiles).
 - Request only the Health Connect permissions that a feature uses, and list each in `docs/PRIVACY.md`.
+- Nothing reads health data in the background. The weekly reminder only names dates; its report is created after the tap.
 - Exports are written to the app cache and cleaned up. Never write health data to shared storage without the user choosing the location (Storage Access Framework).
 - Test fixtures are synthetic. Never commit real health data.
 

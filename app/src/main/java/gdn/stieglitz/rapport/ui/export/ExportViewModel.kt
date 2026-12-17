@@ -13,6 +13,7 @@ import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.PeriodChoice
+import gdn.stieglitz.rapport.domain.PeriodPreset
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
@@ -25,17 +26,26 @@ import java.io.OutputStream
 import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
 /** What the user chose on the export screen. */
-data class ExportOptions(val level: DetailLevel, val format: ExportFormat = ExportFormat.PDF, val comment: String = "")
+data class ExportOptions(
+    val level: DetailLevel,
+    val format: ExportFormat = ExportFormat.PDF,
+    val comment: String = "",
+    /** Goes up when the app, not the user, changed [comment]: the text field then starts over. */
+    val commentResets: Int = 0,
+)
 
 sealed interface ExportResult {
     data object None : ExportResult
@@ -128,10 +138,22 @@ class ExportViewModel(
         if (_result.value !is ExportResult.Working) _result.value = ExportResult.None
     }
 
+    /** Creates the PDF for [range] right away, for the weekly reminder. */
+    fun createFor(range: DateRange) {
+        // "Last week" unless the reminder was tapped so late that it means an older week
+        period.value = PeriodChoice.DEFAULT.takeIf { range(it) == range } ?: PeriodChoice(PeriodPreset.CUSTOM, range)
+        val level = if (levelChosen) _options.value.level else settings.value.detailLevel
+        // A comment was written for another report and must not end up in this one unseen
+        _options.update { it.copy(format = ExportFormat.PDF, level = level, comment = "", commentResets = it.commentResets + 1) }
+        create()
+    }
+
     fun create() {
-        job?.cancel()
+        val previous = job
         job = viewModelScope.launch {
             _result.value = ExportResult.Working
+            // Writing a file does not stop when cancelled, and both would use the same file
+            withContext(NonCancellable) { previous?.cancelAndJoin() }
             _result.value = try {
                 export()
             } catch (e: CancellationException) {

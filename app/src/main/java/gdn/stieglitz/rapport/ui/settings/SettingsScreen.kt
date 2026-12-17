@@ -1,7 +1,11 @@
 package gdn.stieglitz.rapport.ui.settings
 
+import android.Manifest
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,12 +54,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.HeartRateZones
 import gdn.stieglitz.rapport.domain.Settings
+import gdn.stieglitz.rapport.reminder.ReminderNotification
 import gdn.stieglitz.rapport.ui.components.SectionCard
 import gdn.stieglitz.rapport.ui.onboarding.PrivacyActivity
 import kotlinx.coroutines.launch
@@ -67,8 +73,35 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val container = (context.applicationContext as RapportApp).container
     val settings by container.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    var canNotify by remember { mutableStateOf(ReminderNotification.canShow(context)) }
+    // The user may come back from the system settings
+    LifecycleResumeEffect(Unit) {
+        canNotify = ReminderNotification.canShow(context)
+        onPauseOrDispose { }
+    }
+    val setReminder = { on: Boolean ->
+        scope.launch { container.settingsStore.update { it.copy(reminder = it.reminder.copy(enabled = on)) } }
+    }
+    // Turned on even after a "no": the card then shows what is missing and leads to the settings
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        canNotify = ReminderNotification.canShow(context)
+        setReminder(true)
+    }
     SettingsContent(
         settings = settings,
+        canNotify = canNotify,
+        onReminder = { on ->
+            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !ReminderNotification.permissionGranted(context)) {
+                askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                setReminder(on)
+            }
+        },
+        onOpenNotificationSettings = {
+            context.startActivity(
+                Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
+            )
+        },
         onChange = { change -> scope.launch { container.settingsStore.update(change) } },
         onOpenHealthConnect = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
         onOpenPrivacy = { context.startActivity(Intent(context, PrivacyActivity::class.java)) },
@@ -84,6 +117,10 @@ fun SettingsContent(
     onOpenHealthConnect: () -> Unit,
     onOpenPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False: the system suppresses the reminder's notification. */
+    canNotify: Boolean = true,
+    onReminder: (Boolean) -> Unit = {},
+    onOpenNotificationSettings: () -> Unit = {},
 ) {
     Column(
         modifier
@@ -107,6 +144,15 @@ fun SettingsContent(
             Text(stringResource(R.string.settings_detail_level), style = MaterialTheme.typography.labelLarge)
             DetailLevelPicker(settings.detailLevel) { level -> onChange { it.copy(detailLevel = level) } }
             ReportNameField(settings.reportName) { name -> onChange { it.copy(reportName = name) } }
+        }
+        SectionCard(stringResource(R.string.reminder_title), width) {
+            ReminderSettings(
+                settings.reminder,
+                canNotify = canNotify,
+                onToggle = onReminder,
+                onChange = { reminder -> onChange { it.copy(reminder = reminder(it.reminder)) } },
+                onOpenNotificationSettings = onOpenNotificationSettings,
+            )
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SectionCard(stringResource(R.string.settings_section_appearance), width) {
