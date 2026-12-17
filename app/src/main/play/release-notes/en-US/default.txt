@@ -1,1 +1,1 @@
-New: print reports directly. The button is next to the PDF preview and in the full screen view.
+New: weekly reminder. Pick a day and time in the settings; a tap on the notification creates the report for last week.

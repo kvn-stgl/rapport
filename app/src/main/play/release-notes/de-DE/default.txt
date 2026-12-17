@@ -1,1 +1,1 @@
-Neu: Berichte direkt drucken. Den Knopf findest du neben der PDF-Vorschau und in der Vollbildansicht.
+Neu: wöchentliche Erinnerung. Wähle in den Einstellungen Tag und Uhrzeit; ein Tipp auf die Benachrichtigung erstellt den Bericht der letzten Woche.

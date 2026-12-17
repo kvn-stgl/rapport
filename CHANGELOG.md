@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## Unreleased
+## 0.3.0 (2026-12-17)
 
 - Weekly reminder: a notification on a day and time of your choice (off by default, in the settings). A tap creates the report for last week. No health data is read in the background.
 
