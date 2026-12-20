@@ -49,7 +49,7 @@ gdn.stieglitz.rapport
 ## Privacy
 
 - The app reads Health Connect and **never writes** to it.
-- The manifest has **no `INTERNET` permission**. Do not add one, and do not add libraries that need it (analytics, crash reporting, remote fonts, map tiles).
+- The manifest has **no `INTERNET` permission**. Do not add one, and do not add libraries that need it (analytics, crash reporting, remote fonts, map tiles). CI fails when a built APK requests it, also through a library's manifest (`.github/scripts/check_permissions.sh`).
 - Request only the Health Connect permissions that a feature uses, and list each in `docs/PRIVACY.md`.
 - Nothing reads health data in the background. The widget shows totals that the app saved while it was open; they are the only health data the app stores, and are deleted with the widget. The weekly reminder only names dates; its report is created after the tap.
 - Exports are written to the app cache and cleaned up. Never write health data to shared storage without the user choosing the location (Storage Access Framework).

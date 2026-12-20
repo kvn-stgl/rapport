@@ -44,6 +44,19 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Version ${tag#v}, versionCode $code"
 
+      - uses: ./.github/actions/setup
+
+      # Lint and tests run a lot of third-party code (Robolectric, test libraries), so they run
+      # before the signing secrets exist on the runner, and their Gradle daemon is stopped after
+      - name: Lint and tests (no signing secrets)
+        run: >
+          ./gradlew lintRelease verifyRoborazziDebug
+          -PversionName=${{ steps.version.outputs.name }}
+          -PversionCode=${{ steps.version.outputs.code }}
+
+      - name: Stop the Gradle daemon of the tests
+        run: ./gradlew --stop
+
       - name: Restore keystore from secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -54,17 +67,18 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - uses: ./.github/actions/setup
-
-      - name: Lint, tests, release APK and AAB
+      - name: Signed release APK and AAB
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: >
-          ./gradlew lintRelease verifyRoborazziDebug assembleRelease bundleRelease
+          ./gradlew --no-daemon assembleRelease bundleRelease
           -PversionName=${{ steps.version.outputs.name }}
           -PversionCode=${{ steps.version.outputs.code }}
+
+      - name: No forbidden permissions in the APK
+        run: .github/scripts/check_permissions.sh app/build/outputs/apk/release/app-release.apk
 
       - name: Verify signatures and name files
         id: files
