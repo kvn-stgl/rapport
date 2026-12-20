@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- CSV export: values that start with a formula after leading spaces, or with a full width sign such as ＝, are now kept as text too.
+
 ## 0.5.0 (2026-12-17)
 
 - Clearer settings: short groups in which every row shows its current value and opens a dialog to change it.

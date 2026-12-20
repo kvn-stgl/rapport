@@ -71,6 +71,21 @@ class CsvWriterTest {
     }
 
     @Test
+    fun `neutralizes formulas behind leading spaces and in full width`() {
+        val spaced = activity("2026-12-08T07:30", title = "  =1+1")
+        val wide = activity("2026-12-09T07:30", title = "\uFF1D1+1")
+        val r = rows(CsvFormat.forDecimalComma(false), spaced, wide)
+        assertTrue(r[1], r[1].contains(",'  =1+1,"))
+        assertTrue(r[2], r[2].contains(",'\uFF1D1+1,"))
+    }
+
+    @Test
+    fun `leaves ordinary text alone`() {
+        val a = activity("2026-12-08T07:30", title = "Easy run - with friends")
+        assertTrue(rows(CsvFormat.forDecimalComma(false), a)[1].contains(",Easy run - with friends,"))
+    }
+
+    @Test
     fun `rows are sorted by start`() {
         val late = activity("2026-12-09T10:00")
         val early = activity("2026-12-07T10:00")

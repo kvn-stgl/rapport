@@ -72,14 +72,18 @@ class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
 
     /** RFC 4180 quoting, plus a guard against spreadsheet formula injection. */
     private fun escape(raw: String): String {
-        // A title like "=HYPERLINK(...)" must not run as a formula when the file is opened
-        val value = if (raw.isNotEmpty() && raw[0] in FORMULA_START) "'$raw" else raw
+        // A title like "=HYPERLINK(...)" must not run as a formula when the file is opened.
+        // Some spreadsheets skip leading spaces before a formula, so those count too.
+        val value = if (raw.startsFormula() || raw.trimStart().startsFormula()) "'$raw" else raw
         val needsQuotes = value.any { it == format.delimiter || it == '"' || it == '\n' || it == '\r' }
         return if (needsQuotes) "\"" + value.replace("\"", "\"\"") + "\"" else value
     }
 
+    private fun String.startsFormula() = isNotEmpty() && this[0] in FORMULA_START
+
     private companion object {
-        val FORMULA_START = setOf('=', '+', '-', '@', '\t', '\r')
+        /** With the full width forms (U+FF1D and so on), which some spreadsheets read as ASCII. */
+        val FORMULA_START = setOf('=', '+', '-', '@', '\t', '\r', '\uFF1D', '\uFF0B', '\uFF0D', '\uFF20')
 
         /** Columns the user can leave out, by position. */
         val COLUMN_FIELDS = mapOf(5 to ReportField.ACTIVE_TIME, 6 to ReportField.DISTANCE, 7 to ReportField.CALORIES)

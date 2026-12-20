@@ -31,6 +31,9 @@ jobs:
       - name: Lint, unit and screenshot tests, debug APK
         run: ./gradlew --continue lintDebug verifyRoborazziDebug assembleDebug
 
+      - name: No forbidden permissions in the APK
+        run: .github/scripts/check_permissions.sh app/build/outputs/apk/debug/app-debug.apk
+
       - name: Summarize test results
         if: always()
         run: python3 .github/scripts/test_summary.py
