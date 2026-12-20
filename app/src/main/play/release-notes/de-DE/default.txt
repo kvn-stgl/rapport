@@ -1,3 +1,2 @@
 Neu:
-• Wähle in den Einstellungen, ob aktive Zeit, Distanz und Kalorien im Bericht stehen, für PDF und CSV.
-• Übersichtlichere Einstellungen: Jede Zeile zeigt den aktuellen Wert, geändert wird in einem Dialog.
+• Sicherere CSV-Exporte: Titel und Notizen aus anderen Apps werden in Tabellenprogrammen nie als Formel ausgeführt, auch nicht mit Leerzeichen davor oder mit breiten Zeichen wie ＝.

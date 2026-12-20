@@ -1,3 +1,2 @@
 New:
-• Choose in the settings whether a report contains active time, distance and calories, for PDF and CSV.
-• Clearer settings: every row shows its current value and opens a dialog to change it.
+• Safer CSV exports: titles and notes from other apps never run as formulas in a spreadsheet, also with spaces in front or with wide signs such as ＝.

@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## Unreleased
+## 0.5.1 (2026-12-20)
 
 - CSV export: values that start with a formula after leading spaces, or with a full width sign such as ＝, are now kept as text too.
 
