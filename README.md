@@ -12,8 +12,6 @@
 
 Android app that turns your activities from **Health Connect** (gym, walking, cycling, running, ...) into a clear overview and a shareable report as PDF or CSV, for any period you choose.
 
-> Status: v0.3, available on [Google Play](https://play.google.com/store/apps/details?id=gdn.stieglitz.rapport) (testing phase). See [CHANGELOG.md](CHANGELOG.md) and [docs/CONCEPT.md](docs/CONCEPT.md).
-
 <p>
   <img src="app/src/test/screenshots/overview_light.png" width="240" alt="Overview of a week">
   <img src="app/src/test/screenshots/detail_strength.png" width="240" alt="Detail of a strength training">
