@@ -5,6 +5,7 @@ import gdn.stieglitz.rapport.testing.activity
 import gdn.stieglitz.rapport.testing.at
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -46,6 +47,18 @@ class LoggingActivitySourceTest {
         assertTrue(runCatching { source.activities(from, to) }.exceptionOrNull() is CancellationException)
         enabled = false
         source.activities(from, to)
+        assertEquals(emptyList<DebugEntry>(), log.entries.value)
+    }
+
+    @Test
+    fun `a call that ends after the mode was turned off is not logged`() = runTest {
+        val slow = object : ActivitySource by fake {
+            override suspend fun steps(from: Instant, to: Instant): Long? {
+                enabled = false
+                return 1
+            }
+        }
+        assertEquals(1L, LoggingActivitySource(slow, log, Clock.System) { enabled }.steps(from, to))
         assertEquals(emptyList<DebugEntry>(), log.entries.value)
     }
 

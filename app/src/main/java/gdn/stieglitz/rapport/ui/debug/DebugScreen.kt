@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -158,7 +160,7 @@ private fun StateTab(state: List<StateSection>, modifier: Modifier) {
 
 @Composable
 private fun ActionsTab(hasLog: Boolean, onShareLog: () -> Unit, onClearLog: () -> Unit, onClearCache: () -> Unit, modifier: Modifier) {
-    Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onShareLog, Modifier.fillMaxWidth(), enabled = hasLog) { Text(stringResource(R.string.debug_share_log)) }
         OutlinedButton(onClearLog, Modifier.fillMaxWidth(), enabled = hasLog) { Text(stringResource(R.string.debug_clear_log)) }
         OutlinedButton(onClearCache, Modifier.fillMaxWidth()) { Text(stringResource(R.string.debug_clear_cache)) }
