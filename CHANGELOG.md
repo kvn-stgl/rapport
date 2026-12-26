@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## Unreleased
+## 0.6.0 (2026-12-26)
 
 - Developer mode: tap the version in the settings seven times. It adds a Debug tab (calls to Health Connect, state of the app, share the log, clear the cache) and shows the raw data and hidden duplicates of each activity. The log is kept in memory only.
 

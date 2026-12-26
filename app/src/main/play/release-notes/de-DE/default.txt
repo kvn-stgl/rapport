@@ -1,2 +1,2 @@
-Behoben:
-• Bei Aktivitäten steht jetzt der Name der App, die sie aufgezeichnet hat, statt ihrer technischen Kennung. Das gilt auch für PDF- und CSV-Exporte.
+Neu:
+• Entwicklermodus für die Fehlersuche: Tippe in den Einstellungen sieben Mal auf die Version. Er zeigt ein Protokoll der Zugriffe auf Health Connect sowie Rohdaten und ausgeblendete Duplikate jeder Aktivität.

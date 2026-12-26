@@ -1,2 +1,2 @@
-Fixed:
-• Activities now show the name of the app that recorded them instead of its technical ID. This also applies to PDF and CSV exports.
+New:
+• Developer mode for troubleshooting: tap the version in the settings seven times. It shows a log of the calls to Health Connect, and the raw data and hidden duplicates of each activity.
