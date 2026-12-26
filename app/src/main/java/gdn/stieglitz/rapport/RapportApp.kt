@@ -68,7 +68,11 @@ class AppContainer(app: Application) {
     val debugLog = DebugLog()
 
     /** [healthConnect], with its calls logged in developer mode. */
-    val source: ActivitySource = LoggingActivitySource(healthConnect, debugLog, clock) { settings.value.developerMode }
+    val source: ActivitySource = LoggingActivitySource(healthConnect, debugLog, clock) {
+        // The first calls after a cold start come before the settings are read
+        awaitSettings()
+        settings.value.developerMode
+    }
 
     private val reminders = ReminderScheduler(app, clock)
 

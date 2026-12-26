@@ -13,7 +13,8 @@ class LoggingActivitySource(
     private val source: ActivitySource,
     private val log: DebugLog,
     private val clock: Clock,
-    private val enabled: () -> Boolean,
+    /** Asked after each call: a call that outlives the developer mode must not fill the cleared log. */
+    private val enabled: suspend () -> Boolean,
 ) : ActivitySource {
 
     override suspend fun availability(): SourceAvailability = logged("availability()", { it.name }) { source.availability() }
@@ -36,18 +37,21 @@ class LoggingActivitySource(
         logged("steps($from, $to)", { if (it == null) "no data" else "has data" }) { source.steps(from, to) }
 
     private suspend fun <T> logged(call: String, result: (T) -> String, detail: (T) -> String? = { null }, block: suspend () -> T): T {
-        if (!enabled()) return block()
         val at = clock.now()
         val start = TimeSource.Monotonic.markNow()
-        return try {
-            block().also { log.add(at, start.elapsedNow(), "$call: ${result(it)}", detail(it)) }
+        val value = try {
+            block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val took = start.elapsedNow()
             val causes = generateSequence<Throwable>(e) { it.cause }.take(MAX_CAUSES).joinToString("\n")
-            log.add(at, start.elapsedNow(), "$call: failed", causes, error = true)
+            if (enabled()) log.add(at, took, "$call: failed", causes, error = true)
             throw e
         }
+        val took = start.elapsedNow()
+        if (enabled()) log.add(at, took, "$call: ${result(value)}", detail(value))
+        return value
     }
 
     private companion object {
