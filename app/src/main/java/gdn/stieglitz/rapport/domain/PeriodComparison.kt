@@ -8,6 +8,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
@@ -83,7 +84,8 @@ suspend fun loadPrevious(
     if (access.historyLimited && previous.start <= local.date.minus(DatePeriod(days = 30))) return null
     return try {
         val (from, to) = previous.toInstants(zone)
-        val sameTime = local.date.minus(previous.start.daysUntil(range.start), DateTimeUnit.DAY).atTime(local.time).toInstant(zone)
+        val sameTime = local.date.minus(previous.start.daysUntil(range.start), DateTimeUnit.DAY).atTime(local.time)
+            .toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
         val end = minOf(to, sameTime)
         if (end <= from) return null
         val activities = deduplicate(source.activities(from, end))
