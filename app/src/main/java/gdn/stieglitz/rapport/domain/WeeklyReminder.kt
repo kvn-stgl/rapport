@@ -7,6 +7,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -14,8 +15,8 @@ import kotlinx.datetime.toLocalDateTime
 
 /** A reminder once a week to create the report for the last full week. */
 data class WeeklyReminder(val enabled: Boolean = false, val day: DayOfWeek = DayOfWeek.MONDAY, val time: LocalTime = LocalTime(9, 0)) {
-    /** The moment of the reminder on [date] in [zone] (DST safe). */
-    fun at(date: LocalDate, zone: TimeZone): Instant = date.atTime(time).toInstant(zone)
+    /** The moment of the reminder on [date] in [zone]. A time skipped by the change to summer time moves on by the gap. */
+    fun at(date: LocalDate, zone: TimeZone): Instant = date.atTime(time).toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
 
     /** The first date on [day] whose reminder is still ahead of [now]. */
     fun next(now: Instant, zone: TimeZone): LocalDate {

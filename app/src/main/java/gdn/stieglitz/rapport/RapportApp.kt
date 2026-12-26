@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 /** Application entry point; owns the hand-wired [AppContainer]. */
 class RapportApp : Application() {
@@ -156,7 +157,7 @@ class AppContainer(app: Application) {
     }
 
     /** Read on every use, so a change of time zone or locale applies without a restart. */
-    fun zone(): TimeZone = TimeZone.currentSystemDefault()
+    fun zone(): TimeZone = TimeZoneContext.System.currentTimeZone()
 
     /** The first day of the week from the settings, or the device locale's. */
     fun firstDayOfWeek(): DayOfWeek = settings.value.firstDayOfWeek ?: localeFirstDayOfWeek()

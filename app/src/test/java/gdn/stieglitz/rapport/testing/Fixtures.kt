@@ -19,12 +19,14 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 
 /** Synthetic test data only. Never put real health data into tests. */
-val BERLIN = TimeZone.of("Europe/Berlin")
+val BERLIN = TimeZoneContext.System.get("Europe/Berlin")
 
-fun at(iso: String, zone: TimeZone = BERLIN): Instant = LocalDateTime.parse(iso).toInstant(zone)
+fun at(iso: String, zone: TimeZone = BERLIN): Instant = LocalDateTime.parse(iso).toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
 
 fun activity(
     start: String,

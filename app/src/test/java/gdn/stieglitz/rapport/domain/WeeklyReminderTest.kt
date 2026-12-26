@@ -2,10 +2,11 @@ package gdn.stieglitz.rapport.domain
 
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.at
+import kotlin.time.Instant
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -51,14 +52,23 @@ class WeeklyReminderTest {
     @Test
     fun `travelling on the day neither skips nor repeats the reminder`() {
         // Planned in Berlin, then at 10:00 in Tokyo, which is 02:00 in Berlin
-        assertEquals(monday, reminder.plan(monday, at("2026-12-14T02:00"), TimeZone.of("Asia/Tokyo")).remindFor)
+        assertEquals(monday, reminder.plan(monday, at("2026-12-14T02:00"), TimeZoneContext.System.get("Asia/Tokyo")).remindFor)
         // Shown in Berlin at 09:00, then in New York, where it is 03:30
-        val newYork = TimeZone.of("America/New_York")
+        val newYork = TimeZoneContext.System.get("America/New_York")
         assertEquals(ReminderPlan(null, nextMonday), reminder.plan(nextMonday, at("2026-12-14T09:30"), newYork))
     }
 
     @Test
     fun `a date planned with a wrong clock is planned again`() {
         assertEquals(ReminderPlan(null, monday), reminder.plan(LocalDate(2030, 1, 7), at("2026-12-10T12:00"), BERLIN))
+    }
+
+    @Test
+    fun `a time that is skipped or repeated when the clocks change happens once`() {
+        val reminder = WeeklyReminder(enabled = true, day = DayOfWeek.SUNDAY, time = LocalTime(2, 30))
+        // 2:00 becomes 3:00
+        assertEquals(Instant.parse("2027-03-28T01:30:00Z"), reminder.at(LocalDate(2027, 3, 28), BERLIN))
+        // 3:00 becomes 2:00; the first 2:30 counts
+        assertEquals(Instant.parse("2026-10-25T00:30:00Z"), reminder.at(LocalDate(2026, 10, 25), BERLIN))
     }
 }
