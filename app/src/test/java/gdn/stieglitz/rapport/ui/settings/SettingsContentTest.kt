@@ -37,7 +37,9 @@ class SettingsContentTest {
     @Before
     fun show() = compose.setContent {
         RapportTheme(darkTheme = false, dynamicColor = false) {
-            SettingsContent(settings, onChange = { settings = it(settings) }, onOpenHealthConnect = {}, onOpenPrivacy = {})
+            SettingsContent(settings, version = "1.2.3", onChange = {
+                settings = it(settings)
+            }, onOpenHealthConnect = {}, onOpenPrivacy = {})
         }
     }
 
@@ -67,6 +69,18 @@ class SettingsContentTest {
     @Test
     fun `a heart rate must be plausible, and empty means the default`() {
         assertEquals(listOf("", "120", "230"), listOf("", "18", "119", "120", "230", "231", "abc").filter(::isMaxHeartRateInput))
+    }
+
+    @Test
+    fun `seven taps on the version turn the developer mode on, its switch turns it off`() {
+        compose.onNodeWithText("Developer mode").assertDoesNotExist()
+        repeat(6) { compose.onNodeWithText("Version").performClick() }
+        assertEquals(false, settings.developerMode)
+        compose.onNodeWithText("Version").performClick()
+        assertEquals(true, settings.developerMode)
+        compose.onNodeWithText("Developer mode").performClick()
+        assertEquals(false, settings.developerMode)
+        compose.onNodeWithText("Developer mode").assertDoesNotExist()
     }
 
     @Test

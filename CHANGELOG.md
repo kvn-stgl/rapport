@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- Developer mode: tap the version in the settings seven times. It adds a Debug tab (calls to Health Connect, state of the app, share the log, clear the cache) and shows the raw data and hidden duplicates of each activity. The log is kept in memory only.
+
 ## 0.5.2 (2026-12-26)
 
 - Fixed: activities showed the package of the recording app (such as `com.example.app`) instead of its name for many apps. The name now appears for installed apps that use Health Connect, in the app and in PDF and CSV exports.

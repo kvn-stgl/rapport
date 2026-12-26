@@ -5,19 +5,24 @@ import android.graphics.Canvas
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
+import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.data.ExportFormat
 import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.DebugLog
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
+import gdn.stieglitz.rapport.domain.SourceRecord
 import gdn.stieglitz.rapport.domain.WeeklyReminder
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
@@ -30,6 +35,9 @@ import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
 import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
+import gdn.stieglitz.rapport.ui.debug.DebugContent
+import gdn.stieglitz.rapport.ui.debug.StateSection
+import gdn.stieglitz.rapport.ui.debug.periodValues
 import gdn.stieglitz.rapport.ui.detail.DetailContent
 import gdn.stieglitz.rapport.ui.detail.DetailState
 import gdn.stieglitz.rapport.ui.export.ExportActions
@@ -42,6 +50,7 @@ import gdn.stieglitz.rapport.ui.overview.OverviewState
 import gdn.stieglitz.rapport.ui.settings.SettingsContent
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -122,10 +131,54 @@ class ScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+h1900dp")
+    fun detail_developer() {
+        val gym = week[0].copy(
+            record = SourceRecord(70, listOf(1, 1, 44), at("2026-12-07T19:10"), 3, "Example Watch type=1", "gym-1", 2),
+        )
+        val state = DetailState.Ready(
+            gym,
+            BERLIN,
+            190,
+            emptyList(),
+            heartRateAllowed = true,
+            developerMode = true,
+            duplicates = listOf(gym.copy(id = "phone", sourceApp = "com.example.phone")),
+        )
+        capture("detail_developer") { DetailContent(state, onBack = {}) }
+    }
+
+    @Test
+    @Config(qualifiers = "+de-h600dp")
+    fun debug_log_de() {
+        val log = DebugLog()
+        val calls = "activities(2026-12-06T23:00:00Z, 2026-12-13T23:00:00Z)"
+        log.add(at("2026-12-16T09:00"), 184.milliseconds, "$calls: 6 records", "com.strava: 6")
+        log.add(at("2026-12-16T09:01"), 12.milliseconds, "$calls: failed", "RATE_LIMITED", error = true)
+        val entries = log.entries.value
+        capture("debug_log_de") { DebugContent(entries, emptyList(), BERLIN, {}, {}, {}) }
+    }
+
+    @Test
+    @Config(qualifiers = "+h700dp")
+    fun debug_state() {
+        val state = listOf(
+            StateSection(R.string.debug_state_app, listOf("version" to "1.2.3", "timeZone" to "Europe/Berlin")),
+            StateSection(R.string.debug_state_period, periodValues(data)),
+        )
+        compose.setContent {
+            RapportTheme(darkTheme = false, dynamicColor = false) { Surface { DebugContent(emptyList(), state, BERLIN, {}, {}, {}) } }
+        }
+        compose.onNodeWithText("State").performClick()
+        compose.onRoot().captureScreenshot("debug_state")
+    }
+
+    @Test
     @Config(qualifiers = "+de")
     fun settings_reminder_de() = capture("settings_reminder_de") {
         SettingsContent(
-            Settings(reminder = WeeklyReminder(enabled = true, time = LocalTime(18, 30))),
+            Settings(reminder = WeeklyReminder(enabled = true, time = LocalTime(18, 30)), developerMode = true),
+            version = "1.2.3",
             onChange = {},
             onOpenHealthConnect = {},
             onOpenPrivacy = {},
@@ -135,14 +188,15 @@ class ScreensScreenshotTest {
 
     @Test
     fun settings() = capture("settings") {
-        SettingsContent(Settings(maxHeartRate = 186, reportName = "Alex Example"), onChange = {
+        SettingsContent(Settings(maxHeartRate = 186, reportName = "Alex Example"), version = "1.2.3", onChange = {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
     @Test
     @Config(qualifiers = "+de-night", fontScale = 2f)
     fun settings_large_font_de() = capture("settings_large_font_de", dark = true) {
-        SettingsContent(Settings(reportName = "Alex Example"), onChange = {}, onOpenHealthConnect = {}, onOpenPrivacy = {})
+        SettingsContent(Settings(reportName = "Alex Example"), version = "1.2.3", onChange = {
+        }, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
     private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})

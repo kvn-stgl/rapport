@@ -13,18 +13,33 @@ import kotlin.time.Duration
  * very same time. Of a duplicate group the one with the most data is kept (see [richness]);
  * ties keep the earlier one.
  */
-fun deduplicate(activities: List<Activity>, minOverlap: Double = 0.8, sameTimeOverlap: Double = 0.95): List<Activity> {
+fun deduplicate(activities: List<Activity>, minOverlap: Double = 0.8, sameTimeOverlap: Double = 0.95): List<Activity> =
+    groupDuplicates(activities, minOverlap, sameTimeOverlap).map { it.kept }
+
+/** An activity and the recordings of the same workout that are hidden in favor of it. */
+data class DuplicateGroup(val kept: Activity, val hidden: List<Activity> = emptyList())
+
+/** Like [deduplicate], but also tells what was removed. */
+fun groupDuplicates(activities: List<Activity>, minOverlap: Double = 0.8, sameTimeOverlap: Double = 0.95): List<DuplicateGroup> {
     val sorted = activities.sortedBy { it.start }
-    val kept = mutableListOf<Activity>()
+    val groups = mutableListOf<DuplicateGroup>()
     for (candidate in sorted) {
-        val index = kept.indexOfFirst { it.isDuplicateOf(candidate, minOverlap, sameTimeOverlap) }
+        val index = groups.indexOfFirst { it.kept.isDuplicateOf(candidate, minOverlap, sameTimeOverlap) }
         if (index < 0) {
-            kept += candidate
-        } else if (candidate.richness() > kept[index].richness()) {
-            kept[index] = candidate
+            groups += DuplicateGroup(candidate)
+            continue
         }
+        val (kept, hidden) = groups[index]
+        groups[index] =
+            if (candidate.richness() >
+                kept.richness()
+            ) {
+                DuplicateGroup(candidate, hidden + kept)
+            } else {
+                DuplicateGroup(kept, hidden + candidate)
+            }
     }
-    return kept
+    return groups
 }
 
 private val onFoot = setOf(ActivityType.WALKING, ActivityType.HIKING, ActivityType.RUNNING)

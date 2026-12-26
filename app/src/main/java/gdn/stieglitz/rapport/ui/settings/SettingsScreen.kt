@@ -18,9 +18,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -36,6 +38,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,6 +62,7 @@ import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.WeeklyReminder
 import gdn.stieglitz.rapport.reminder.ReminderNotification
+import gdn.stieglitz.rapport.ui.appVersion
 import gdn.stieglitz.rapport.ui.components.HintCard
 import gdn.stieglitz.rapport.ui.currentFmt
 import gdn.stieglitz.rapport.ui.onboarding.PrivacyActivity
@@ -90,6 +94,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     }
     SettingsContent(
         settings = settings,
+        version = remember(context) { appVersion(context) },
         canNotify = canNotify,
         onReminder = { on ->
             if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !ReminderNotification.permissionGranted(context)) {
@@ -114,6 +119,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 @Composable
 fun SettingsContent(
     settings: Settings,
+    version: String,
     onChange: ((Settings) -> Settings) -> Unit,
     onOpenHealthConnect: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -173,6 +179,7 @@ fun SettingsContent(
                 { LinkRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_title), onOpenPrivacy) },
             ),
         )
+        AboutGroup(version, settings.developerMode, width) { on -> onChange { it.copy(developerMode = on) } }
     }
     open?.let { dialog -> SettingsDialogs(dialog, settings, onClose = { open = null }, onChange = onChange) }
 }
@@ -278,6 +285,36 @@ private fun TrainingGroup(settings: Settings, modifier: Modifier, onOpen: (Setti
         ),
     )
 }
+
+/** Tapping the version [DEVELOPER_TAPS] times turns the developer mode on, like Android's build number. */
+@Composable
+private fun AboutGroup(version: String, developerMode: Boolean, modifier: Modifier, onDeveloperMode: (Boolean) -> Unit) {
+    var taps by remember { mutableIntStateOf(0) }
+    val rows = buildList<@Composable () -> Unit> {
+        add {
+            ValueRow(Icons.Outlined.Info, stringResource(R.string.settings_version), version) {
+                if (!developerMode && ++taps >= DEVELOPER_TAPS) {
+                    taps = 0
+                    onDeveloperMode(true)
+                }
+            }
+        }
+        if (developerMode) {
+            add {
+                SwitchRow(
+                    Icons.Outlined.BugReport,
+                    stringResource(R.string.settings_developer_mode),
+                    stringResource(R.string.settings_developer_mode_hint),
+                    checked = true,
+                    onDeveloperMode,
+                )
+            }
+        }
+    }
+    SettingsGroup(stringResource(R.string.settings_section_about), modifier, rows)
+}
+
+private const val DEVELOPER_TAPS = 7
 
 @Composable
 private fun SettingsDialogs(dialog: SettingsDialog, settings: Settings, onClose: () -> Unit, onChange: ((Settings) -> Settings) -> Unit) {

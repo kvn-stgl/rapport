@@ -127,6 +127,7 @@ fun DetailContent(state: DetailState.Ready, onBack: () -> Unit, modifier: Modifi
             activity.notes?.let { notes ->
                 SectionCard(stringResource(R.string.detail_notes), width) { Text(notes, style = MaterialTheme.typography.bodyMedium) }
             }
+            if (state.developerMode) RawData(state, width)
         }
     }
 }

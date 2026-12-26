@@ -308,4 +308,25 @@
     <string name="widget_preview_time">3 h 45 min</string>
     <string name="widget_preview_count">4 activities</string>
     <string name="widget_preview_details">12.4 km · 980 kcal</string>
+
+    <!-- Developer mode -->
+    <string name="nav_debug">Debug</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_developer_mode">Developer mode</string>
+    <string name="settings_developer_mode_hint">Adds the Debug tab, and the raw data to each activity.</string>
+    <string name="debug_log">Log</string>
+    <string name="debug_state">State</string>
+    <string name="debug_actions">Actions</string>
+    <string name="debug_errors_only">Errors only</string>
+    <string name="debug_log_empty">No entries</string>
+    <string name="debug_state_app">App and device</string>
+    <string name="debug_state_health_connect">Health Connect</string>
+    <string name="debug_state_period">Last loaded period</string>
+    <string name="debug_share_log">Share log</string>
+    <string name="debug_clear_log">Clear log</string>
+    <string name="debug_clear_cache">Clear metrics cache</string>
+    <string name="debug_actions_hint">The log is kept in memory only. It names periods, apps and the number of records, but no measured values. After clearing the cache, the next reload reads all metrics from Health Connect again.</string>
+    <string name="debug_raw_data">Raw data</string>
+    <string name="debug_hidden_duplicates">Hidden duplicates</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import gdn.stieglitz.rapport.R
+import gdn.stieglitz.rapport.ui.debug.DebugScreen
 import gdn.stieglitz.rapport.ui.detail.DetailScreen
 import gdn.stieglitz.rapport.ui.export.ExportScreen
 import gdn.stieglitz.rapport.ui.overview.OverviewScreen
@@ -38,7 +39,12 @@ import gdn.stieglitz.rapport.ui.settings.SettingsScreen
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun RapportAppUi(reportRequested: Boolean = false, overviewRequested: Boolean = false, onOverviewShown: () -> Unit = {}) {
+fun RapportAppUi(
+    reportRequested: Boolean = false,
+    overviewRequested: Boolean = false,
+    onOverviewShown: () -> Unit = {},
+    developerMode: Boolean = false,
+) {
     val backStack = rememberNavBackStack(OverviewRoute)
     // The weekly reminder was tapped: the export takes over from there
     LaunchedEffect(reportRequested) { if (reportRequested) backStack.openExport() }
@@ -63,7 +69,8 @@ fun RapportAppUi(reportRequested: Boolean = false, overviewRequested: Boolean = 
     NavigationSuiteScaffold(
         layoutType = layoutType,
         navigationSuiteItems = {
-            TopLevel.entries.forEach { dest ->
+            // A restored debug destination keeps its item until the settings are read
+            TopLevel.entries.filter { it != TopLevel.Debug || developerMode || it == current }.forEach { dest ->
                 item(
                     selected = dest == current,
                     onClick = { backStack.selectTopLevel(dest) },
@@ -98,6 +105,7 @@ fun RapportAppUi(reportRequested: Boolean = false, overviewRequested: Boolean = 
                 }
                 entry<ExportRoute> { ExportScreen() }
                 entry<SettingsRoute> { SettingsScreen() }
+                entry<DebugRoute> { DebugScreen() }
             },
         )
     }

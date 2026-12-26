@@ -30,6 +30,7 @@ import gdn.stieglitz.rapport.domain.Segment
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.domain.SourceRecord
 import gdn.stieglitz.rapport.domain.activeDuration
 import java.io.IOException
 import java.time.Duration as JavaDuration
@@ -77,6 +78,15 @@ class HealthConnectActivitySource(private val context: Context) : ActivitySource
             historyLimited = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY !in granted,
         )
     }
+
+    /** For the developer mode. */
+    suspend fun grantedPermissions(): Set<String> = guarded { client.permissionController.getGrantedPermissions() }
+
+    /** Number of activities whose metrics are cached; for the developer mode. */
+    suspend fun cacheSize(): Int = cacheLock.withLock { metricsCache.size }
+
+    /** Makes the next read ask Health Connect for all metrics again. */
+    suspend fun clearCache() = cacheLock.withLock { metricsCache.clear() }
 
     /** All permissions to ask for. History is included only where Health Connect supports it. */
     fun permissionsToRequest(): Set<String> = buildSet {
@@ -171,6 +181,15 @@ class HealthConnectActivitySource(private val context: Context) : ActivitySource
             metrics = metrics.copy(activeDuration = activeDuration(startTime.toKotlinInstant(), endTime.toKotlinInstant(), segments)),
             segments = segments,
             laps = laps.map { Lap(it.startTime.toKotlinInstant(), it.endTime.toKotlinInstant(), it.length?.inMeters) },
+            record = SourceRecord(
+                exerciseType = exerciseType,
+                segmentTypes = this.segments.map { it.segmentType },
+                lastModified = metadata.lastModifiedTime.toKotlinInstant(),
+                recordingMethod = metadata.recordingMethod,
+                device = metadata.device?.let { d -> listOfNotNull(d.manufacturer, d.model, "type=${d.type}").joinToString(" ") },
+                clientRecordId = metadata.clientRecordId,
+                clientRecordVersion = metadata.clientRecordVersion,
+            ),
         )
     }
 

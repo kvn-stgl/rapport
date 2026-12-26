@@ -60,6 +60,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[DYNAMIC_COLOR] = next.dynamicColor
             prefs[COMPARE_IN_REPORT] = next.compareInReport
             prefs[HIDDEN_REPORT_FIELDS] = (ReportField.ALL - next.reportFields).map { it.name }.toSet()
+            prefs[DEVELOPER_MODE] = next.developerMode
             prefs[REMINDER_ON] = next.reminder.enabled
             prefs[REMINDER_DAY] = next.reminder.day.isoDayNumber
             prefs[REMINDER_MINUTE] = next.reminder.time.toSecondOfDay() / 60
@@ -75,6 +76,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         reminder = toReminder(),
         compareInReport = this[COMPARE_IN_REPORT] ?: true,
         reportFields = this[HIDDEN_REPORT_FIELDS].orEmpty().let { hidden -> ReportField.entries.filter { it.name !in hidden }.toSet() },
+        developerMode = this[DEVELOPER_MODE] ?: false,
     )
 
     private fun Preferences.toReminder(): WeeklyReminder {
@@ -96,6 +98,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
         /** The hidden ones, so a field added later is shown. */
         val HIDDEN_REPORT_FIELDS = stringSetPreferencesKey("hidden_report_fields")
+        val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
         val REMINDER_DAY = intPreferencesKey("reminder_day")
 

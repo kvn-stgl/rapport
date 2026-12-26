@@ -72,7 +72,7 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, mod
     OverviewContent(
         state = state,
         showSettingsLink = deniedOnce,
-        onConnect = { permissionLauncher.launch(container.source.permissionsToRequest()) },
+        onConnect = { permissionLauncher.launch(container.healthConnect.permissionsToRequest()) },
         onOpenSettings = openSettings,
         onRetry = vm::refresh,
         actions = OverviewActions(

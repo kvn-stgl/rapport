@@ -61,4 +61,14 @@ class DeduplicateTest {
         val sameTime = activity("2026-12-08T07:00", 60.minutes, ActivityType.WORKOUT)
         assertEquals(1, deduplicate(listOf(cycling, sameTime)).size)
     }
+
+    @Test
+    fun `all hidden recordings are listed with the one that is kept in the end`() {
+        val phone = activity("2026-12-08T07:00", 40.minutes, ActivityType.WALKING, id = "phone")
+        val watch = phone.copy(id = "watch", metrics = ActivityMetrics(avgHeartRate = 110))
+        val strap = phone.copy(id = "strap", metrics = ActivityMetrics(avgHeartRate = 110, distanceMeters = 3200.0))
+        val group = groupDuplicates(listOf(phone, watch, strap)).single()
+        assertEquals("strap", group.kept.id)
+        assertEquals(listOf("phone", "watch"), group.hidden.map { it.id })
+    }
 }

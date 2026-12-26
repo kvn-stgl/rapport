@@ -5,7 +5,7 @@ title: Rapport Datenschutzerklärung
 
 # Datenschutzerklärung
 
-*Gültig ab 17. Dezember 2026. [English version](../)*
+*Gültig ab 26. Dezember 2026. [English version](../)*
 
 Rapport liest Aktivitätsdaten aus Health Connect und macht daraus Berichte. Diese Seite führt genau auf, was die App liest, wozu und wohin die Daten gehen. Sie ist auch die Datenschutzerklärung für den Vertrieb über Google Play. Bei Abweichungen gilt die englische Fassung.
 
@@ -52,6 +52,7 @@ Die Erinnerung liest im Hintergrund keine Gesundheitsdaten. Ihre Benachrichtigun
 - Gesundheitsdaten werden gelesen, wenn ein Bildschirm oder Bericht sie braucht, und nur im Arbeitsspeicher gehalten. Die App legt keine Kopie an, mit einer Ausnahme:
 - Wenn du das Widget „Diese Woche“ auf den Startbildschirm legst, speichert die App die Summen, die es zeigt (Anzahl der Aktivitäten, aktive Zeit pro Tag, Distanz und Kalorien der laufenden Woche), in ihrem privaten Speicher. Sie werden nur aktualisiert, während die App geöffnet ist, und gelöscht, wenn du das Widget entfernst. Wer deinen Startbildschirm sieht, sieht auch das Widget.
 - Exporte (PDF, CSV) entstehen auf deinen Wunsch im privaten Cache der App und werden nach 24 Stunden gelöscht. Du entscheidest, wohin ein Export geht: über das Teilen-Menü, durch Speichern an einem Ort deiner Wahl oder über den Druckdialog von Android an einen Drucker.
+- Der optionale Entwicklermodus protokolliert die Zugriffe auf Health Connect: Zeitpunkt, Zeitraum, aufzeichnende Apps, Anzahl der Datensätze und Fehler, aber keine Messwerte. Das Protokoll liegt nur im Arbeitsspeicher, wird gelöscht, wenn du den Modus abschaltest oder die App endet, und verlässt die App nur, wenn du es teilst.
 - Die Android-Datensicherung ist für die App abgeschaltet.
 - Der PDF-Viewer der App öffnet Berichte in einem isolierten Prozess der App, der auf nichts anderes zugreifen kann.
 
