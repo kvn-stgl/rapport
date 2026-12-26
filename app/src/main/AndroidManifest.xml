@@ -109,8 +109,18 @@
         </provider>
     </application>
 
-    <!-- Needed to detect whether Health Connect is installed (Android 13 and lower) -->
     <queries>
+        <!-- Needed to detect whether Health Connect is installed (Android 13 and lower) -->
         <package android:name="com.google.android.apps.healthdata" />
+
+        <!-- Apps that use Health Connect, found by the privacy notice each of them declares, so
+             that AppNames can show the name of a recording app instead of its package -->
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+            <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+        </intent>
     </queries>
 </manifest>
