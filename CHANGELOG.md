@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## 0.5.2 (2026-12-26)
+
+- Fixed: activities showed the package of the recording app (such as `com.example.app`) instead of its name for many apps. The name now appears for installed apps that use Health Connect, in the app and in PDF and CSV exports.
+
 ## 0.5.1 (2026-12-20)
 
 - CSV export: values that start with a formula after leading spaces, or with a full width sign such as ＝, are now kept as text too.

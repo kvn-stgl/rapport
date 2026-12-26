@@ -1,2 +1,2 @@
-Neu:
-• Sicherere CSV-Exporte: Titel und Notizen aus anderen Apps werden in Tabellenprogrammen nie als Formel ausgeführt, auch nicht mit Leerzeichen davor oder mit breiten Zeichen wie ＝.
+Behoben:
+• Bei Aktivitäten steht jetzt der Name der App, die sie aufgezeichnet hat, statt ihrer technischen Kennung. Das gilt auch für PDF- und CSV-Exporte.

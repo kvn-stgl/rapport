@@ -1,2 +1,2 @@
-New:
-• Safer CSV exports: titles and notes from other apps never run as formulas in a spreadsheet, also with spaces in front or with wide signs such as ＝.
+Fixed:
+• Activities now show the name of the app that recorded them instead of its technical ID. This also applies to PDF and CSV exports.
