@@ -54,6 +54,7 @@ class SettingsStoreTest {
             reminder = reminder,
             compareInReport = false,
             reportFields = setOf(ReportField.DISTANCE),
+            developerMode = true,
         )
         store.update { changed }
         assertEquals(changed, store.settings.first())

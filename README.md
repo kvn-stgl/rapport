@@ -25,6 +25,7 @@ Android app that turns your activities from **Health Connect** (gym, walking, cy
 - **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV for spreadsheets. Choose whether it contains active time, distance and calories. Preview, then share or save.
 - **Weekly reminder** (optional): a notification on a day and time you pick; a tap creates the report for last week.
 - **Widget "This week"** for the home screen, with the numbers from the last time the app was open.
+- **Developer mode** (tap the version in the settings seven times): log of the calls to Health Connect, state of the app, raw data and hidden duplicates of each activity.
 - **Private by design:** read-only access to Health Connect, no internet permission, no analytics.
 - **German and English UI**, following the system language.
 

@@ -306,4 +306,25 @@
     <string name="widget_preview_time">3 h 45 min</string>
     <string name="widget_preview_count">4 Aktivitäten</string>
     <string name="widget_preview_details">12,4 km · 980 kcal</string>
+
+    <!-- Developer mode -->
+    <string name="nav_debug">Debug</string>
+    <string name="settings_section_about">Über die App</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_developer_mode">Entwicklermodus</string>
+    <string name="settings_developer_mode_hint">Ergänzt den Debug-Tab und bei jeder Aktivität die Rohdaten.</string>
+    <string name="debug_log">Protokoll</string>
+    <string name="debug_state">Zustand</string>
+    <string name="debug_actions">Aktionen</string>
+    <string name="debug_errors_only">Nur Fehler</string>
+    <string name="debug_log_empty">Keine Einträge</string>
+    <string name="debug_state_app">App und Gerät</string>
+    <string name="debug_state_health_connect">Health Connect</string>
+    <string name="debug_state_period">Zuletzt geladener Zeitraum</string>
+    <string name="debug_share_log">Protokoll teilen</string>
+    <string name="debug_clear_log">Protokoll leeren</string>
+    <string name="debug_clear_cache">Messwerte-Cache leeren</string>
+    <string name="debug_actions_hint">Das Protokoll liegt nur im Arbeitsspeicher. Es nennt Zeiträume, Apps und die Anzahl der Datensätze, aber keine Messwerte. Nach dem Leeren des Caches liest das nächste Laden alle Messwerte neu aus Health Connect.</string>
+    <string name="debug_raw_data">Rohdaten</string>
+    <string name="debug_hidden_duplicates">Ausgeblendete Duplikate</string>
 </resources>

@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
                     reportRequested = reportRequest != null,
                     overviewRequested = overviewRequest,
                     onOverviewShown = { container.overviewRequest.value = false },
+                    developerMode = current.developerMode,
                 )
             }
         }

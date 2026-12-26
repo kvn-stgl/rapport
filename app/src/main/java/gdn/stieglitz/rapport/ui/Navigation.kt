@@ -2,6 +2,7 @@ package gdn.stieglitz.rapport.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Settings
@@ -23,15 +24,20 @@ data object ExportRoute : Route
 @Serializable
 data object SettingsRoute : Route
 
+/** Only in developer mode. */
+@Serializable
+data object DebugRoute : Route
+
 /** Detail of one activity of the overview's last loaded period. */
 @Serializable
 data class ActivityRoute(val id: String) : Route
 
-/** The three top-level destinations shown in the navigation bar or rail. */
+/** The top-level destinations shown in the navigation bar or rail; [Debug] only in developer mode. */
 enum class TopLevel(val route: Route, @param:StringRes val label: Int, val icon: ImageVector) {
     Overview(OverviewRoute, R.string.nav_overview, Icons.Outlined.Insights),
     Export(ExportRoute, R.string.nav_export, Icons.Outlined.PictureAsPdf),
     Settings(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
+    Debug(DebugRoute, R.string.nav_debug, Icons.Outlined.BugReport),
 }
 
 /**

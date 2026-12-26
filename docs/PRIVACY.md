@@ -5,7 +5,7 @@ title: Rapport privacy policy
 
 # Privacy policy
 
-*Effective December 17, 2026. [Deutsche Fassung](../privacy/de/)*
+*Effective December 26, 2026. [Deutsche Fassung](../privacy/de/)*
 
 Rapport reads activity data from Health Connect and turns it into reports. This page lists exactly what it reads, why, and where the data goes. It is also the privacy policy for distribution through Google Play.
 
@@ -52,6 +52,7 @@ The reminder reads no health data in the background. Its notification names only
 - Health data is read when a screen or report needs it and kept in memory only. The app keeps no copy of it, with one exception:
 - If you place the widget "This week" on your home screen, the app stores the totals it shows (number of activities, active time per day, distance and calories of the current week) in its private storage. They are updated only while the app is open and deleted when you remove the widget. Anyone who can see your home screen can see the widget.
 - Exports (PDF, CSV) are created in the app's private cache when you ask for one, and deleted after 24 hours. You decide where an export goes: through the share sheet, by saving it to a location you pick, or to a printer through Android's print dialog.
+- The optional developer mode logs the calls to Health Connect: time, period, recording apps, number of records and errors, but no measured values. The log is kept in memory only, is deleted when you turn the mode off or the app ends, and leaves the app only if you share it.
 - Android backup is turned off for the app.
 - The PDF viewer of the app opens reports in an isolated process of the app, which has no access to anything else.
 

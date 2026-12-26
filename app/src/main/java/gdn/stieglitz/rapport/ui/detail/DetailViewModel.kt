@@ -27,6 +27,10 @@ sealed interface DetailState {
         /** Null while loading. Empty when there is none or no permission. */
         val heartRate: List<HeartRateSample>?,
         val heartRateAllowed: Boolean,
+        /** Shows the raw data and [duplicates]. */
+        val developerMode: Boolean = false,
+        /** Recordings of the same workout that are hidden in favor of this one. */
+        val duplicates: List<Activity> = emptyList(),
     ) : DetailState
 }
 
@@ -46,7 +50,15 @@ class DetailViewModel(
         val activity = data?.summary?.activities?.firstOrNull { it.id == activityId }
         if (activity != null) {
             val allowed = OptionalData.HEART_RATE !in data.access.missingOptional
-            val ready = DetailState.Ready(activity, zone, settings.value.effectiveMaxHeartRate, if (allowed) null else emptyList(), allowed)
+            val ready = DetailState.Ready(
+                activity,
+                zone,
+                settings.value.effectiveMaxHeartRate,
+                if (allowed) null else emptyList(),
+                allowed,
+                developerMode = settings.value.developerMode,
+                duplicates = data.duplicates[activity.id].orEmpty(),
+            )
             _state.value = ready
             if (allowed) loadHeartRate(ready)
         }

@@ -7,7 +7,10 @@ import gdn.stieglitz.rapport.data.HealthConnectActivitySource
 import gdn.stieglitz.rapport.data.ReportWriters
 import gdn.stieglitz.rapport.data.SettingsStore
 import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.DateRange
+import gdn.stieglitz.rapport.domain.DebugLog
+import gdn.stieglitz.rapport.domain.LoggingActivitySource
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
@@ -51,7 +54,7 @@ class RapportApp : Application() {
 class AppContainer(app: Application) {
     private val appScope = CoroutineScope(SupervisorJob())
 
-    val source = HealthConnectActivitySource(app)
+    val healthConnect = HealthConnectActivitySource(app)
     val clock: Clock = Clock.System
     val settingsStore = SettingsStore(app)
 
@@ -60,6 +63,12 @@ class AppContainer(app: Application) {
 
     /** Current settings; defaults until the store has been read once. */
     val settings: StateFlow<Settings> = _settings.asStateFlow()
+
+    /** Filled only in developer mode. */
+    val debugLog = DebugLog()
+
+    /** [healthConnect], with its calls logged in developer mode. */
+    val source: ActivitySource = LoggingActivitySource(healthConnect, debugLog, clock) { settings.value.developerMode }
 
     private val reminders = ReminderScheduler(app, clock)
 
@@ -100,6 +109,9 @@ class AppContainer(app: Application) {
                 _settings.value = it
                 settingsLoaded.complete(Unit)
             }
+        }
+        appScope.launch {
+            settings.map { it.developerMode }.distinctUntilChanged().collect { on -> if (!on) debugLog.clear() }
         }
         // Also on every start of the process, which brings the alarm back after a force stop
         appScope.launch {

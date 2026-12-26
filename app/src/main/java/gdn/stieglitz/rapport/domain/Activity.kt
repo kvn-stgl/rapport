@@ -22,6 +22,8 @@ data class Activity(
     val metrics: ActivityMetrics = ActivityMetrics(),
     val segments: List<Segment> = emptyList(),
     val laps: List<Lap> = emptyList(),
+    /** How the data source stored it, for the developer mode. */
+    val record: SourceRecord? = null,
 ) {
     /** Wall-clock time between start and end. */
     val elapsed: Duration get() = end - start
@@ -29,6 +31,20 @@ data class Activity(
     /** Time actually exercised: the active duration when known, otherwise the elapsed time. */
     val duration: Duration get() = metrics.activeDuration ?: elapsed
 }
+
+/** Properties of the stored record as the data source reports them, not interpreted. */
+data class SourceRecord(
+    /** The source's own number of the activity type, before it is mapped to an [ActivityType]. */
+    val exerciseType: Int,
+    /** The source's own number of each segment's type. */
+    val segmentTypes: List<Int>,
+    val lastModified: Instant,
+    /** How it was recorded, e.g. by hand. */
+    val recordingMethod: Int,
+    val device: String?,
+    val clientRecordId: String?,
+    val clientRecordVersion: Long,
+)
 
 /**
  * Values aggregated over the activity's time range. A null value means "no data", which is

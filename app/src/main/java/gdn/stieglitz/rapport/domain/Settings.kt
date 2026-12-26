@@ -18,6 +18,8 @@ data class Settings(
     val compareInReport: Boolean = true,
     /** The figures a report (PDF and CSV) shows; the app itself always shows all. */
     val reportFields: Set<ReportField> = ReportField.ALL,
+    /** Shows the debug destination and the raw data of an activity. */
+    val developerMode: Boolean = false,
 ) {
     val effectiveMaxHeartRate: Int get() = maxHeartRate ?: HeartRateZones.DEFAULT_MAX_BPM
 
