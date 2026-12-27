@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodPreset
 import gdn.stieglitz.rapport.reminder.ReminderNotification
@@ -34,6 +35,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as RapportApp).container
+        // After a rotation the container still has them
+        savedInstanceState?.getStringArrayList(EXCLUDED)?.let { container.excluded.compareAndSet(Exclusions.NONE, Exclusions.restore(it)) }
         // Not after a rotation, which delivers the same intent again
         if (savedInstanceState == null) handle(intent)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { container.keepWidgetFresh() } }
@@ -50,6 +53,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(EXCLUDED, ArrayList((application as RapportApp).container.excluded.value.save()))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -106,6 +114,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val EXCLUDED = "excluded"
+
         const val EXIT_MILLIS = 300L
 
         /** Upper bound for waiting on the logo, should the reported times be off. */

@@ -92,7 +92,8 @@ class AppContainer(app: Application) {
 
     /**
      * Activities left out of exports, chosen in the overview, the detail or the export screen.
-     * Memory only, like [filter].
+     * Never on disk; the activity saves them in its instance state, because a workout that was left
+     * out must not be back in the report after Android ended the process in the background.
      */
     val excluded = MutableStateFlow(Exclusions.NONE)
 

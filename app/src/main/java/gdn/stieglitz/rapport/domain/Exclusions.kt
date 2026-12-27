@@ -1,5 +1,6 @@
 package gdn.stieglitz.rapport.domain
 
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
 /** Single activities the user leaves out of reports. The overview marks them, but counts them. */
@@ -12,7 +13,8 @@ data class Exclusions(private val byId: Map<String, Activity> = emptyMap()) {
     fun contains(activity: Activity, duplicates: List<Activity> = emptyList()): Boolean =
         byId.values.any { it.isSameWorkout(activity, duplicates) }
 
-    fun exclude(activity: Activity) = Exclusions(byId + (activity.id to activity))
+    /** Keeps only what is needed to recognize the workout, no measured values. */
+    fun exclude(activity: Activity) = Exclusions(byId + (activity.id to Activity(activity.id, activity.type, activity.start, activity.end)))
 
     fun include(activity: Activity, duplicates: List<Activity> = emptyList()) =
         Exclusions(byId.filterValues { !it.isSameWorkout(activity, duplicates) })
@@ -26,8 +28,16 @@ data class Exclusions(private val byId: Map<String, Activity> = emptyMap()) {
     private fun Activity.isSameWorkout(activity: Activity, duplicates: List<Activity>) =
         (duplicates + activity).any { it.id == id || isDuplicateOf(it) }
 
+    /** For [restore], four texts per activity. */
+    fun save(): List<String> = byId.values.flatMap { listOf(it.id, it.type.name, it.start.toString(), it.end.toString()) }
+
     companion object {
         val NONE = Exclusions()
+
+        /** Reads what [save] returned. */
+        fun restore(saved: List<String>): Exclusions = saved.chunked(4).fold(NONE) { all, (id, type, start, end) ->
+            all.exclude(Activity(id, ActivityType.valueOf(type), Instant.parse(start), Instant.parse(end)))
+        }
     }
 }
 

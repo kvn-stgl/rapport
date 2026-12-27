@@ -33,6 +33,17 @@ class ExclusionsTest {
     }
 
     @Test
+    fun `can be saved and restored, without measured values`() {
+        val walk = activity("2026-12-07T07:00", type = ActivityType.WALKING, metrics = ActivityMetrics(avgHeartRate = 171), title = "Title")
+        val excluded = Exclusions.NONE.exclude(phone).exclude(walk)
+        assertEquals(excluded, Exclusions.restore(excluded.save()))
+        assertTrue(Exclusions.restore(excluded.save()).contains(walk.copy(id = "new")))
+        assertEquals(8, excluded.save().size)
+        assertFalse(excluded.save().any { "171" in it || "Title" in it })
+        assertEquals(Exclusions.NONE, Exclusions.restore(Exclusions.NONE.save()))
+    }
+
+    @Test
     fun `counts by the day an activity started, in the given zone`() {
         // 0:30 on Monday in Berlin, still Sunday in UTC
         val night = activity("2026-12-07T00:30", id = "night")
