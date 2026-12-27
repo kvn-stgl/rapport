@@ -223,12 +223,8 @@
     </plurals>
     <!-- Export -->
     <string name="overview_create_report">Create report</string>
-    <string name="export_format">Format</string>
     <string name="export_format_pdf">PDF</string>
     <string name="export_format_csv">CSV</string>
-    <string name="export_pdf_description">A formatted report to read, print or send.</string>
-    <string name="export_csv_description">One row per activity, for spreadsheets.</string>
-    <string name="export_filter_active">The filter from the overview applies: only the selected activities are exported.</string>
     <string name="activity_more">More options</string>
     <string name="activity_left_out">Left out of reports</string>
     <string name="activity_leave_out">Leave out of reports</string>
@@ -245,13 +241,19 @@
         <item quantity="one">%d activity is left out.</item>
         <item quantity="other">%d activities are left out.</item>
     </plurals>
-    <string name="export_activities_choose">Choose</string>
     <string name="export_activities_hint">Clear the check mark of activities that the export should not contain. The overview marks them, but counts them.</string>
     <string name="export_activities_all">Include all</string>
     <string name="export_activities_loading">Loading activities</string>
     <string name="export_detail_level">Detail level</string>
     <string name="export_comment">Comment</string>
     <string name="export_comment_hint">Optional, shown below the title of the PDF.</string>
+    <string name="export_comment_add">Add</string>
+    <string name="export_filter">Filter</string>
+    <string name="export_contents">Contents</string>
+    <string name="export_contents_hint_pdf">The settings keep this choice for the next reports. Without the active time, the PDF has no charts either.</string>
+    <string name="export_contents_hint_csv">The settings keep this choice for the next reports.</string>
+    <string name="export_again">Create again</string>
+    <string name="export_more">More options</string>
     <string name="export_create_pdf">Create PDF</string>
     <string name="export_create_csv">Create CSV</string>
     <string name="export_working">Creating the export</string>

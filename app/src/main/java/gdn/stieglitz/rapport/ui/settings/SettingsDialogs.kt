@@ -40,10 +40,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import gdn.stieglitz.rapport.R
+import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.HeartRateZones
 import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.Settings
@@ -78,12 +80,7 @@ internal fun ReportFieldsDialog(selected: Set<ReportField>, onDismiss: () -> Uni
         title = { Text(stringResource(R.string.settings_report_fields)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                ReportField.entries.forEach { field ->
-                    val on = field in selected
-                    OptionRow(stringResource(field.label), null, Modifier.toggleable(on, role = Role.Checkbox) { onToggle(field, it) }) {
-                        Checkbox(on, onCheckedChange = null)
-                    }
-                }
+                ReportFieldChoices(selected, onToggle)
                 Text(
                     stringResource(R.string.settings_report_fields_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -92,6 +89,29 @@ internal fun ReportFieldsDialog(selected: Set<ReportField>, onDismiss: () -> Uni
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+    )
+}
+
+@Composable
+internal fun ReportFieldChoices(selected: Set<ReportField>, onToggle: (ReportField, Boolean) -> Unit) {
+    ReportField.entries.forEach { field -> CheckRow(stringResource(field.label), null, field in selected) { onToggle(field, it) } }
+}
+
+@Composable
+internal fun CheckRow(label: String, description: String?, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    OptionRow(label, description, Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = onToggle)) {
+        Checkbox(checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+internal fun DetailLevelDialog(selected: DetailLevel, onDismiss: () -> Unit, onPick: (DetailLevel) -> Unit) {
+    ChoiceDialog(
+        stringResource(R.string.settings_detail_level),
+        DetailLevel.entries.map { Choice(it, stringResource(it.label), stringResource(it.description)) },
+        selected,
+        onDismiss,
+        onPick,
     )
 }
 
@@ -149,7 +169,7 @@ internal fun isMaxHeartRateInput(text: String) = text.isEmpty() || text.toIntOrN
 
 /** Nothing is stored until "Apply", so an unfinished number never counts. */
 @Composable
-private fun TextDialog(
+internal fun TextDialog(
     title: String,
     value: String,
     filter: (String) -> String,
@@ -159,6 +179,8 @@ private fun TextDialog(
     isValid: (String) -> Boolean = { true },
     placeholder: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
+    /** Several lines: the enter key then starts a new one instead of applying the text. */
+    multiline: Boolean = false,
 ) {
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val valid = isValid(field.text)
@@ -178,8 +200,14 @@ private fun TextDialog(
                 placeholder = placeholder?.let { { Text(it) } },
                 supportingText = { Text(hint(valid)) },
                 isError = !valid,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
+                singleLine = !multiline,
+                minLines = if (multiline) 3 else 1,
+                maxLines = if (multiline) 6 else 1,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = if (multiline) KeyboardCapitalization.Sentences else KeyboardCapitalization.Unspecified,
+                    keyboardType = keyboardType,
+                    imeAction = if (multiline) ImeAction.Default else ImeAction.Done,
+                ),
                 keyboardActions = KeyboardActions(onDone = { if (valid) onApply(field.text) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )

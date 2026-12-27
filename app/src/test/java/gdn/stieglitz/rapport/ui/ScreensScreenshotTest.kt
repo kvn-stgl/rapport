@@ -199,7 +199,7 @@ class ScreensScreenshotTest {
         }, onOpenHealthConnect = {}, onOpenPrivacy = {})
     }
 
-    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
     @Config(qualifiers = PHONE)
@@ -209,6 +209,7 @@ class ScreensScreenshotTest {
             range,
             LocalDate(2026, 12, 16),
             ExportOptions(DetailLevel.STANDARD),
+            Settings(),
             ActivityFilter.NONE.toggle(ActivityType.CYCLING),
             ExportResult.None,
             exportActions,
@@ -229,6 +230,7 @@ class ScreensScreenshotTest {
             range,
             LocalDate(2026, 12, 16),
             ExportOptions(DetailLevel.STANDARD, format = ExportFormat.CSV),
+            Settings(),
             ActivityFilter.NONE,
             ExportResult.Done(File("rapport.csv"), ExportFormat.CSV, range, 6, emptyList(), csv),
             exportActions,
@@ -269,6 +271,7 @@ class ScreensScreenshotTest {
                 range,
                 LocalDate(2026, 12, 16),
                 ExportOptions(DetailLevel.STANDARD, format = ExportFormat.PDF),
+                Settings(),
                 ActivityFilter.NONE,
                 ExportResult.Done(File("rapport.pdf"), ExportFormat.PDF, range, 6, pages, ""),
                 exportActions,

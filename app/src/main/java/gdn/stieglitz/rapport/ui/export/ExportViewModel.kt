@@ -46,13 +46,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
 /** What the user chose on the export screen. */
-data class ExportOptions(
-    val level: DetailLevel,
-    val format: ExportFormat = ExportFormat.PDF,
-    val comment: String = "",
-    /** Goes up when the app, not the user, changed [comment]: the text field then starts over. */
-    val commentResets: Int = 0,
-)
+data class ExportOptions(val level: DetailLevel, val format: ExportFormat = ExportFormat.PDF, val comment: String = "")
 
 sealed interface ExportResult {
     data object None : ExportResult
@@ -120,7 +114,7 @@ interface ExportBackend {
 class ExportViewModel(
     private val source: ActivitySource,
     val period: MutableStateFlow<PeriodChoice>,
-    private val filter: StateFlow<ActivityFilter>,
+    private val filter: MutableStateFlow<ActivityFilter>,
     private val settings: StateFlow<Settings>,
     private val backend: ExportBackend,
     private val clock: Clock,
@@ -178,7 +172,13 @@ class ExportViewModel(
         dropResultWhenContentsChange()
     }
 
-    val activeFilter: StateFlow<ActivityFilter> get() = filter
+    val activeFilter: StateFlow<ActivityFilter> = filter.asStateFlow()
+
+    /** The overview shares the filter, so this clears it there too. */
+    fun clearFilter() {
+        filter.value = ActivityFilter.NONE
+        contentsChanged()
+    }
 
     val excluded: StateFlow<Exclusions> = exclusions.asStateFlow()
 
@@ -261,7 +261,7 @@ class ExportViewModel(
         period.value = PeriodChoice.DEFAULT.takeIf { range(it) == range } ?: PeriodChoice(PeriodPreset.CUSTOM, range)
         val level = if (levelChosen) _options.value.level else settings.value.detailLevel
         // A comment was written for another report and must not end up in this one unseen
-        _options.update { it.copy(format = ExportFormat.PDF, level = level, comment = "", commentResets = it.commentResets + 1) }
+        _options.update { it.copy(format = ExportFormat.PDF, level = level, comment = "") }
         create()
     }
 
