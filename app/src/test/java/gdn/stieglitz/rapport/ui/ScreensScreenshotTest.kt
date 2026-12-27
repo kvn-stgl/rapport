@@ -202,6 +202,7 @@ class ScreensScreenshotTest {
     private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
+    @Config(qualifiers = PHONE)
     fun export_options() = capture("export_options") {
         ExportContent(
             PeriodChoice.DEFAULT,
@@ -216,7 +217,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+de")
+    @Config(qualifiers = "de-$PHONE")
     fun export_csv_done_de() = capture("export_csv_done_de") {
         val csv = listOf(
             "Datum;Start;Ende;Art;Titel;Dauer (min)",
@@ -235,6 +236,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE)
     fun export_pdf_done() {
         // Real first page of the sample report, drawn as the preview would show it
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -272,5 +274,10 @@ class ScreensScreenshotTest {
                 exportActions,
             )
         }
+    }
+
+    private companion object {
+        /** What a common phone leaves for a screen between the status bar and the navigation bar. */
+        const val PHONE = "w411dp-h700dp-xxhdpi"
     }
 }
