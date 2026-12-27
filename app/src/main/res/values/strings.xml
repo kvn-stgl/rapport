@@ -40,6 +40,7 @@
     <string name="type_workout">Workout</string>
     <string name="type_yoga">Yoga and stretching</string>
     <string name="type_rowing">Rowing</string>
+    <string name="type_elliptical">Elliptical</string>
     <string name="type_winter_sports">Winter sports</string>
     <string name="type_ball_sports">Ball sports</string>
     <string name="type_racket_sports">Racket sports</string>

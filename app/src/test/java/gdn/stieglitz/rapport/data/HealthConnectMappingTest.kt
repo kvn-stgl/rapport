@@ -15,6 +15,7 @@ class HealthConnectMappingTest {
         assertEquals(ActivityType.WALKING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
         assertEquals(ActivityType.CYCLING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY))
         assertEquals(ActivityType.SWIMMING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL))
+        assertEquals(ActivityType.ELLIPTICAL, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL))
         assertEquals(ActivityType.WORKOUT, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT))
     }
 

@@ -16,6 +16,7 @@ enum class ActivityType {
     WORKOUT,
     YOGA,
     ROWING,
+    ELLIPTICAL,
     WINTER_SPORTS,
     BALL_SPORTS,
     RACKET_SPORTS,

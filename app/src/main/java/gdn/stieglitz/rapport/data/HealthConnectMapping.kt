@@ -34,7 +34,6 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING,
             EXERCISE_TYPE_BOOT_CAMP,
             EXERCISE_TYPE_EXERCISE_CLASS,
-            EXERCISE_TYPE_ELLIPTICAL,
             EXERCISE_TYPE_STAIR_CLIMBING,
             EXERCISE_TYPE_STAIR_CLIMBING_MACHINE,
             EXERCISE_TYPE_GYMNASTICS,
@@ -46,6 +45,7 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             EXERCISE_TYPE_STRETCHING,
             EXERCISE_TYPE_GUIDED_BREATHING,
         )
+        put(ActivityType.ELLIPTICAL, EXERCISE_TYPE_ELLIPTICAL)
         put(ActivityType.ROWING, EXERCISE_TYPE_ROWING, EXERCISE_TYPE_ROWING_MACHINE)
         put(
             ActivityType.WINTER_SPORTS,

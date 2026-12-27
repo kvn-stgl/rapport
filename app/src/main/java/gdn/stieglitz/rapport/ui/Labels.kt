@@ -33,6 +33,7 @@ val ActivityType.label: Int
         ActivityType.HIKING -> R.string.type_hiking
         ActivityType.WORKOUT -> R.string.type_workout
         ActivityType.YOGA -> R.string.type_yoga
+        ActivityType.ELLIPTICAL -> R.string.type_elliptical
         ActivityType.ROWING -> R.string.type_rowing
         ActivityType.WINTER_SPORTS -> R.string.type_winter_sports
         ActivityType.BALL_SPORTS -> R.string.type_ball_sports
@@ -53,6 +54,7 @@ val ActivityType.icon: ImageVector
         ActivityType.HIKING -> Icons.Outlined.Hiking
         ActivityType.WORKOUT -> Icons.Outlined.Sports
         ActivityType.YOGA -> Icons.Outlined.SelfImprovement
+        ActivityType.ELLIPTICAL -> EllipticalIcon
         ActivityType.ROWING -> Icons.Outlined.Rowing
         ActivityType.WINTER_SPORTS -> Icons.Outlined.DownhillSkiing
         ActivityType.BALL_SPORTS -> Icons.Outlined.SportsSoccer

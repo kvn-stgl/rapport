@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.data.ExportFormat
 import gdn.stieglitz.rapport.domain.ActivityFilter
+import gdn.stieglitz.rapport.domain.ActivityMetrics
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DebugLog
@@ -31,6 +32,7 @@ import gdn.stieglitz.rapport.report.buildReport
 import gdn.stieglitz.rapport.report.pdf.PdfReportRenderer
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.activity
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
 import gdn.stieglitz.rapport.testing.samplePreviousWeek
@@ -51,6 +53,7 @@ import gdn.stieglitz.rapport.ui.settings.SettingsContent
 import gdn.stieglitz.rapport.ui.theme.RapportTheme
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -112,6 +115,14 @@ class ScreensScreenshotTest {
             ready.copy(data = data.copy(summary = summarize(emptyList(), range, BERLIN)), summary = summarize(emptyList(), range, BERLIN)),
         ),
     )
+
+    @Test
+    @Config(qualifiers = "+de-h2000dp")
+    fun overview_elliptical_de() {
+        val elliptical = activity("2026-12-09T18:00", 40.minutes, ActivityType.ELLIPTICAL, metrics = ActivityMetrics(activeKcal = 350.0))
+        val summary = summarize(week + elliptical, range, BERLIN)
+        capture("overview_elliptical_de", content = overview(ready.copy(data = data.copy(summary = summary), summary = summary)))
+    }
 
     @Test
     fun detail_strength() {
