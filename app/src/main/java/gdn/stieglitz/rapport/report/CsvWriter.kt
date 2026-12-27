@@ -1,6 +1,7 @@
 package gdn.stieglitz.rapport.report
 
 import gdn.stieglitz.rapport.domain.Activity
+import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.day
 import kotlin.math.abs
@@ -36,6 +37,7 @@ class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
             a.day(zone).toString(),
             a.start.toLocalDateTime(zone).time.hhmm(),
             a.end.toLocalDateTime(zone).time.hhmm(),
+            labels.typeLabel(a.type),
             labels.activityLabel(a),
             a.title.orEmpty(),
             a.duration.inWholeMinutes.toString(),
@@ -85,7 +87,7 @@ class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
         val FORMULA_START = setOf('=', '+', '-', '@', '\t', '\r', '\uFF1D', '\uFF0B', '\uFF0D', '\uFF20')
 
         /** Columns the user can leave out, by position. */
-        val COLUMN_FIELDS = mapOf(5 to ReportField.ACTIVE_TIME, 6 to ReportField.DISTANCE, 7 to ReportField.CALORIES)
+        val COLUMN_FIELDS = mapOf(6 to ReportField.ACTIVE_TIME, 7 to ReportField.DISTANCE, 8 to ReportField.CALORIES)
     }
 }
 
@@ -97,8 +99,11 @@ data class CsvFormat(val delimiter: Char, val decimalComma: Boolean) {
 
 /** Localized texts for the CSV, provided by the platform layer. */
 class CsvLabels(
-    /** Column titles in the order of [CsvWriter]'s columns (14). */
+    /** Column titles in the order of [CsvWriter]'s columns (15). */
     val header: List<String>,
+    /** The group, as in the filter and the totals. */
+    val typeLabel: (ActivityType) -> String,
+    /** The most exact name of the activity. */
     val activityLabel: (Activity) -> String,
     val appName: (String) -> String,
 ) {
@@ -107,6 +112,6 @@ class CsvLabels(
     }
 
     companion object {
-        const val COLUMNS = 14
+        const val COLUMNS = 15
     }
 }

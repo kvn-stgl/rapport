@@ -10,7 +10,8 @@ import kotlin.time.Duration
  * of them and their types are compatible: the same type, or both from one of the
  * [interchangeable] groups. Any two types count when the overlap covers [sameTimeOverlap] of
  * each, because one person cannot do two workouts at the very same time. Of a duplicate group
- * the one with the most data is kept (see [richness]); ties keep the earlier one.
+ * the one with the most data is kept (see [richness]); ties keep the earlier one. It takes over the
+ * type and sport of a hidden recording that names the workout more exactly.
  */
 fun deduplicate(activities: List<Activity>, minOverlap: Double = MIN_OVERLAP, sameTimeOverlap: Double = SAME_TIME_OVERLAP): List<Activity> =
     groupDuplicates(activities, minOverlap, sameTimeOverlap).map { it.kept }
@@ -42,7 +43,23 @@ fun groupDuplicates(
                 DuplicateGroup(kept, hidden + candidate)
             }
     }
-    return groups
+    return groups.map { it.copy(kept = it.kept.namedLike(it.hidden)) }
+}
+
+/** With the type and sport of the first of [others] that is more exact, else unchanged. */
+private fun Activity.namedLike(others: List<Activity>): Activity {
+    if (sport != null) return this
+    val moreExact = others.filter { it.type in moreExactTypes(type) || (it.type == type && it.sport != null) }
+    val name = moreExact.firstOrNull { it.sport != null } ?: moreExact.firstOrNull() ?: return this
+    return copy(type = name.type, sport = name.sport)
+}
+
+private fun moreExactTypes(type: ActivityType): Set<ActivityType> = when (type) {
+    ActivityType.OTHER -> ActivityType.entries.toSet() - ActivityType.OTHER
+    ActivityType.WORKOUT -> ActivityType.entries.toSet() - ActivityType.WORKOUT - ActivityType.OTHER
+    ActivityType.WALKING -> setOf(ActivityType.WHEELCHAIR)
+    ActivityType.HIKING -> setOf(ActivityType.CLIMBING)
+    else -> emptySet()
 }
 
 private const val MIN_OVERLAP = 0.8

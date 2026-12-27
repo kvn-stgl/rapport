@@ -345,6 +345,7 @@
         <item>Start</item>
         <item>End</item>
         <item>Type</item>
+        <item>Activity</item>
         <item>Title</item>
         <item>Duration (min)</item>
         <item>Distance (km)</item>

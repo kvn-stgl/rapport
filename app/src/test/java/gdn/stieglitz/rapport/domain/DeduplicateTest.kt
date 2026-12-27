@@ -77,6 +77,32 @@ class DeduplicateTest {
     }
 
     @Test
+    fun `the kept recording takes over the more exact name`() {
+        val rich = ActivityMetrics(avgHeartRate = 130, activeKcal = 300.0)
+        fun kept(general: Activity, exact: Activity) = deduplicate(listOf(general, exact)).single().let { Triple(it.id, it.type, it.sport) }
+
+        val workout = activity("2026-12-08T07:00", 30.minutes, ActivityType.WORKOUT, id = "phone", metrics = rich)
+        val elliptical = activity("2026-12-08T07:03", 30.minutes, ActivityType.ELLIPTICAL, id = "watch")
+        assertEquals(Triple("phone", ActivityType.ELLIPTICAL, null), kept(workout, elliptical))
+
+        val run = workout.copy(type = ActivityType.RUNNING)
+        val treadmill = elliptical.copy(type = ActivityType.RUNNING, sport = Sport.TREADMILL)
+        assertEquals(Triple("phone", ActivityType.RUNNING, Sport.TREADMILL), kept(run, treadmill))
+    }
+
+    @Test
+    fun `a general or differing name does not replace the kept one`() {
+        val rich = ActivityMetrics(avgHeartRate = 130)
+        val gymnastics = activity("2026-12-08T07:00", type = ActivityType.WORKOUT, metrics = rich).copy(sport = Sport.GYMNASTICS)
+        val other = activity("2026-12-08T07:00", type = ActivityType.OTHER, id = "other")
+        assertEquals(listOf(gymnastics), deduplicate(listOf(gymnastics, other)))
+
+        val hike = activity("2026-12-08T07:00", type = ActivityType.HIKING, metrics = rich)
+        val run = activity("2026-12-08T07:00", type = ActivityType.RUNNING, id = "run").copy(sport = Sport.TREADMILL)
+        assertEquals(listOf(hike), deduplicate(listOf(hike, run)))
+    }
+
+    @Test
     fun `unrelated types need an almost exact overlap`() {
         val cycling = activity("2026-12-08T07:00", 60.minutes, ActivityType.CYCLING)
         val workout = activity("2026-12-08T07:05", 60.minutes, ActivityType.WORKOUT)

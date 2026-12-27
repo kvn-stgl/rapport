@@ -38,6 +38,7 @@ class ReportWriters(private val context: Context) {
         val decimalComma = DecimalFormatSymbols.getInstance(locale).decimalSeparator == ','
         val labels = CsvLabels(
             header = resources.getStringArray(R.array.csv_header).toList(),
+            typeLabel = { resources.getString(it.label) },
             activityLabel = { resources.getString(it.label) },
             appName = appNames::nameOf,
         )
