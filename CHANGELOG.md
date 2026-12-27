@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
-## Unreleased
+## 0.7.1 (2026-12-27)
 
 - Elliptical is now an activity type of its own, with its own icon and color, in the overview, the filter, PDF and CSV. It was shown as "Workout" before.
 
