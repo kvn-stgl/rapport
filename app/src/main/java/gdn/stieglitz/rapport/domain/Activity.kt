@@ -82,7 +82,12 @@ data class Segment(
 data class Lap(val start: Instant, val end: Instant, val lengthMeters: Double? = null)
 
 /** One heart rate measurement. */
-data class HeartRateSample(val time: Instant, val bpm: Int)
+data class HeartRateSample(
+    val time: Instant,
+    val bpm: Int,
+    /** The app that wrote it, often not the one that recorded the activity. */
+    val sourceApp: String? = null,
+)
 
 /** Elapsed time minus the [SegmentKind.PAUSE] segments (clipped to the activity). Rest counts as active. */
 fun activeDuration(start: Instant, end: Instant, segments: List<Segment>): Duration {

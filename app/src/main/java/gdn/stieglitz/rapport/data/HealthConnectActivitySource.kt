@@ -117,10 +117,13 @@ class HealthConnectActivitySource(private val context: Context) : ActivitySource
         val start = from.toJavaInstant()
         val end = to.toJavaInstant()
         readAll(HeartRateRecord::class, start, end)
-            .flatMap { it.samples }
-            .filter { it.time >= start && it.time < end }
+            .flatMap { record ->
+                val app = record.metadata.dataOrigin.packageName.takeIf { it.isNotEmpty() }
+                record.samples
+                    .filter { it.time >= start && it.time < end }
+                    .map { HeartRateSample(it.time.toKotlinInstant(), it.beatsPerMinute.toInt(), app) }
+            }
             .sortedBy { it.time }
-            .map { HeartRateSample(it.time.toKotlinInstant(), it.beatsPerMinute.toInt()) }
     }
 
     override suspend fun steps(from: Instant, to: Instant): Long? = guarded {
