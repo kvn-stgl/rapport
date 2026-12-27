@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 | Workflow | Trigger | What happens |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | push to `main`, pull requests, manual | Spotless, lint (warnings are errors), unit and screenshot tests, debug APK as an artifact |
+| [CI](.github/workflows/ci.yml) | push to `main`, pull requests, manual | Spotless, lint (warnings are errors), unit and screenshot tests, debug APK (as an artifact only for manual runs: `gh workflow run ci.yml --ref <branch>`) |
 | [Release](.github/workflows/release.yml) | tag `vX.Y.Z` | lint, tests, signed release APK and AAB (R8), signature check, GitHub release with SHA-256 checksums |
 | [Dependabot](.github/dependabot.yml) | weekly | grouped update PRs for Gradle dependencies and actions |
 
