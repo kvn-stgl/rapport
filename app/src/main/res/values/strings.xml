@@ -256,6 +256,7 @@
     <string name="export_saved">Saved.</string>
     <string name="export_save_failed">Could not save the file.</string>
     <string name="export_error_permission">Rapport is not allowed to read activities. Connect Health Connect on the overview first.</string>
+    <string name="export_error_all_excluded">Every activity is left out. Include at least one to create an export.</string>
     <string name="export_error_write">The file could not be created. Please try again.</string>
 
     <!-- Report (PDF) -->

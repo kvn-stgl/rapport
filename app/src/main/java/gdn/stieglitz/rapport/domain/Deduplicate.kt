@@ -13,14 +13,18 @@ import kotlin.time.Duration
  * very same time. Of a duplicate group the one with the most data is kept (see [richness]);
  * ties keep the earlier one.
  */
-fun deduplicate(activities: List<Activity>, minOverlap: Double = 0.8, sameTimeOverlap: Double = 0.95): List<Activity> =
+fun deduplicate(activities: List<Activity>, minOverlap: Double = MIN_OVERLAP, sameTimeOverlap: Double = SAME_TIME_OVERLAP): List<Activity> =
     groupDuplicates(activities, minOverlap, sameTimeOverlap).map { it.kept }
 
 /** An activity and the recordings of the same workout that are hidden in favor of it. */
 data class DuplicateGroup(val kept: Activity, val hidden: List<Activity> = emptyList())
 
 /** Like [deduplicate], but also tells what was removed. */
-fun groupDuplicates(activities: List<Activity>, minOverlap: Double = 0.8, sameTimeOverlap: Double = 0.95): List<DuplicateGroup> {
+fun groupDuplicates(
+    activities: List<Activity>,
+    minOverlap: Double = MIN_OVERLAP,
+    sameTimeOverlap: Double = SAME_TIME_OVERLAP,
+): List<DuplicateGroup> {
     val sorted = activities.sortedBy { it.start }
     val groups = mutableListOf<DuplicateGroup>()
     for (candidate in sorted) {
@@ -42,9 +46,16 @@ fun groupDuplicates(activities: List<Activity>, minOverlap: Double = 0.8, sameTi
     return groups
 }
 
+private const val MIN_OVERLAP = 0.8
+private const val SAME_TIME_OVERLAP = 0.95
+
 private val onFoot = setOf(ActivityType.WALKING, ActivityType.HIKING, ActivityType.RUNNING)
 
-private fun Activity.isDuplicateOf(other: Activity, minOverlap: Double, sameTimeOverlap: Double): Boolean {
+internal fun Activity.isDuplicateOf(
+    other: Activity,
+    minOverlap: Double = MIN_OVERLAP,
+    sameTimeOverlap: Double = SAME_TIME_OVERLAP,
+): Boolean {
     val overlap = minOf(end, other.end) - maxOf(start, other.start)
     if (!overlap.isPositive()) return false
     val share = minOf(overlap.ratioOf(elapsed), overlap.ratioOf(other.elapsed))

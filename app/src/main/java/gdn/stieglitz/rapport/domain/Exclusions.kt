@@ -1,27 +1,26 @@
 package gdn.stieglitz.rapport.domain
 
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 /** Single activities the user leaves out of reports. The overview still shows them. */
-data class Exclusions(
-    /** Start by activity id: enough to count those of a period without reading it again. */
-    private val startById: Map<String, Instant> = emptyMap(),
-) {
+data class Exclusions(private val byId: Map<String, Activity> = emptyMap()) {
     /**
-     * Also true when one of its hidden [duplicates] was excluded: which recording of a workout is
-     * kept can change with the next sync, and the workout must not come back that way.
+     * True for the excluded recording itself and for any other of the same workout, among them the
+     * hidden [duplicates]: the recording app may store it again under a new id, and which recording
+     * is kept can change with the next sync. The workout must not come back that way.
      */
     fun contains(activity: Activity, duplicates: List<Activity> = emptyList()): Boolean =
-        activity.id in startById || duplicates.any { it.id in startById }
+        byId.values.any { it.isSameWorkout(activity, duplicates) }
 
-    fun exclude(activity: Activity) = Exclusions(startById + (activity.id to activity.start))
+    fun exclude(activity: Activity) = Exclusions(byId + (activity.id to activity))
 
     fun include(activity: Activity, duplicates: List<Activity> = emptyList()) =
-        Exclusions(startById - (duplicates.map { it.id } + activity.id).toSet())
+        Exclusions(byId.filterValues { !it.isSameWorkout(activity, duplicates) })
 
-    fun countIn(range: DateRange, zone: TimeZone): Int = startById.values.count { it.toLocalDateTime(zone).date in range }
+    fun countIn(range: DateRange, zone: TimeZone): Int = byId.values.count { it.day(zone) in range }
+
+    private fun Activity.isSameWorkout(activity: Activity, duplicates: List<Activity>) =
+        (duplicates + activity).any { it.id == id || isDuplicateOf(it) }
 
     companion object {
         val NONE = Exclusions()

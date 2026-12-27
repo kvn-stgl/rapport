@@ -5,16 +5,19 @@ import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.Exclusions
+import gdn.stieglitz.rapport.domain.Lap
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
+import gdn.stieglitz.rapport.testing.activity
 import gdn.stieglitz.rapport.testing.at
 import gdn.stieglitz.rapport.testing.sampleHeartRate
 import gdn.stieglitz.rapport.testing.samplePreviousWeek
 import gdn.stieglitz.rapport.testing.sampleWeek
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
@@ -103,6 +106,26 @@ class ReportTest {
         assertEquals(rest, report.summary)
         assertEquals(rest.activities, report.details.map { it.activity })
         assertEquals(rest.count - (before.size - 1), report.comparison?.count)
+    }
+
+    @Test
+    fun `the comparison leaves out a workout when only a hidden recording of it was excluded`() = runTest {
+        fun run(start: String, minutes: Int, id: String) = activity(start, minutes.minutes, ActivityType.RUNNING, id)
+        // Each overlaps the next by over 80 %, but the first and the last only by 75 %
+        val first = run("2026-12-01T18:00", 40, "first")
+        val middle = run("2026-12-01T18:05", 40, "middle").let { it.copy(title = "richer") }
+        val last = run("2026-12-01T18:10", 40, "last").let { it.copy(title = "richest", laps = listOf(Lap(it.start, it.end))) }
+        val other = activity("2026-12-02T18:00")
+        source.activities = week + first + middle + last + other
+        val report = buildReport(
+            loadPeriod(source, range, BERLIN),
+            options(DetailLevel.COMPACT).copy(excluded = Exclusions.NONE.exclude(first)),
+            source,
+            BERLIN,
+            now,
+            DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6)),
+        )
+        assertEquals(week.size - 1, report.comparison?.count)
     }
 
     @Test

@@ -71,7 +71,15 @@ sealed interface ExportResult {
     ) : ExportResult
 
     data class Failed(val reason: Reason) : ExportResult {
-        enum class Reason { NO_PERMISSION, UNAVAILABLE, RATE_LIMITED, WRITE }
+        enum class Reason {
+            NO_PERMISSION,
+            UNAVAILABLE,
+            RATE_LIMITED,
+            WRITE,
+
+            /** The user left out every activity; an empty report would claim that nothing was recorded. */
+            ALL_EXCLUDED,
+        }
     }
 }
 
@@ -145,7 +153,7 @@ class ExportViewModel(
 
     private fun contentsChanged() {
         when (_result.value) {
-            is ExportResult.Done -> _result.value = ExportResult.None
+            is ExportResult.Done, ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED) -> _result.value = ExportResult.None
 
             // Started with the old choice, for example before the settings were loaded
             ExportResult.Working -> create()
@@ -244,6 +252,8 @@ class ExportViewModel(
 
     /** Creates the PDF for [range] right away, for the weekly reminder. */
     fun createFor(range: DateRange) {
+        // Its list belongs to the period before
+        closePicker()
         // "Last week" unless the reminder was tapped so late that it means an older week
         period.value = PeriodChoice.DEFAULT.takeIf { range(it) == range } ?: PeriodChoice(PeriodPreset.CUSTOM, range)
         val level = if (levelChosen) _options.value.level else settings.value.detailLevel
@@ -309,6 +319,9 @@ class ExportViewModel(
             // The CSV lists activities only, without totals to compare
             compareWith = if (opts.format == ExportFormat.PDF && s.compareInReport) choice.preset.previous(range) else null,
         )
+        if (report.summary.count == 0 && data.filtered(report.filter, zone).count > 0) {
+            return ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED)
+        }
         val file = backend.write(backend.fileName(range, opts.format), opts.format) { out ->
             when (opts.format) {
                 ExportFormat.PDF -> backend.writePdf(report, out)

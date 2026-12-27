@@ -24,6 +24,15 @@ class ExclusionsTest {
     }
 
     @Test
+    fun `a workout stays excluded when its app stores it again under a new id`() {
+        val excluded = Exclusions.NONE.exclude(phone)
+        val again = phone.copy(id = "new")
+        assertTrue(excluded.contains(again))
+        assertFalse(excluded.contains(other))
+        assertEquals(Exclusions.NONE, excluded.include(again))
+    }
+
+    @Test
     fun `counts by the day an activity started, in the given zone`() {
         // 0:30 on Monday in Berlin, still Sunday in UTC
         val night = activity("2026-12-07T00:30", id = "night")

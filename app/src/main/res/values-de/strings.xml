@@ -254,6 +254,7 @@
     <string name="export_saved">Gespeichert.</string>
     <string name="export_save_failed">Die Datei konnte nicht gespeichert werden.</string>
     <string name="export_error_permission">Rapport darf keine Aktivitäten lesen. Verbinde zuerst Health Connect in der Übersicht.</string>
+    <string name="export_error_all_excluded">Alle Aktivitäten sind weggelassen. Nimm mindestens eine auf, um einen Export zu erstellen.</string>
     <string name="export_error_write">Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.</string>
 
     <!-- Report (PDF) -->

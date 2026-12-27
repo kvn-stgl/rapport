@@ -1,9 +1,8 @@
 package gdn.stieglitz.rapport.ui.export
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -81,24 +80,28 @@ private fun Choices(state: ActivityPicker.Ready, excluded: Exclusions, onInclude
     val fmt = currentFmt()
     val context = LocalContext.current
     val appNames = remember(context) { AppNames(context.packageManager) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.export_activities_hint), style = MaterialTheme.typography.bodySmall)
-        // Up to a year of activities: only the visible rows are composed
-        LazyColumn(Modifier.weight(1f, fill = false)) {
-            items(state.activities, key = { it.id }) { activity ->
-                val on = !state.isExcluded(activity, excluded)
-                val description = listOfNotNull(
-                    fmt.day(activity.day(state.zone)),
-                    fmt.time(activity.start, state.zone),
-                    fmt.duration(activity.duration),
-                    activity.sourceApp?.let(appNames::nameOf),
-                ).joinToString(stringResource(R.string.list_separator))
-                OptionRow(
-                    activity.title ?: stringResource(activity.type.label),
-                    description,
-                    Modifier.toggleable(on, role = Role.Checkbox) { onInclude(activity, it) },
-                ) { Checkbox(on, onCheckedChange = null) }
-            }
+    // Only the visible rows are composed. The hint scrolls along, so it takes no room from them in landscape
+    LazyColumn {
+        item {
+            Text(
+                stringResource(R.string.export_activities_hint),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        items(state.activities, key = { it.id }) { activity ->
+            val on = !state.isExcluded(activity, excluded)
+            val description = listOfNotNull(
+                fmt.day(activity.day(state.zone)),
+                fmt.time(activity.start, state.zone),
+                fmt.duration(activity.duration),
+                activity.sourceApp?.let(appNames::nameOf),
+            ).joinToString(stringResource(R.string.list_separator))
+            OptionRow(
+                activity.title ?: stringResource(activity.type.label),
+                description,
+                Modifier.toggleable(on, role = Role.Checkbox) { onInclude(activity, it) },
+            ) { Checkbox(on, onCheckedChange = null) }
         }
     }
 }

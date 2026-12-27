@@ -67,6 +67,8 @@ fun PeriodPreset.previous(range: DateRange): DateRange {
  * While [range] is still running, only what had ended by the same time of day counts: a
  * workout still to come, or not recorded until it ends, must not look like a decline.
  *
+ * The [excluded] activities do not count.
+ *
  * The comparison is an extra: if it cannot be read, the overview and the report go on without it.
  */
 suspend fun loadPrevious(
@@ -76,6 +78,7 @@ suspend fun loadPrevious(
     access: SourceAccess,
     now: Instant,
     zone: TimeZone,
+    excluded: Exclusions = Exclusions.NONE,
 ): PeriodSummary? {
     if (range.days.size > MAX_DAYS) return null
     val local = now.toLocalDateTime(zone)
@@ -88,7 +91,9 @@ suspend fun loadPrevious(
             .toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
         val end = minOf(to, sameTime)
         if (end <= from) return null
-        val activities = deduplicate(source.activities(from, end))
+        val activities = groupDuplicates(source.activities(from, end))
+            .filterNot { excluded.contains(it.kept, it.hidden) }
+            .map { it.kept }
         // Only for a running period: in a finished one a workout may go on past midnight
         summarize(if (end < to) activities.filter { it.end <= end } else activities, previous, zone)
     } catch (e: CancellationException) {

@@ -430,6 +430,7 @@ internal val ExportResult.Failed.Reason.message: Int
         ExportResult.Failed.Reason.UNAVAILABLE -> R.string.error_unavailable
         ExportResult.Failed.Reason.RATE_LIMITED -> R.string.error_rate_limited
         ExportResult.Failed.Reason.WRITE -> R.string.export_error_write
+        ExportResult.Failed.Reason.ALL_EXCLUDED -> R.string.export_error_all_excluded
     }
 
 private val PREVIEW_WIDTH = 240.dp

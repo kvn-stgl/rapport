@@ -219,6 +219,35 @@ class ExportViewModelTest {
     }
 
     @Test
+    fun `nothing is exported when every activity is left out`() = runTest(dispatcher) {
+        val vm = vm()
+        sampleWeek().forEach { vm.setIncluded(it, false) }
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED), vm.result.value)
+        assertEquals(0, backend.writes)
+        vm.setIncluded(sampleWeek().first(), true)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+
+        // A period in which nothing was recorded still gives a report that says so
+        source.activities = emptyList()
+        vm.create()
+        advanceUntilIdle()
+        assertTrue(vm.result.value is ExportResult.Done)
+    }
+
+    @Test
+    fun `the weekly reminder closes the list of another period`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.openPicker()
+        advanceUntilIdle()
+        vm.createFor(DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13)))
+        advanceUntilIdle()
+        assertNull(vm.picker.value)
+    }
+
+    @Test
     fun `the list follows the filter and reports errors`() = runTest(dispatcher) {
         filter.value = ActivityFilter.NONE.toggle(ActivityType.WALKING)
         val vm = vm()
