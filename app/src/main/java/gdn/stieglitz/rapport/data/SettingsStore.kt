@@ -51,7 +51,11 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         null
     }
 
-    suspend fun update(transform: (Settings) -> Settings) {
+    /**
+     * Returns false when the file cannot be written, for example because the storage is full. It does
+     * not throw: callers are taps in the UI, where an exception would end the app.
+     */
+    suspend fun update(transform: (Settings) -> Settings): Boolean = try {
         dataStore.edit { prefs ->
             val next = transform(prefs.toSettings())
             next.firstDayOfWeek?.let { prefs[FIRST_DAY] = it.isoDayNumber } ?: prefs.remove(FIRST_DAY)
@@ -67,11 +71,6 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[REMINDER_DAY] = next.reminder.day.isoDayNumber
             prefs[REMINDER_MINUTE] = next.reminder.time.toSecondOfDay() / 60
         }
-    }
-
-    /** Like [update], but returns false when the file cannot be written, for example because the storage is full. */
-    suspend fun tryUpdate(transform: (Settings) -> Settings): Boolean = try {
-        update(transform)
         true
     } catch (e: IOException) {
         Log.w("Settings", "Saving failed", e)

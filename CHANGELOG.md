@@ -4,6 +4,7 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 
 ## Unreleased
 
+- Fixed: the app crashed when a setting could not be saved, for example because the storage was full. It now shows a message.
 - Clearer export screen: compact rows instead of large cards, and the button to create, then to share or save, always stays in view. The finished export appears at the top. Print and "Open in another app" are in the menu. The filter can be cleared there, and "Contents" opens the choice of figures, comparison and dates that is also in the settings.
 - New setting "Date next to the weekday": the chart per day in the PDF then shows dates such as "Mon, 12/7" for periods of up to 7 days. Off by default.
 - Leave single activities out of PDF and CSV: in the export, with a long press in the overview, or in the details. The overview marks them. The choice is kept until you close the app.

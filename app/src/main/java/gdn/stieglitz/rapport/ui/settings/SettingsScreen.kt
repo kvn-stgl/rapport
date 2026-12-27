@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,8 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,35 +85,42 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         canNotify = ReminderNotification.canShow(context)
         onPauseOrDispose { }
     }
-    val setReminder = { on: Boolean ->
-        scope.launch { container.settingsStore.update { it.copy(reminder = it.reminder.copy(enabled = on)) } }
+    val snackbar = remember { SnackbarHostState() }
+    val saveFailedText = stringResource(R.string.settings_save_failed)
+    val change: ((Settings) -> Settings) -> Unit = { transform ->
+        scope.launch { if (!container.settingsStore.update(transform)) snackbar.showSnackbar(saveFailedText) }
     }
+    val setReminder = { on: Boolean -> change { it.copy(reminder = it.reminder.copy(enabled = on)) } }
     // Turned on even after a "no": the card then shows what is missing and leads to the settings
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         canNotify = ReminderNotification.canShow(context)
         setReminder(true)
     }
-    SettingsContent(
-        settings = settings,
-        version = remember(context) { appVersion(context) },
-        canNotify = canNotify,
-        onReminder = { on ->
-            if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !ReminderNotification.permissionGranted(context)) {
-                askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                setReminder(on)
-            }
-        },
-        onOpenNotificationSettings = {
-            context.startActivity(
-                Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
-            )
-        },
-        onChange = { change -> scope.launch { container.settingsStore.update(change) } },
-        onOpenHealthConnect = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
-        onOpenPrivacy = { context.startActivity(Intent(context, PrivacyActivity::class.java)) },
-        modifier = modifier,
-    )
+    Box(modifier.fillMaxSize()) {
+        SettingsContent(
+            settings = settings,
+            version = remember(context) { appVersion(context) },
+            canNotify = canNotify,
+            onReminder = { on ->
+                if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !ReminderNotification.permissionGranted(context)) {
+                    askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    setReminder(on)
+                }
+            },
+            onOpenNotificationSettings = {
+                context.startActivity(
+                    Intent(
+                        AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS,
+                    ).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            },
+            onChange = change,
+            onOpenHealthConnect = { context.startActivity(HealthConnectClient.getHealthConnectManageDataIntent(context)) },
+            onOpenPrivacy = { context.startActivity(Intent(context, PrivacyActivity::class.java)) },
+        )
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
 }
 
 /** Stateless content, so screenshot tests can render it. */
