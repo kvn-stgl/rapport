@@ -59,6 +59,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[REPORT_NAME] = next.reportName
             prefs[DYNAMIC_COLOR] = next.dynamicColor
             prefs[COMPARE_IN_REPORT] = next.compareInReport
+            prefs[CHART_DATES_IN_REPORT] = next.chartDatesInReport
             prefs[HIDDEN_REPORT_FIELDS] = (ReportField.ALL - next.reportFields).map { it.name }.toSet()
             prefs[DEVELOPER_MODE] = next.developerMode
             prefs[REMINDER_ON] = next.reminder.enabled
@@ -75,6 +76,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         dynamicColor = this[DYNAMIC_COLOR] ?: true,
         reminder = toReminder(),
         compareInReport = this[COMPARE_IN_REPORT] ?: true,
+        chartDatesInReport = this[CHART_DATES_IN_REPORT] ?: false,
         reportFields = this[HIDDEN_REPORT_FIELDS].orEmpty().let { hidden -> ReportField.entries.filter { it.name !in hidden }.toSet() },
         developerMode = this[DEVELOPER_MODE] ?: false,
     )
@@ -95,6 +97,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         val REPORT_NAME = stringPreferencesKey("report_name")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val COMPARE_IN_REPORT = booleanPreferencesKey("compare_in_report")
+        val CHART_DATES_IN_REPORT = booleanPreferencesKey("chart_dates_in_report")
 
         /** The hidden ones, so a field added later is shown. */
         val HIDDEN_REPORT_FIELDS = stringSetPreferencesKey("hidden_report_fields")

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
@@ -225,6 +226,14 @@ private fun ReportGroup(
                     stringResource(R.string.settings_compare_hint),
                     settings.compareInReport,
                 ) { on -> onChange { it.copy(compareInReport = on) } }
+            },
+            {
+                SwitchRow(
+                    Icons.Outlined.Event,
+                    stringResource(R.string.settings_chart_dates),
+                    stringResource(R.string.settings_chart_dates_hint),
+                    settings.chartDatesInReport,
+                ) { on -> onChange { it.copy(chartDatesInReport = on) } }
             },
         ),
     )

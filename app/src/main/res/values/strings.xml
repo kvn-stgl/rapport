@@ -321,6 +321,8 @@
     <string name="comparison_change">%1$s compared with the period before</string>
     <string name="settings_compare">Compare with the period before</string>
     <string name="settings_compare_hint">In the PDF. The overview always shows it.</string>
+    <string name="settings_chart_dates">Date next to the weekday</string>
+    <string name="settings_chart_dates_hint">In the PDF chart, for periods of up to 7 days.</string>
     <string name="comparison_with_same_time">Compared with %1$s, up to the same time of day</string>
     <string name="widget_name">Rapport: this week</string>
     <string name="widget_description">Active time, activities and days of this week, as of the last time you opened the app.</string>

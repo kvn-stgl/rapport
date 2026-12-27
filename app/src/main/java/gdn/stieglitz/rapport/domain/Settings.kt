@@ -16,6 +16,8 @@ data class Settings(
     val reminder: WeeklyReminder = WeeklyReminder(),
     /** Show the change against the period before in the PDF; the overview always does. */
     val compareInReport: Boolean = true,
+    /** Show the date next to the weekday in the day chart of the PDF. */
+    val chartDatesInReport: Boolean = false,
     /** The figures a report (PDF and CSV) shows; the app itself always shows all. */
     val reportFields: Set<ReportField> = ReportField.ALL,
     /** Shows the debug destination and the raw data of an activity. */

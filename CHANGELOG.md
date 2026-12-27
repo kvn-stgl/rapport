@@ -4,6 +4,7 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 
 ## Unreleased
 
+- New setting "Date next to the weekday": the chart per day in the PDF then shows dates such as "Mon, 12/7" for periods of up to 7 days. Off by default.
 - Leave single activities out of PDF and CSV: in the export, with a long press in the overview, or in the details. The overview marks them. The choice is kept until you close the app.
 - Developer mode: the raw data of an activity and the log now name the apps that the heart rate comes from. It is matched by time, so a watch can supply it for a workout that another app recorded.
 

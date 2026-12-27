@@ -146,7 +146,10 @@ class ExportViewModel(
     private fun dropResultWhenContentsChange() {
         // Not combined into one flow: that would deliver a change later, when a running export may have finished
         viewModelScope.launch {
-            settings.map { it.compareInReport to it.reportFields }.distinctUntilChanged().drop(1).collect { contentsChanged() }
+            settings.map { Triple(it.compareInReport, it.reportFields, it.chartDatesInReport) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { contentsChanged() }
         }
         viewModelScope.launch { exclusions.drop(1).collect { contentsChanged() } }
     }
@@ -311,6 +314,7 @@ class ExportViewModel(
                 filter = filter.value,
                 maxHeartRate = s.effectiveMaxHeartRate,
                 fields = s.reportFields,
+                chartDates = s.chartDatesInReport,
                 excluded = exclusions.value,
             ),
             source = source,

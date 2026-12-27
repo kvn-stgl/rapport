@@ -504,12 +504,14 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
                     top -= h
                 }
                 if (ChartScale.showDayLabel(i, days.size)) {
+                    // As wide as the slot, so a weekday with its date stays on one line
+                    val labelWidth = if (report.chartDates) maxOf(slot, bar + 20) else bar + 20
                     canvas.drawText(
-                        fmt.chartDayLabel(day.date, days.size),
+                        fmt.chartDayLabel(day.date, days.size, report.chartDates),
                         small,
-                        bx - 10,
+                        bx + (bar - labelWidth) / 2,
                         chartTop + chartHeight + 3,
-                        bar + 20,
+                        labelWidth,
                         Layout.Alignment.ALIGN_CENTER,
                     )
                 }

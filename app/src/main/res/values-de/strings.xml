@@ -319,6 +319,8 @@
     <string name="comparison_change">%1$s gegenüber dem Zeitraum davor</string>
     <string name="settings_compare">Vergleich mit dem Zeitraum davor</string>
     <string name="settings_compare_hint">Im PDF. Die Übersicht zeigt ihn immer.</string>
+    <string name="settings_chart_dates">Datum neben dem Wochentag</string>
+    <string name="settings_chart_dates_hint">Im Diagramm des PDF, bei Zeiträumen bis 7 Tage.</string>
     <string name="comparison_with_same_time">Verglichen mit %1$s, bis zur gleichen Uhrzeit</string>
     <string name="widget_name">Rapport: diese Woche</string>
     <string name="widget_description">Aktive Zeit, Aktivitäten und Tage dieser Woche, Stand vom letzten Öffnen der App.</string>

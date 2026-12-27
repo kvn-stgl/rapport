@@ -65,6 +65,12 @@ class SettingsContentTest {
         assertEquals(setOf(ReportField.DISTANCE), settings.reportFields)
     }
 
+    @Test
+    fun `the dates in the chart can be turned on`() {
+        compose.onNodeWithText("Date next to the weekday").performClick()
+        assertEquals(true, settings.chartDatesInReport)
+    }
+
     // The text dialogs themselves cannot run here: a text field in a dialog never becomes idle in Robolectric
     @Test
     fun `a heart rate must be plausible, and empty means the default`() {

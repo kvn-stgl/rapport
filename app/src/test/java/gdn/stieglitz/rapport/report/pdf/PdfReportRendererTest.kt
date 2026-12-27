@@ -53,10 +53,11 @@ class PdfReportRendererTest {
         comment: String = "",
         compare: Boolean = true,
         fields: Set<ReportField> = ReportField.ALL,
+        chartDates: Boolean = false,
     ) = kotlinx.coroutines.runBlocking {
         buildReport(
             loadPeriod(source, range, BERLIN),
-            ReportOptions(level, name = "Alex Example", comment = comment, filter = filter, maxHeartRate = 190, fields = fields),
+            ReportOptions(level, "Alex Example", comment, filter, maxHeartRate = 190, fields = fields, chartDates = chartDates),
             source,
             BERLIN,
             at("2026-12-16T09:00"),
@@ -96,6 +97,17 @@ class PdfReportRendererTest {
     @Config(qualifiers = "de")
     fun detailed_de() {
         assertTrue(capture("detailed_de", report(DetailLevel.DETAILED)) >= 2)
+    }
+
+    @Test
+    fun chart_dates() {
+        capture("chart_dates", report(DetailLevel.STANDARD, chartDates = true))
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun chart_dates_de() {
+        capture("chart_dates_de", report(DetailLevel.STANDARD, chartDates = true))
     }
 
     @Test
