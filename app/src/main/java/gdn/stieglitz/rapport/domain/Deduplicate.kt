@@ -7,12 +7,10 @@ import kotlin.time.Duration
  * phone app. Health Connect deduplicates aggregated values but not sessions.
  *
  * Two activities count as duplicates when their overlap covers at least [minOverlap] of each
- * of them and their types are compatible: the same type, or both on foot (walking, hiking,
- * running), since apps disagree on how to label a brisk walk, or an elliptical and a general
- * workout, since not every app knows that machine. Any two types count when the
- * overlap covers [sameTimeOverlap] of each, because one person cannot do two workouts at the
- * very same time. Of a duplicate group the one with the most data is kept (see [richness]);
- * ties keep the earlier one.
+ * of them and their types are compatible: the same type, or both from one of the
+ * [interchangeable] groups. Any two types count when the overlap covers [sameTimeOverlap] of
+ * each, because one person cannot do two workouts at the very same time. Of a duplicate group
+ * the one with the most data is kept (see [richness]); ties keep the earlier one.
  */
 fun deduplicate(activities: List<Activity>, minOverlap: Double = MIN_OVERLAP, sameTimeOverlap: Double = SAME_TIME_OVERLAP): List<Activity> =
     groupDuplicates(activities, minOverlap, sameTimeOverlap).map { it.kept }
@@ -50,8 +48,14 @@ fun groupDuplicates(
 private const val MIN_OVERLAP = 0.8
 private const val SAME_TIME_OVERLAP = 0.95
 
-private val onFoot = setOf(ActivityType.WALKING, ActivityType.HIKING, ActivityType.RUNNING)
-private val ellipticalOrGeneral = setOf(ActivityType.ELLIPTICAL, ActivityType.WORKOUT)
+/** Types that apps label differently for the same workout. */
+private val interchangeable = listOf(
+    // Apps disagree on how to label a brisk walk, and not all know a wheelchair or climbing
+    setOf(ActivityType.WALKING, ActivityType.HIKING, ActivityType.RUNNING, ActivityType.WHEELCHAIR, ActivityType.CLIMBING),
+    // Not every app knows these; many store a general workout instead
+    setOf(ActivityType.WORKOUT, ActivityType.ELLIPTICAL, ActivityType.STAIR_CLIMBING, ActivityType.HIIT),
+    setOf(ActivityType.OTHER, ActivityType.SKATING),
+)
 
 internal fun Activity.isDuplicateOf(
     other: Activity,
@@ -61,7 +65,7 @@ internal fun Activity.isDuplicateOf(
     val overlap = minOf(end, other.end) - maxOf(start, other.start)
     if (!overlap.isPositive()) return false
     val share = minOf(overlap.ratioOf(elapsed), overlap.ratioOf(other.elapsed))
-    val compatible = type == other.type || listOf(onFoot, ellipticalOrGeneral).any { type in it && other.type in it }
+    val compatible = type == other.type || interchangeable.any { type in it && other.type in it }
     return share >= (if (compatible) minOverlap else sameTimeOverlap)
 }
 

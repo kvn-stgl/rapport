@@ -17,6 +17,11 @@ enum class ActivityType {
     YOGA,
     ROWING,
     ELLIPTICAL,
+    STAIR_CLIMBING,
+    HIIT,
+    WHEELCHAIR,
+    CLIMBING,
+    SKATING,
     WINTER_SPORTS,
     BALL_SPORTS,
     RACKET_SPORTS,
@@ -28,7 +33,7 @@ enum class ActivityType {
 
     /** Whether distance is a meaningful headline number for this type. */
     val isDistanceBased: Boolean
-        get() = this in setOf(WALKING, RUNNING, CYCLING, SWIMMING, HIKING, ROWING, WINTER_SPORTS)
+        get() = this in setOf(WALKING, RUNNING, CYCLING, SWIMMING, HIKING, ROWING, WINTER_SPORTS, WHEELCHAIR, SKATING)
 }
 
 /** What a [Segment] represents. */

@@ -262,7 +262,7 @@ private fun Metrics(activity: Activity, fmt: Fmt, modifier: Modifier) {
 
 /** On foot, pace (min/km) is the familiar measure; elsewhere speed. */
 private val ActivityType.prefersPace: Boolean
-    get() = this == ActivityType.RUNNING || this == ActivityType.WALKING || this == ActivityType.HIKING
+    get() = this in setOf(ActivityType.RUNNING, ActivityType.WALKING, ActivityType.HIKING, ActivityType.WHEELCHAIR)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

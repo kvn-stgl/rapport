@@ -18,7 +18,8 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             EXERCISE_TYPE_WEIGHTLIFTING,
             EXERCISE_TYPE_CALISTHENICS,
         )
-        put(ActivityType.WALKING, EXERCISE_TYPE_WALKING, EXERCISE_TYPE_WHEELCHAIR)
+        put(ActivityType.WALKING, EXERCISE_TYPE_WALKING)
+        put(ActivityType.WHEELCHAIR, EXERCISE_TYPE_WHEELCHAIR)
         put(ActivityType.RUNNING, EXERCISE_TYPE_RUNNING, EXERCISE_TYPE_RUNNING_TREADMILL)
         put(ActivityType.CYCLING, EXERCISE_TYPE_BIKING, EXERCISE_TYPE_BIKING_STATIONARY)
         put(ActivityType.SWIMMING, EXERCISE_TYPE_SWIMMING_POOL, EXERCISE_TYPE_SWIMMING_OPEN_WATER)
@@ -26,16 +27,12 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             ActivityType.HIKING,
             EXERCISE_TYPE_HIKING,
             EXERCISE_TYPE_SNOWSHOEING,
-            EXERCISE_TYPE_ROCK_CLIMBING,
         )
+        put(ActivityType.CLIMBING, EXERCISE_TYPE_ROCK_CLIMBING)
         put(
             ActivityType.WORKOUT,
             EXERCISE_TYPE_OTHER_WORKOUT,
-            EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING,
-            EXERCISE_TYPE_BOOT_CAMP,
             EXERCISE_TYPE_EXERCISE_CLASS,
-            EXERCISE_TYPE_STAIR_CLIMBING,
-            EXERCISE_TYPE_STAIR_CLIMBING_MACHINE,
             EXERCISE_TYPE_GYMNASTICS,
         )
         put(
@@ -45,6 +42,8 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             EXERCISE_TYPE_STRETCHING,
             EXERCISE_TYPE_GUIDED_BREATHING,
         )
+        put(ActivityType.HIIT, EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING, EXERCISE_TYPE_BOOT_CAMP)
+        put(ActivityType.STAIR_CLIMBING, EXERCISE_TYPE_STAIR_CLIMBING, EXERCISE_TYPE_STAIR_CLIMBING_MACHINE)
         put(ActivityType.ELLIPTICAL, EXERCISE_TYPE_ELLIPTICAL)
         put(ActivityType.ROWING, EXERCISE_TYPE_ROWING, EXERCISE_TYPE_ROWING_MACHINE)
         put(
@@ -88,8 +87,9 @@ private val exerciseTypes: Map<Int, ActivityType> = buildMap {
             EXERCISE_TYPE_SURFING,
             EXERCISE_TYPE_SCUBA_DIVING,
         )
-        // Skating on wheels and paragliding fit nowhere better
-        put(ActivityType.OTHER, EXERCISE_TYPE_SKATING, EXERCISE_TYPE_PARAGLIDING)
+        put(ActivityType.SKATING, EXERCISE_TYPE_SKATING)
+        // Paragliding fits nowhere better
+        put(ActivityType.OTHER, EXERCISE_TYPE_PARAGLIDING)
     }
 }
 
