@@ -1,2 +1,5 @@
 Neu:
-• Entwicklermodus für die Fehlersuche: Tippe in den Einstellungen sieben Mal auf die Version. Er zeigt ein Protokoll der Zugriffe auf Health Connect sowie Rohdaten und ausgeblendete Duplikate jeder Aktivität.
+• Übersichtlicherer Export: „Erstellen“, „Teilen“ und „Speichern“ sind immer im Blick.
+• Einzelne Aktivitäten aus dem Bericht weglassen.
+• Auf Wunsch steht im PDF-Diagramm das Datum neben dem Wochentag.
+• Behoben: Absturz, wenn eine Einstellung nicht gespeichert werden konnte.
