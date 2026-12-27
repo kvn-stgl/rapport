@@ -227,6 +227,16 @@
     <string name="export_pdf_description">Ein gestalteter Bericht zum Lesen, Drucken oder Versenden.</string>
     <string name="export_csv_description">Eine Zeile pro Aktivität, für Tabellenkalkulationen.</string>
     <string name="export_filter_active">Der Filter der Übersicht gilt: Nur die ausgewählten Aktivitäten werden exportiert.</string>
+    <string name="activity_more">Weitere Optionen</string>
+    <string name="activity_left_out">Nicht in Berichten</string>
+    <string name="activity_leave_out">Aus Berichten weglassen</string>
+    <string name="activity_include">In Berichte aufnehmen</string>
+    <string name="detail_included">PDF und CSV enthalten diese Aktivität.</string>
+    <string name="detail_left_out">PDF und CSV enthalten diese Aktivität nicht.</string>
+    <plurals name="overview_left_out">
+        <item quantity="one">%d Aktivität fehlt in Berichten. Die Zahlen hier enthalten sie.</item>
+        <item quantity="other">%d Aktivitäten fehlen in Berichten. Die Zahlen hier enthalten sie.</item>
+    </plurals>
     <string name="export_activities">Aktivitäten</string>
     <string name="export_activities_none_excluded">Du kannst einzelne Aktivitäten weglassen.</string>
     <plurals name="export_activities_excluded">
@@ -234,7 +244,7 @@
         <item quantity="other">%d Aktivitäten werden weggelassen.</item>
     </plurals>
     <string name="export_activities_choose">Auswählen</string>
-    <string name="export_activities_hint">Entferne das Häkchen bei Aktivitäten, die nicht in den Export sollen. Die Übersicht zeigt sie weiterhin.</string>
+    <string name="export_activities_hint">Entferne das Häkchen bei Aktivitäten, die nicht in den Export sollen. Die Übersicht kennzeichnet sie, zählt sie aber mit.</string>
     <string name="export_activities_all">Alle aufnehmen</string>
     <string name="export_activities_loading">Aktivitäten werden geladen</string>
     <string name="export_detail_level">Detailgrad</string>

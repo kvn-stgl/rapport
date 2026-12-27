@@ -2,7 +2,7 @@ package gdn.stieglitz.rapport.domain
 
 import kotlinx.datetime.TimeZone
 
-/** Single activities the user leaves out of reports. The overview still shows them. */
+/** Single activities the user leaves out of reports. The overview marks them, but counts them. */
 data class Exclusions(private val byId: Map<String, Activity> = emptyMap()) {
     /**
      * True for the excluded recording itself and for any other of the same workout, among them the
@@ -16,6 +16,10 @@ data class Exclusions(private val byId: Map<String, Activity> = emptyMap()) {
 
     fun include(activity: Activity, duplicates: List<Activity> = emptyList()) =
         Exclusions(byId.filterValues { !it.isSameWorkout(activity, duplicates) })
+
+    /** [include] or [exclude]. */
+    fun set(activity: Activity, included: Boolean, duplicates: List<Activity> = emptyList()) =
+        if (included) include(activity, duplicates) else exclude(activity)
 
     fun countIn(range: DateRange, zone: TimeZone): Int = byId.values.count { it.day(zone) in range }
 

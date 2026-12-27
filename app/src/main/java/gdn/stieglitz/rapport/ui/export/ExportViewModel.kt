@@ -222,7 +222,7 @@ class ExportViewModel(
 
     fun setIncluded(activity: Activity, included: Boolean) {
         val duplicates = (_picker.value as? ActivityPicker.Ready)?.duplicates?.get(activity.id).orEmpty()
-        exclusions.update { if (included) it.include(activity, duplicates) else it.exclude(activity) }
+        exclusions.update { it.set(activity, included, duplicates) }
     }
 
     /** Brings back everything in the open list; other periods keep their choice. */

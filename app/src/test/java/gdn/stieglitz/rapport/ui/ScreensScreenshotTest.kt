@@ -81,7 +81,7 @@ class ScreensScreenshotTest {
         data,
         previous = summarize(samplePreviousWeek(), weekBefore, BERLIN),
     )
-    private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
+    private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
 
     private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
@@ -131,7 +131,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+h2400dp")
+    @Config(qualifiers = "+h2500dp")
     fun detail_developer() {
         val gym = week[0].copy(
             record = SourceRecord(70, listOf(1, 1, 44), at("2026-12-07T19:10"), 3, "Example Watch type=1", "gym-1", 2),
@@ -145,7 +145,7 @@ class ScreensScreenshotTest {
             developerMode = true,
             duplicates = listOf(gym.copy(id = "phone", sourceApp = "com.example.phone")),
         )
-        capture("detail_developer") { DetailContent(state, onBack = {}) }
+        capture("detail_developer") { DetailContent(state, onBack = {}, included = false) }
     }
 
     @Test

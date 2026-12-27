@@ -91,8 +91,8 @@ class AppContainer(app: Application) {
     val filter = MutableStateFlow(ActivityFilter.NONE)
 
     /**
-     * Activities left out of exports. Memory only, like [filter]; kept apart from the export screen
-     * so that leaving it does not quietly bring them back.
+     * Activities left out of exports, chosen in the overview, the detail or the export screen.
+     * Memory only, like [filter].
      */
     val excluded = MutableStateFlow(Exclusions.NONE)
 
