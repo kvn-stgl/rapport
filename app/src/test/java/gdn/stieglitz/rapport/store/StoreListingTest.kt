@@ -60,6 +60,7 @@ import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
+import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
@@ -125,7 +126,7 @@ class StoreListingTest {
         previous = summarize(samplePreviousWeek(), weekBefore, BERLIN),
     )
     private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
-    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
     // ---- Icon and feature graphic --------------------------------------------------------
 
@@ -196,6 +197,7 @@ class StoreListingTest {
                     range,
                     today,
                     ExportOptions(DetailLevel.STANDARD, format = ExportFormat.PDF),
+                    Settings(),
                     ActivityFilter.NONE,
                     ExportResult.Done(File("rapport.pdf"), ExportFormat.PDF, range, week.size, listOf(page), ""),
                     exportActions,

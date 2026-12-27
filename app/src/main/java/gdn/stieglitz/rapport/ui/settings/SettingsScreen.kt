@@ -33,9 +33,6 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -196,8 +193,6 @@ private fun ReportGroup(
     onChange: ((Settings) -> Settings) -> Unit,
 ) {
     val none = stringResource(R.string.settings_none)
-    val fields = ReportField.entries.filter { it in settings.reportFields }.map { stringResource(it.label) }
-    val fieldsText = fields.joinToString(stringResource(R.string.list_separator)).ifEmpty { none }
     SettingsGroup(
         stringResource(R.string.settings_section_report),
         modifier,
@@ -210,7 +205,11 @@ private fun ReportGroup(
                 ) { onOpen(SettingsDialog.DETAIL_LEVEL) }
             },
             {
-                ValueRow(Icons.Outlined.Checklist, stringResource(R.string.settings_report_fields), fieldsText) {
+                ValueRow(
+                    Icons.Outlined.Checklist,
+                    stringResource(R.string.settings_report_fields),
+                    reportFieldsText(settings.reportFields),
+                ) {
                     onOpen(SettingsDialog.REPORT_FIELDS)
                 }
             },
@@ -333,12 +332,7 @@ private fun SettingsDialogs(dialog: SettingsDialog, settings: Settings, onClose:
         onClose()
     }
     when (dialog) {
-        SettingsDialog.DETAIL_LEVEL -> ChoiceDialog(
-            stringResource(R.string.settings_detail_level),
-            DetailLevel.entries.map { Choice(it, stringResource(it.label), stringResource(it.description)) },
-            settings.detailLevel,
-            onClose,
-        ) { level -> apply { it.copy(detailLevel = level) } }
+        SettingsDialog.DETAIL_LEVEL -> DetailLevelDialog(settings.detailLevel, onClose) { level -> apply { it.copy(detailLevel = level) } }
 
         SettingsDialog.REPORT_FIELDS -> ReportFieldsDialog(settings.reportFields, onClose) { field, on ->
             onChange { it.copy(reportFields = if (on) it.reportFields + field else it.reportFields - field) }
@@ -371,22 +365,11 @@ private fun SettingsDialogs(dialog: SettingsDialog, settings: Settings, onClose:
 
 private fun DayOfWeek.fullName(locale: Locale): String = toJavaDayOfWeek().getDisplayName(TextStyle.FULL_STANDALONE, locale)
 
+/** The figures a report shows, in one line. */
 @Composable
-internal fun DetailLevelPicker(selected: DetailLevel, onSelect: (DetailLevel) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        DetailLevel.entries.forEachIndexed { i, level ->
-            SegmentedButton(
-                selected = level == selected,
-                onClick = { onSelect(level) },
-                shape = SegmentedButtonDefaults.itemShape(i, DetailLevel.entries.size),
-            ) { Text(stringResource(level.label)) }
-        }
-    }
-    Text(
-        stringResource(selected.description),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+internal fun reportFieldsText(shown: Set<ReportField>): String {
+    val fields = ReportField.entries.filter { it in shown }.map { stringResource(it.label) }
+    return fields.joinToString(stringResource(R.string.list_separator)).ifEmpty { stringResource(R.string.settings_none) }
 }
 
 @get:StringRes

@@ -278,6 +278,22 @@ class ExportViewModelTest {
     }
 
     @Test
+    fun `clearing the filter drops a finished report, and the next one has everything`() = runTest(dispatcher) {
+        filter.value = ActivityFilter.NONE.toggle(ActivityType.WALKING)
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        assertTrue(backend.pdfReports.last().filter.isActive)
+
+        vm.clearFilter()
+        assertEquals(ActivityFilter.NONE, filter.value)
+        assertEquals(ExportResult.None, vm.result.value)
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(sampleWeek().size, backend.pdfReports.last().summary.count)
+    }
+
+    @Test
     fun `csv uses the csv writer`() = runTest(dispatcher) {
         val vm = vm()
         vm.update { it.copy(format = ExportFormat.CSV) }
