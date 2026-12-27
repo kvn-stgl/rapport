@@ -53,6 +53,7 @@ class SettingsStoreTest {
             dynamicColor = false,
             reminder = reminder,
             compareInReport = false,
+            chartDatesInReport = true,
             reportFields = setOf(ReportField.DISTANCE),
             developerMode = true,
         )

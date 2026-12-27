@@ -38,12 +38,16 @@ class Fmt(private val resources: Resources, val locale: Locale) {
     fun day(date: LocalDate): String = dayFormat.format(date.toJavaLocalDate())
 
     private val weekdayFormat = DateTimeFormatter.ofPattern("EEE", locale)
+    private val weekdayDateFormat = DateTimeFormatter.ofPattern(bestPattern("EEEMd"), locale)
     private val dayOfMonthFormat = DateTimeFormatter.ofPattern("d", locale)
     private val monthDayFormat = DateTimeFormatter.ofPattern(bestPattern("Md"), locale)
 
-    /** Axis label of a day: the weekday for a week, the day of month for a month, else day and month. */
-    fun chartDayLabel(date: LocalDate, dayCount: Int): String = when {
-        dayCount <= 7 -> weekdayFormat.format(date.toJavaLocalDate())
+    /**
+     * Axis label of a day: the weekday for a week, the day of month for a month, else day and month.
+     * [withDate] adds the date to the weekday; the other labels are dates already.
+     */
+    fun chartDayLabel(date: LocalDate, dayCount: Int, withDate: Boolean = false): String = when {
+        dayCount <= 7 -> (if (withDate) weekdayDateFormat else weekdayFormat).format(date.toJavaLocalDate())
         dayCount <= 31 -> dayOfMonthFormat.format(date.toJavaLocalDate())
         else -> monthDayFormat.format(date.toJavaLocalDate())
     }

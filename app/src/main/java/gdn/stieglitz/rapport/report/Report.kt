@@ -46,6 +46,8 @@ data class Report(
     val comparison: PeriodComparison? = null,
     /** Renderers leave out every figure that is not in here. */
     val fields: Set<ReportField> = ReportField.ALL,
+    /** Weekdays in the day chart come with their date. */
+    val chartDates: Boolean = false,
 )
 
 data class ActivityDetail(
@@ -64,6 +66,7 @@ data class ReportOptions(
     val filter: ActivityFilter,
     val maxHeartRate: Int,
     val fields: Set<ReportField> = ReportField.ALL,
+    val chartDates: Boolean = false,
 )
 
 /**
@@ -125,5 +128,6 @@ suspend fun buildReport(
         heartRateIncomplete = heartRateIncomplete,
         comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone), now.toLocalDateTime(zone).date) },
         fields = options.fields,
+        chartDates = options.chartDates,
     )
 }

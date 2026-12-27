@@ -116,7 +116,7 @@ class ExportViewModel(
 
     /** Runs after the fields below exist: a report made with other contents must not be shared by mistake. */
     private fun dropResultWhenContentsChange() = viewModelScope.launch {
-        settings.map { it.compareInReport to it.reportFields }.distinctUntilChanged().drop(1).collect {
+        settings.map { Triple(it.compareInReport, it.reportFields, it.chartDatesInReport) }.distinctUntilChanged().drop(1).collect {
             when (_result.value) {
                 is ExportResult.Done -> _result.value = ExportResult.None
 
@@ -206,7 +206,15 @@ class ExportViewModel(
         val data = loadPeriod(source, range, zone)
         val report = buildReport(
             data = data,
-            options = ReportOptions(opts.level, s.reportName, opts.comment, filter.value, s.effectiveMaxHeartRate, s.reportFields),
+            options = ReportOptions(
+                level = opts.level,
+                name = s.reportName,
+                comment = opts.comment,
+                filter = filter.value,
+                maxHeartRate = s.effectiveMaxHeartRate,
+                fields = s.reportFields,
+                chartDates = s.chartDatesInReport,
+            ),
             source = source,
             zone = zone,
             now = clock.now(),

@@ -180,6 +180,21 @@ class ExportViewModelTest {
     }
 
     @Test
+    fun `the dates in the chart reach the report, and turning them on drops a finished report`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(false, backend.pdfReports.last().chartDates)
+
+        settings.value = settings.value.copy(chartDatesInReport = true)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(true, backend.pdfReports.last().chartDates)
+    }
+
+    @Test
     fun `csv uses the csv writer`() = runTest(dispatcher) {
         val vm = vm()
         vm.update { it.copy(format = ExportFormat.CSV) }
