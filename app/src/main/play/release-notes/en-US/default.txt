@@ -1,2 +1,5 @@
 New:
-• Developer mode for troubleshooting: tap the version in the settings seven times. It shows a log of the calls to Health Connect, and the raw data and hidden duplicates of each activity.
+• Clearer export: "Create", "Share" and "Save" always stay in view.
+• Leave single activities out of the report.
+• If you like, the PDF chart shows the date next to the weekday.
+• Fixed: a crash when a setting could not be saved.
