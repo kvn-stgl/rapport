@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import gdn.stieglitz.rapport.AppContainer
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.PeriodData
+import gdn.stieglitz.rapport.domain.countPerApp
 import gdn.stieglitz.rapport.ui.appVersion
 import kotlinx.coroutines.CancellationException
 
@@ -52,8 +53,7 @@ internal fun periodValues(data: PeriodData?): List<Pair<String, String>> {
         "range" to "${data.summary.range.start} / ${data.summary.range.endInclusive}",
         "activities" to shown.size.toString(),
         "hiddenDuplicates" to data.duplicates.values.sumOf { it.size }.toString(),
-        "sourceApps" to (shown + data.duplicates.values.flatten()).groupingBy { it.sourceApp }.eachCount()
-            .entries.joinToString("\n") { (app, n) -> "$app: $n" }.ifEmpty { "none" },
+        "sourceApps" to (countPerApp(shown + data.duplicates.values.flatten()) { it.sourceApp } ?: "none"),
         "missingOptional" to data.access.missingOptional.joinToString().ifEmpty { "none" },
         "historyLimited" to data.access.historyLimited.toString(),
         "stepsWithoutWalks" to data.stepsWithoutWalks.toString(),

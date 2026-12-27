@@ -131,7 +131,7 @@ class ScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+h1900dp")
+    @Config(qualifiers = "+h2400dp")
     fun detail_developer() {
         val gym = week[0].copy(
             record = SourceRecord(70, listOf(1, 1, 44), at("2026-12-07T19:10"), 3, "Example Watch type=1", "gym-1", 2),
@@ -140,7 +140,7 @@ class ScreensScreenshotTest {
             gym,
             BERLIN,
             190,
-            emptyList(),
+            sampleHeartRate(gym).map { it.copy(sourceApp = "com.example.watch") },
             heartRateAllowed = true,
             developerMode = true,
             duplicates = listOf(gym.copy(id = "phone", sourceApp = "com.example.phone")),

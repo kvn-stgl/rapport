@@ -2,6 +2,10 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## Unreleased
+
+- Developer mode: the raw data of an activity and the log now name the apps that the heart rate comes from. It is matched by time, so a watch can supply it for a workout that another app recorded.
+
 ## 0.6.0 (2026-12-26)
 
 - Developer mode: tap the version in the settings seven times. It adds a Debug tab (calls to Health Connect, state of the app, share the log, clear the cache) and shows the raw data and hidden duplicates of each activity. The log is kept in memory only.

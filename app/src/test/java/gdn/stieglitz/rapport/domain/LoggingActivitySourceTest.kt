@@ -32,6 +32,16 @@ class LoggingActivitySourceTest {
     }
 
     @Test
+    fun `names the apps behind the heart rate, but not the values`() = runTest {
+        fake.heartRate =
+            listOf(HeartRateSample(from, 171, "com.watch"), HeartRateSample(from, 172, "com.watch"), HeartRateSample(from, 173))
+        source.heartRate(from, to)
+        val entry = log.entries.value.single()
+        assertEquals("com.watch: 2\nnull: 1", entry.detail)
+        assertFalse(entry.toString().contains("17[123]".toRegex()))
+    }
+
+    @Test
     fun `logs and passes on errors`() = runTest {
         fake.throwOnce = SourceException(SourceException.Reason.RATE_LIMITED, IllegalStateException("quota"))
         val thrown = runCatching { source.activities(from, to) }.exceptionOrNull()
