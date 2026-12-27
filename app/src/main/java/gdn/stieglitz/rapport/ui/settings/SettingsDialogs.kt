@@ -96,7 +96,7 @@ internal fun ReportFieldsDialog(selected: Set<ReportField>, onDismiss: () -> Uni
 }
 
 @Composable
-private fun OptionRow(label: String, description: String?, modifier: Modifier, control: @Composable () -> Unit) {
+internal fun OptionRow(label: String, description: String?, modifier: Modifier, control: @Composable () -> Unit) {
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

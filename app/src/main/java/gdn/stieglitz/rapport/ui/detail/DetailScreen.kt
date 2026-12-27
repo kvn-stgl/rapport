@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -43,6 +46,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -65,6 +69,7 @@ import gdn.stieglitz.rapport.ui.motion.rememberEntrance
 import gdn.stieglitz.rapport.ui.motion.revealFromStart
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.flow.update
 
 @Composable
 fun DetailScreen(activityId: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -73,16 +78,31 @@ fun DetailScreen(activityId: String, onBack: () -> Unit, modifier: Modifier = Mo
         DetailViewModel(activityId, container.lastLoaded, container.source, container.settings, container.zone())
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    val excluded by container.excluded.collectAsStateWithLifecycle()
     when (val s = state) {
         DetailState.Missing -> LaunchedEffect(Unit) { onBack() }
-        is DetailState.Ready -> DetailContent(s, onBack, modifier)
+
+        is DetailState.Ready -> DetailContent(
+            s,
+            onBack,
+            modifier,
+            included = !excluded.contains(s.activity, s.duplicates),
+            onSetIncluded = { on -> container.excluded.update { it.set(s.activity, on, s.duplicates) } },
+        )
     }
 }
 
 /** Stateless content, so screenshot tests can render it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailContent(state: DetailState.Ready, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun DetailContent(
+    state: DetailState.Ready,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** False when the activity is left out of reports. */
+    included: Boolean = true,
+    onSetIncluded: (Boolean) -> Unit = {},
+) {
     val fmt = currentFmt()
     val activity = state.activity
     val title = activity.title ?: stringResource(activity.type.label)
@@ -112,6 +132,7 @@ fun DetailContent(state: DetailState.Ready, onBack: () -> Unit, modifier: Modifi
             Header(activity, state, fmt, width)
             Metrics(activity, fmt, width)
             HeartRateSection(state, fmt, width)
+            InReports(included, onSetIncluded, width)
             Exercises(activity, fmt, width)
             if (activity.laps.isNotEmpty()) {
                 SectionCard(stringResource(R.string.detail_laps), width) {
@@ -175,6 +196,27 @@ private fun Header(activity: Activity, state: DetailState.Ready, fmt: Fmt, modif
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun InReports(included: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(
+            Modifier.toggleable(included, role = Role.Switch, onValueChange = onChange).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.activity_include), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(if (included) R.string.detail_included else R.string.detail_left_out),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(included, onCheckedChange = null)
         }
     }
 }

@@ -31,6 +31,7 @@ import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.RapportApp
 import gdn.stieglitz.rapport.data.HealthConnectActivitySource
 import gdn.stieglitz.rapport.domain.Activity
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.SourceException
 import gdn.stieglitz.rapport.ui.onboarding.ConnectScreen
 import gdn.stieglitz.rapport.ui.onboarding.UnavailableScreen
@@ -52,6 +53,7 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, mod
             onLoaded = { container.loads.update { it + 1 } },
         )
     }
+    val excluded by container.excluded.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
     // After two denials Health Connect stops showing its dialog; from the first denial on the
     // Connect screen also offers the Health Connect settings, where permissions can always be granted.
@@ -83,9 +85,14 @@ fun OverviewScreen(onOpenActivity: (Activity) -> Unit, onExport: () -> Unit, mod
             onRefresh = vm::refresh,
             onOpenActivity = onOpenActivity,
             onOpenHealthConnectSettings = openSettings,
+            onSetIncluded = { activity, included ->
+                val duplicates = (state as? OverviewState.Ready)?.data?.duplicates?.get(activity.id).orEmpty()
+                container.excluded.update { it.set(activity, included, duplicates) }
+            },
             onExport = onExport,
         ),
         modifier = modifier,
+        excluded = excluded,
     )
 }
 
@@ -100,13 +107,15 @@ fun OverviewContent(
     onRetry: () -> Unit,
     actions: OverviewActions,
     modifier: Modifier = Modifier,
+    /** Activities to mark as left out of reports. */
+    excluded: Exclusions = Exclusions.NONE,
 ) {
     when (state) {
         OverviewState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
         is OverviewState.Unavailable -> UnavailableScreen(state.availability, modifier)
         OverviewState.NeedsPermission -> ConnectScreen(onConnect, onOpenSettings, showSettingsLink, modifier)
         is OverviewState.Failed -> FailedContent(state.reason, onRetry, modifier)
-        is OverviewState.Ready -> PeriodOverview(state, actions, modifier)
+        is OverviewState.Ready -> PeriodOverview(state, excluded, actions, modifier)
     }
 }
 

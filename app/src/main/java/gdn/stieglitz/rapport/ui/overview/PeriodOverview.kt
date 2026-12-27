@@ -1,6 +1,7 @@
 package gdn.stieglitz.rapport.ui.overview
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,10 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -39,7 +44,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +63,7 @@ import androidx.compose.ui.zIndex
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityType
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodComparison
@@ -88,6 +97,8 @@ class OverviewActions(
     val onRefresh: () -> Unit,
     val onOpenActivity: (Activity) -> Unit,
     val onOpenHealthConnectSettings: () -> Unit,
+    /** Puts an activity into reports (true) or leaves it out. */
+    val onSetIncluded: (Activity, Boolean) -> Unit,
     /** Opens the export for the period and filter shown. */
     val onExport: () -> Unit,
 )
@@ -95,7 +106,7 @@ class OverviewActions(
 /** The overview of a loaded period. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PeriodOverview(state: OverviewState.Ready, actions: OverviewActions, modifier: Modifier = Modifier) {
+fun PeriodOverview(state: OverviewState.Ready, excluded: Exclusions, actions: OverviewActions, modifier: Modifier = Modifier) {
     val fmt = currentFmt()
     val context = LocalContext.current
     val appNames = remember(context) { AppNames(context.packageManager) }
@@ -114,13 +125,14 @@ fun PeriodOverview(state: OverviewState.Ready, actions: OverviewActions, modifie
         }
         // Charts play their entrance once, not again after scrolling back to them
         val played = remember { mutableSetOf<Any>() }
-        CompositionLocalProvider(LocalPlayedEntrances provides played) { OverviewList(state, actions, fmt, appNames) }
+        CompositionLocalProvider(LocalPlayedEntrances provides played) { OverviewList(state, excluded, actions, fmt, appNames) }
     }
 }
 
 @Composable
-private fun OverviewList(state: OverviewState.Ready, actions: OverviewActions, fmt: Fmt, appNames: AppNames) {
+private fun OverviewList(state: OverviewState.Ready, excluded: Exclusions, actions: OverviewActions, fmt: Fmt, appNames: AppNames) {
     val summary = state.summary
+    val leftOut = summary.activities.filter { excluded.contains(it, state.data.duplicates[it.id].orEmpty()) }.map { it.id }.toSet()
     val canExport = summary.count > 0
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -145,7 +157,7 @@ private fun OverviewList(state: OverviewState.Ready, actions: OverviewActions, f
                 FilterRow(state, appNames, actions)
             }
         }
-        item(key = "hints") { Hints(state, actions, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) }
+        item(key = "hints") { Hints(state, leftOut.size, actions, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp)) }
 
         if (summary.count == 0) {
             item(key = "empty") { EmptyPeriod(state.filter.isActive, actions.onClearFilter) }
@@ -191,9 +203,15 @@ private fun OverviewList(state: OverviewState.Ready, actions: OverviewActions, f
                 )
             }
             items(day.activities.asReversed(), key = { it.id }) { activity ->
-                ActivityRow(activity, state, fmt, appNames, {
-                    actions.onOpenActivity(activity)
-                }, Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp, vertical = 4.dp))
+                ActivityRow(
+                    activity,
+                    activity.id !in leftOut,
+                    state,
+                    fmt,
+                    appNames,
+                    actions,
+                    Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             }
         }
     }
@@ -233,7 +251,7 @@ private fun FilterRow(state: OverviewState.Ready, appNames: AppNames, actions: O
 }
 
 @Composable
-private fun Hints(state: OverviewState.Ready, actions: OverviewActions, modifier: Modifier) {
+private fun Hints(state: OverviewState.Ready, leftOut: Int, actions: OverviewActions, modifier: Modifier) {
     val access = state.data.access
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Spacer(Modifier.height(4.dp))
@@ -255,6 +273,9 @@ private fun Hints(state: OverviewState.Ready, actions: OverviewActions, modifier
         }
         if (state.data.stepsWithoutWalks) {
             HintCard(Icons.AutoMirrored.Outlined.DirectionsWalk, stringResource(R.string.hint_steps_without_walks))
+        }
+        if (leftOut > 0) {
+            HintCard(Icons.Outlined.VisibilityOff, pluralStringResource(R.plurals.overview_left_out, leftOut, leftOut))
         }
     }
 }
@@ -374,20 +395,32 @@ private fun TypeRow(type: TypeSummary, summary: PeriodSummary, fmt: Fmt) {
 @Composable
 private fun ActivityRow(
     activity: Activity,
+    included: Boolean,
     state: OverviewState.Ready,
     fmt: Fmt,
     appNames: AppNames,
-    onClick: () -> Unit,
+    actions: OverviewActions,
     modifier: Modifier,
 ) {
-    val color = Color(TypePalette.argb(activity.type))
+    val color = if (included) Color(TypePalette.argb(activity.type)) else MaterialTheme.colorScheme.outline
+    // A menu rather than a swipe: a swipe looks like deleting, and nothing is deleted here
+    var menu by remember { mutableStateOf(false) }
     Surface(
-        onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(
+            Modifier
+                .combinedClickable(
+                    onLongClickLabel = stringResource(R.string.activity_more),
+                    onLongClick = { menu = true },
+                    onClick = { actions.onOpenActivity(activity) },
+                )
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(activity.type.icon, contentDescription = null, tint = color)
             }
@@ -395,6 +428,7 @@ private fun ActivityRow(
                 Text(
                     activity.title ?: stringResource(activity.type.label),
                     style = MaterialTheme.typography.titleSmall,
+                    color = if (included) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -412,7 +446,27 @@ private fun ActivityRow(
                 activity.sourceApp?.let {
                     Text(appNames.nameOf(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                 }
+                if (!included) {
+                    Text(
+                        stringResource(R.string.activity_left_out),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
             }
+            if (!included) Icon(Icons.Outlined.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+        }
+        DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(if (included) R.string.activity_leave_out else R.string.activity_include)) },
+                leadingIcon = {
+                    Icon(if (included) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, contentDescription = null)
+                },
+                onClick = {
+                    menu = false
+                    actions.onSetIncluded(activity, !included)
+                },
+            )
         }
     }
 }

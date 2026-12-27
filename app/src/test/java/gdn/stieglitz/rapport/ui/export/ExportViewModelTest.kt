@@ -7,6 +7,7 @@ import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodPreset
 import gdn.stieglitz.rapport.domain.ReportField
@@ -192,6 +193,88 @@ class ExportViewModelTest {
         vm.create()
         advanceUntilIdle()
         assertEquals(true, backend.pdfReports.last().chartDates)
+    }
+
+    @Test
+    fun `leaving out an activity drops a finished report, and the next one is without it`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.create()
+        vm.openPicker()
+        assertEquals(ActivityPicker.Loading, vm.picker.value)
+        advanceUntilIdle()
+        val list = vm.picker.value as ActivityPicker.Ready
+        assertEquals(backend.pdfReports.last().summary.activities, list.activities)
+
+        val left = list.activities.first()
+        vm.setIncluded(left, false)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+        assertEquals(1, vm.excludedCount(vm.excluded.value, vm.range()))
+        assertEquals(0, vm.excludedCount(vm.excluded.value, vm.range(PeriodChoice(PeriodPreset.THIS_WEEK))))
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(list.activities - left, backend.pdfReports.last().summary.activities)
+
+        vm.includeAll()
+        assertEquals(Exclusions.NONE, vm.excluded.value)
+    }
+
+    @Test
+    fun `leaving out an activity while a report is made starts over`() = runTest(dispatcher) {
+        val writing = CompletableDeferred<Unit>()
+        backend.blockFirstWrite = writing
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        vm.setIncluded(sampleWeek().first(), false)
+        writing.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.result.value is ExportResult.Done)
+        assertTrue(sampleWeek().first() !in backend.pdfReports.last().summary.activities)
+    }
+
+    @Test
+    fun `nothing is exported when every activity is left out`() = runTest(dispatcher) {
+        val vm = vm()
+        sampleWeek().forEach { vm.setIncluded(it, false) }
+        vm.create()
+        advanceUntilIdle()
+        assertEquals(ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED), vm.result.value)
+        assertEquals(0, backend.writes)
+        vm.setIncluded(sampleWeek().first(), true)
+        advanceUntilIdle()
+        assertEquals(ExportResult.None, vm.result.value)
+
+        // A period in which nothing was recorded still gives a report that says so
+        source.activities = emptyList()
+        vm.create()
+        advanceUntilIdle()
+        assertTrue(vm.result.value is ExportResult.Done)
+    }
+
+    @Test
+    fun `the weekly reminder closes the list of another period`() = runTest(dispatcher) {
+        val vm = vm()
+        vm.openPicker()
+        advanceUntilIdle()
+        vm.createFor(DateRange(LocalDate(2026, 12, 7), LocalDate(2026, 12, 13)))
+        advanceUntilIdle()
+        assertNull(vm.picker.value)
+    }
+
+    @Test
+    fun `the list follows the filter and reports errors`() = runTest(dispatcher) {
+        filter.value = ActivityFilter.NONE.toggle(ActivityType.WALKING)
+        val vm = vm()
+        vm.openPicker()
+        advanceUntilIdle()
+        assertTrue((vm.picker.value as ActivityPicker.Ready).activities.all { it.type == ActivityType.WALKING })
+        source.failWith = SourceException.Reason.RATE_LIMITED
+        vm.openPicker()
+        advanceUntilIdle()
+        assertEquals(ActivityPicker.Failed(ExportResult.Failed.Reason.RATE_LIMITED), vm.picker.value)
+        vm.closePicker()
+        assertNull(vm.picker.value)
     }
 
     @Test
