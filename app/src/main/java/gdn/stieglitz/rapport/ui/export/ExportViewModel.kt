@@ -8,15 +8,18 @@ import androidx.lifecycle.viewModelScope
 import gdn.stieglitz.rapport.data.ExportFiles
 import gdn.stieglitz.rapport.data.ExportFormat
 import gdn.stieglitz.rapport.data.ReportWriters
+import gdn.stieglitz.rapport.domain.Activity
 import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodPreset
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAvailability
 import gdn.stieglitz.rapport.domain.SourceException
+import gdn.stieglitz.rapport.domain.filtered
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.previous
 import gdn.stieglitz.rapport.report.Report
@@ -68,7 +71,31 @@ sealed interface ExportResult {
     ) : ExportResult
 
     data class Failed(val reason: Reason) : ExportResult {
-        enum class Reason { NO_PERMISSION, UNAVAILABLE, RATE_LIMITED, WRITE }
+        enum class Reason {
+            NO_PERMISSION,
+            UNAVAILABLE,
+            RATE_LIMITED,
+            WRITE,
+
+            /** The user left out every activity; an empty report would claim that nothing was recorded. */
+            ALL_EXCLUDED,
+        }
+    }
+}
+
+/** The list to leave out single activities. */
+sealed interface ActivityPicker {
+    data object Loading : ActivityPicker
+
+    data class Failed(val reason: ExportResult.Failed.Reason) : ActivityPicker
+
+    data class Ready(
+        /** Those the export would contain with nothing left out. */
+        val activities: List<Activity>,
+        val duplicates: Map<String, List<Activity>>,
+        val zone: TimeZone,
+    ) : ActivityPicker {
+        fun isExcluded(activity: Activity, excluded: Exclusions) = excluded.contains(activity, duplicates[activity.id].orEmpty())
     }
 }
 
@@ -99,6 +126,7 @@ class ExportViewModel(
     private val clock: Clock,
     private val zone: () -> TimeZone,
     private val firstDayOfWeek: () -> DayOfWeek,
+    private val exclusions: MutableStateFlow<Exclusions> = MutableStateFlow(Exclusions.NONE),
 ) : ViewModel() {
 
     private val _options = MutableStateFlow(ExportOptions(level = settings.value.detailLevel))
@@ -115,16 +143,22 @@ class ExportViewModel(
     }
 
     /** Runs after the fields below exist: a report made with other contents must not be shared by mistake. */
-    private fun dropResultWhenContentsChange() = viewModelScope.launch {
-        settings.map { it.compareInReport to it.reportFields }.distinctUntilChanged().drop(1).collect {
-            when (_result.value) {
-                is ExportResult.Done -> _result.value = ExportResult.None
+    private fun dropResultWhenContentsChange() {
+        // Not combined into one flow: that would deliver a change later, when a running export may have finished
+        viewModelScope.launch {
+            settings.map { it.compareInReport to it.reportFields }.distinctUntilChanged().drop(1).collect { contentsChanged() }
+        }
+        viewModelScope.launch { exclusions.drop(1).collect { contentsChanged() } }
+    }
 
-                // Started with the old choice, for example before the settings were loaded
-                ExportResult.Working -> create()
+    private fun contentsChanged() {
+        when (_result.value) {
+            is ExportResult.Done, ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED) -> _result.value = ExportResult.None
 
-                else -> Unit
-            }
+            // Started with the old choice, for example before the settings were loaded
+            ExportResult.Working -> create()
+
+            else -> Unit
         }
     }
 
@@ -142,6 +176,62 @@ class ExportViewModel(
     }
 
     val activeFilter: StateFlow<ActivityFilter> get() = filter
+
+    val excluded: StateFlow<Exclusions> = exclusions.asStateFlow()
+
+    private val _picker = MutableStateFlow<ActivityPicker?>(null)
+
+    /** Null while the list is closed. */
+    val picker: StateFlow<ActivityPicker?> = _picker.asStateFlow()
+
+    private var pickerJob: Job? = null
+
+    /** Opens the list with the activities of the period, read anew so that it matches the export. */
+    fun openPicker() {
+        pickerJob?.cancel()
+        _picker.value = ActivityPicker.Loading
+        pickerJob = viewModelScope.launch {
+            _picker.value = try {
+                loadPicker()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SourceException) {
+                ActivityPicker.Failed(e.reason.toFailure())
+            } catch (e: Exception) {
+                // Health Connect may fail in ways it does not document
+                Log.w("Export", "Loading activities failed", e)
+                ActivityPicker.Failed(ExportResult.Failed.Reason.UNAVAILABLE)
+            }
+        }
+    }
+
+    private suspend fun loadPicker(): ActivityPicker {
+        findProblem()?.let { return ActivityPicker.Failed(it) }
+        val zone = zone()
+        val data = loadPeriod(source, range(), zone)
+        val all = data.summary.activities
+        // Dropped selections as in buildReport, so the list shows what the export would contain
+        val shown = filter.value.restrictTo(all.map { it.type }.toSet(), all.mapNotNull { it.sourceApp }.toSet())
+        return ActivityPicker.Ready(data.filtered(shown, zone).activities, data.duplicates, zone)
+    }
+
+    fun closePicker() {
+        pickerJob?.cancel()
+        _picker.value = null
+    }
+
+    fun setIncluded(activity: Activity, included: Boolean) {
+        val duplicates = (_picker.value as? ActivityPicker.Ready)?.duplicates?.get(activity.id).orEmpty()
+        exclusions.update { it.set(activity, included, duplicates) }
+    }
+
+    /** Brings back everything in the open list; other periods keep their choice. */
+    fun includeAll() {
+        val list = _picker.value as? ActivityPicker.Ready ?: return
+        exclusions.update { list.activities.fold(it) { acc, a -> acc.include(a, list.duplicates[a.id].orEmpty()) } }
+    }
+
+    fun excludedCount(excluded: Exclusions, range: DateRange): Int = excluded.countIn(range, zone())
 
     fun today() = clock.todayIn(zone())
 
@@ -162,6 +252,8 @@ class ExportViewModel(
 
     /** Creates the PDF for [range] right away, for the weekly reminder. */
     fun createFor(range: DateRange) {
+        // Its list belongs to the period before
+        closePicker()
         // "Last week" unless the reminder was tapped so late that it means an older week
         period.value = PeriodChoice.DEFAULT.takeIf { range(it) == range } ?: PeriodChoice(PeriodPreset.CUSTOM, range)
         val level = if (levelChosen) _options.value.level else settings.value.detailLevel
@@ -181,13 +273,7 @@ class ExportViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SourceException) {
-                ExportResult.Failed(
-                    when (e.reason) {
-                        SourceException.Reason.PERMISSION -> ExportResult.Failed.Reason.NO_PERMISSION
-                        SourceException.Reason.RATE_LIMITED -> ExportResult.Failed.Reason.RATE_LIMITED
-                        SourceException.Reason.UNAVAILABLE -> ExportResult.Failed.Reason.UNAVAILABLE
-                    },
-                )
+                ExportResult.Failed(e.reason.toFailure())
             } catch (e: Exception) {
                 Log.w("Export", "Export failed", e)
                 ExportResult.Failed(ExportResult.Failed.Reason.WRITE)
@@ -195,9 +281,21 @@ class ExportViewModel(
         }
     }
 
+    /** Why nothing can be read; null when it can. */
+    private suspend fun findProblem(): ExportResult.Failed.Reason? = when {
+        source.availability() != SourceAvailability.AVAILABLE -> ExportResult.Failed.Reason.UNAVAILABLE
+        !source.access().canReadActivities -> ExportResult.Failed.Reason.NO_PERMISSION
+        else -> null
+    }
+
+    private fun SourceException.Reason.toFailure() = when (this) {
+        SourceException.Reason.PERMISSION -> ExportResult.Failed.Reason.NO_PERMISSION
+        SourceException.Reason.RATE_LIMITED -> ExportResult.Failed.Reason.RATE_LIMITED
+        SourceException.Reason.UNAVAILABLE -> ExportResult.Failed.Reason.UNAVAILABLE
+    }
+
     private suspend fun export(): ExportResult {
-        if (source.availability() != SourceAvailability.AVAILABLE) return ExportResult.Failed(ExportResult.Failed.Reason.UNAVAILABLE)
-        if (!source.access().canReadActivities) return ExportResult.Failed(ExportResult.Failed.Reason.NO_PERMISSION)
+        findProblem()?.let { return ExportResult.Failed(it) }
         val zone = zone()
         val choice = period.value
         val range = range(choice)
@@ -206,13 +304,24 @@ class ExportViewModel(
         val data = loadPeriod(source, range, zone)
         val report = buildReport(
             data = data,
-            options = ReportOptions(opts.level, s.reportName, opts.comment, filter.value, s.effectiveMaxHeartRate, s.reportFields),
+            options = ReportOptions(
+                level = opts.level,
+                name = s.reportName,
+                comment = opts.comment,
+                filter = filter.value,
+                maxHeartRate = s.effectiveMaxHeartRate,
+                fields = s.reportFields,
+                excluded = exclusions.value,
+            ),
             source = source,
             zone = zone,
             now = clock.now(),
             // The CSV lists activities only, without totals to compare
             compareWith = if (opts.format == ExportFormat.PDF && s.compareInReport) choice.preset.previous(range) else null,
         )
+        if (report.summary.count == 0 && data.filtered(report.filter, zone).count > 0) {
+            return ExportResult.Failed(ExportResult.Failed.Reason.ALL_EXCLUDED)
+        }
         val file = backend.write(backend.fileName(range, opts.format), opts.format) { out ->
             when (opts.format) {
                 ExportFormat.PDF -> backend.writePdf(report, out)

@@ -22,7 +22,7 @@ Android app that turns your activities from **Health Connect** (gym, walking, cy
 
 - **Overview** of a period (this week, last week, last 30 days or a custom range): activities, active time, distance, calories, each compared with the period before, a chart per day and a breakdown by activity type. Filter by activity type and recording app.
 - **Activity details** with heart rate curve and zones, exercises with sets and repetitions, laps and notes. Side by side with the list on tablets and foldables.
-- **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV for spreadsheets. Choose whether it contains active time, distance and calories. Preview, then share or save.
+- **Export** as PDF in three detail levels (compact, standard, detailed) or as CSV for spreadsheets. Choose whether it contains active time, distance and calories, and leave out single activities (also with a long press in the overview or in the details). Preview, then share or save.
 - **Weekly reminder** (optional): a notification on a day and time you pick; a tap creates the report for last week.
 - **Widget "This week"** for the home screen, with the numbers from the last time the app was open.
 - **Developer mode** (tap the version in the settings seven times): log of the calls to Health Connect, state of the app, raw data and hidden duplicates of each activity.

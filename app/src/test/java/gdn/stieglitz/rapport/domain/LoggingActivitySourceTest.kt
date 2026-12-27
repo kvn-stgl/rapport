@@ -28,7 +28,7 @@ class LoggingActivitySourceTest {
         val (activities, steps) = log.entries.value
         assertTrue(activities.message.endsWith("1 records"))
         assertEquals("com.example: 1", activities.detail)
-        assertFalse(steps.toString().contains("4321"))
+        assertFalse("${steps.message} ${steps.detail}".contains("4321"))
     }
 
     @Test
@@ -38,7 +38,8 @@ class LoggingActivitySourceTest {
         source.heartRate(from, to)
         val entry = log.entries.value.single()
         assertEquals("com.watch: 2\nnull: 1", entry.detail)
-        assertFalse(entry.toString().contains("17[123]".toRegex()))
+        // Not the whole entry: its timestamp may contain these digits
+        assertFalse(entry.message.contains("17[123]".toRegex()))
     }
 
     @Test

@@ -10,6 +10,7 @@ import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DebugLog
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.LoggingActivitySource
 import gdn.stieglitz.rapport.domain.PeriodChoice
 import gdn.stieglitz.rapport.domain.PeriodData
@@ -88,6 +89,13 @@ class AppContainer(app: Application) {
 
     /** The overview's activity filter; the export uses it too, so the report shows what the screen shows. */
     val filter = MutableStateFlow(ActivityFilter.NONE)
+
+    /**
+     * Activities left out of exports, chosen in the overview, the detail or the export screen.
+     * Never on disk; the activity saves them in its instance state, because a workout that was left
+     * out must not be back in the report after Android ended the process in the background.
+     */
+    val excluded = MutableStateFlow(Exclusions.NONE)
 
     /**
      * The last period loaded by the overview, so the detail screen and the export can use it
