@@ -48,10 +48,13 @@ jobs:
             app/build/reports/lint-results-debug.*
             app/build/outputs/roborazzi/
           if-no-files-found: ignore
+          retention-days: 14
 
+      # About 25 MB each, so only for runs started by hand, to try a branch on a device
       - name: Upload debug APK
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 3

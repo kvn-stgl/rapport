@@ -127,7 +127,7 @@ gdn.stieglitz.rapport
 ## 7. GitHub, AGENTS.md, CI/CD
 
 - **AGENTS.md:** build and verify commands, package layout, conventions (English code and docs, German and English strings, no network permission, tests before "done"), commit style.
-- **`ci.yml`** (push to `main`, pull requests): Gradle wrapper validation, Spotless, lint, unit and screenshot tests, debug APK as an artifact.
+- **`ci.yml`** (push to `main`, pull requests): Gradle wrapper validation, Spotless, lint, unit and screenshot tests, debug APK (as an artifact only for manual runs).
 - **`release.yml`** (tag `vX.Y.Z`):
   - Signed release APK and AAB, shrunk with R8, plus SHA-256.
   - GitHub Release.
