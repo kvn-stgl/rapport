@@ -4,7 +4,7 @@ The data comes from Health Connect, where apps like Google Fit, Fitbit, Samsung 
 
 OVERVIEW
 • This week, last week, the last 30 days or any period you pick
-• Key figures: count, active time, distance, calories
+• Key figures: count, active time, distance, calories, each compared with the period before
 • Active time per day as a bar chart, share per sport as a ring chart
 • Filters by sport and by recording app
 • Workouts recorded twice are merged
@@ -12,7 +12,8 @@ OVERVIEW
 DETAILS PER WORKOUT
 • Heart rate with curve and time in heart rate zones
 • Exercises and sets for strength training, laps, notes
-• Speed or pace, power, elevation gain
+• Distance, calories and steps
+• Average pace or speed, average power, elevation gain
 
 REPORT
 • A4 PDF in three detail levels: compact, standard, detailed
@@ -20,10 +21,21 @@ REPORT
 • With your name and a comment
 • View it full screen, share or save it
 
+WHAT RAPPORT READS FROM HEALTH CONNECT, AND WHY
+• Workouts: the basis of the overview and the report
+• Heart rate: how intense a workout was, with curve and zones
+• Distance: how far you went, per workout and in total
+• Active and total calories: the effort of your workouts; total calories only where an app stores no active ones
+• Steps: the steps of a walk or run, and a hint when walks were saved as steps only
+• Speed: your average pace or speed
+• Power: your average watts, for example from a power meter
+• Elevation gain: how demanding a route was
+• Older data: reports on periods more than 30 days before you first allowed access
+
 PRIVACY
 • Read only: Rapport never changes your data
 • No internet permission: your data leaves the phone only when you share a report yourself
 • No account, no ads, no analytics
-• Optional data such as heart rate or distance is granted one by one
+• Everything except the workouts is optional and granted one by one
 
 Rapport is open source (MIT license). Rapport is not a medical device and does not diagnose anything.

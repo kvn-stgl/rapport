@@ -5,7 +5,7 @@ title: Rapport Datenschutzerklärung
 
 # Datenschutzerklärung
 
-*Gültig ab 26. Dezember 2026. [English version](../)*
+*Gültig ab 27. Dezember 2026. [English version](../)*
 
 Rapport liest Aktivitätsdaten aus Health Connect und macht daraus Berichte. Diese Seite führt genau auf, was die App liest, wozu und wohin die Daten gehen. Sie ist auch die Datenschutzerklärung für den Vertrieb über Google Play. Bei Abweichungen gilt die englische Fassung.
 
@@ -20,14 +20,15 @@ Rapport liest Aktivitätsdaten aus Health Connect und macht daraus Berichte. Die
 | Berechtigung | Wofür | Nötig |
 |---|---|---|
 | `READ_EXERCISE` | Die Aktivitäten selbst: Art, Beginn und Ende, Titel, Notizen, Abschnitte (Übungen, Sätze), Runden | Ja |
-| `READ_HEART_RATE` | Durchschnitts-, Minimal- und Maximalpuls je Aktivität, Pulskurve und Zonen | Nein |
-| `READ_DISTANCE` | Distanz je Aktivität | Nein |
-| `READ_ACTIVE_CALORIES_BURNED`, `READ_TOTAL_CALORIES_BURNED` | Kalorien je Aktivität | Nein |
-| `READ_STEPS` | Schritte je Aktivität; ein Hinweis, wenn Spaziergänge nur als Schritte erfasst wurden | Nein |
-| `READ_SPEED` | Durchschnittsgeschwindigkeit je Aktivität | Nein |
-| `READ_POWER` | Durchschnittsleistung je Aktivität (Radfahren, Rudern) | Nein |
-| `READ_ELEVATION_GAINED` | Höhenmeter je Aktivität | Nein |
-| `READ_HEALTH_DATA_HISTORY` | Berichte für Zeiträume, die mehr als 30 Tage vor der ersten Freigabe liegen, und der Vergleich mit dem Zeitraum davor | Nein |
+| `READ_HEART_RATE` | Durchschnitts- und Maximalpuls, Pulskurve und Zeit in den Pulszonen je Aktivität, damit du siehst, wie intensiv sie war: in den Details, im ausführlichen PDF und (Durchschnitt und Maximum) in der CSV. Der Minimalpuls erscheint nur in den Rohdaten des Entwicklermodus | Nein |
+| `READ_DISTANCE` | Distanz je Aktivität, je Sportart und als Summe eines Zeitraums sowie die Veränderung zum Zeitraum davor, damit du deinen Trainingsumfang verfolgen kannst: in Übersicht, Details, Widget, PDF und CSV | Nein |
+| `READ_ACTIVE_CALORIES_BURNED` | Kalorien je Aktivität und als Summe eines Zeitraums sowie die Veränderung zum Zeitraum davor, damit du den Aufwand einschätzen kannst: in Übersicht, Details, Widget, PDF und CSV | Nein |
+| `READ_TOTAL_CALORIES_BURNED` | Derselbe Kalorienwert für Aktivitäten, bei denen die aufzeichnende App nur die Gesamtkalorien speichert; er bliebe sonst leer | Nein |
+| `READ_STEPS` | Schritte während einer Aktivität: in den Details, im ausführlichen PDF und in der CSV. Außerdem ein Hinweis in der Übersicht, wenn Spaziergänge nur als Schritte erfasst wurden und deshalb fehlen | Nein |
+| `READ_SPEED` | Durchschnittliche Pace (Laufen, Gehen, Wandern) oder Geschwindigkeit (andere Sportarten) einer Aktivität, damit du siehst, wie schnell sie war: in den Details | Nein |
+| `READ_POWER` | Durchschnittsleistung einer Aktivität, zum Beispiel von einem Leistungsmesser beim Radfahren oder Rudern, um die Intensität zu vergleichen: in den Details und im ausführlichen PDF | Nein |
+| `READ_ELEVATION_GAINED` | Höhenmeter einer Aktivität, damit du siehst, wie anspruchsvoll eine Strecke war: in den Details, im ausführlichen PDF und in der CSV | Nein |
+| `READ_HEALTH_DATA_HISTORY` | Übersicht und Berichte für Zeiträume, die mehr als 30 Tage vor der ersten Freigabe liegen, und der Vergleich mit dem Zeitraum davor. Ohne sie fehlen ältere Aktivitäten | Nein |
 
 Ohne eine optionale Berechtigung funktioniert die App weiter; die passenden Werte bleiben leer. Alle Berechtigungen lassen sich jederzeit in den Einstellungen von Health Connect widerrufen.
 

@@ -5,7 +5,7 @@ title: Rapport privacy policy
 
 # Privacy policy
 
-*Effective December 26, 2026. [Deutsche Fassung](../privacy/de/)*
+*Effective December 27, 2026. [Deutsche Fassung](../privacy/de/)*
 
 Rapport reads activity data from Health Connect and turns it into reports. This page lists exactly what it reads, why, and where the data goes. It is also the privacy policy for distribution through Google Play.
 
@@ -20,14 +20,15 @@ Rapport reads activity data from Health Connect and turns it into reports. This 
 | Permission | Used for | Required |
 |---|---|---|
 | `READ_EXERCISE` | The activities themselves: type, start and end, title, notes, segments (exercises, sets), laps | Yes |
-| `READ_HEART_RATE` | Average, minimum and maximum heart rate per activity, heart rate curve and zones | No |
-| `READ_DISTANCE` | Distance per activity | No |
-| `READ_ACTIVE_CALORIES_BURNED`, `READ_TOTAL_CALORIES_BURNED` | Calories per activity | No |
-| `READ_STEPS` | Steps per activity; a hint when walks were recorded as steps only | No |
-| `READ_SPEED` | Average speed per activity | No |
-| `READ_POWER` | Average power per activity (cycling, rowing) | No |
-| `READ_ELEVATION_GAINED` | Elevation gain per activity | No |
-| `READ_HEALTH_DATA_HISTORY` | Reports for periods more than 30 days before the first permission grant, and the comparison with the period before them | No |
+| `READ_HEART_RATE` | Average and maximum heart rate, heart rate curve and time in the heart rate zones of each activity, to show how intense it was: in the details, the detailed PDF and (average and maximum) the CSV. The minimum appears only in the raw data of the developer mode | No |
+| `READ_DISTANCE` | Distance per activity, per sport and in total for a period, and its change against the period before, to follow your training volume: in the overview, the details, the widget, PDF and CSV | No |
+| `READ_ACTIVE_CALORIES_BURNED` | Calories per activity and in total for a period, and their change against the period before, to judge the effort: in the overview, the details, the widget, PDF and CSV | No |
+| `READ_TOTAL_CALORIES_BURNED` | The same calorie figure for activities whose recording app stored only total calories; it would be empty otherwise | No |
+| `READ_STEPS` | Steps taken during an activity: in the details, the detailed PDF and the CSV. Also a hint in the overview when walks were recorded as steps only, which explains why they are missing | No |
+| `READ_SPEED` | Average pace (running, walking, hiking) or average speed (other sports) of an activity, to see how fast it was: in the details | No |
+| `READ_POWER` | Average power of an activity, for example from a power meter when cycling or rowing, to compare the intensity: in the details and the detailed PDF | No |
+| `READ_ELEVATION_GAINED` | Elevation gain of an activity, to see how demanding a route was: in the details, the detailed PDF and the CSV | No |
+| `READ_HEALTH_DATA_HISTORY` | Overview and reports for periods more than 30 days before the first permission grant, and the comparison with the period before them. Without it, older activities are missing | No |
 
 Without an optional permission the app still works; the matching numbers stay empty. All permissions can be revoked at any time in the Health Connect settings.
 
