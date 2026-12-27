@@ -125,7 +125,7 @@ class StoreListingTest {
         previous = summarize(samplePreviousWeek(), weekBefore, BERLIN),
     )
     private val noActions = OverviewActions({}, {}, {}, {}, {}, {}, {}, {})
-    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {})
+    private val exportActions = ExportActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     // ---- Icon and feature graphic --------------------------------------------------------
 

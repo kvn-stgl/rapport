@@ -109,12 +109,15 @@ fun ExportScreen(modifier: Modifier = Modifier) {
             clock = container.clock,
             zone = container::zone,
             firstDayOfWeek = container::firstDayOfWeek,
+            exclusions = container.excluded,
         )
     }
     val options by vm.options.collectAsStateWithLifecycle()
     val result by vm.result.collectAsStateWithLifecycle()
     val choice by vm.period.collectAsStateWithLifecycle()
     val filter by vm.activeFilter.collectAsStateWithLifecycle()
+    val excluded by vm.excluded.collectAsStateWithLifecycle()
+    val picker by vm.picker.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
 
     val done = result as? ExportResult.Done
@@ -152,8 +155,10 @@ fun ExportScreen(modifier: Modifier = Modifier) {
             today = vm.today(),
             options = options,
             filter = filter,
+            excludedCount = vm.excludedCount(excluded, vm.range(choice)),
             result = result,
             actions = ExportActions(
+                onPickActivities = vm::openPicker,
                 onSelectPeriod = vm::selectPeriod,
                 onOptions = vm::update,
                 onCreate = vm::create,
@@ -176,9 +181,14 @@ fun ExportScreen(modifier: Modifier = Modifier) {
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
+    picker?.let {
+        ActivityPickerDialog(it, excluded, onInclude = vm::setIncluded, onIncludeAll = vm::includeAll, onDismiss = vm::closePicker)
+    }
 }
 
 class ExportActions(
+    /** Opens the list to leave out single activities. */
+    val onPickActivities: () -> Unit,
     val onSelectPeriod: (PeriodChoice) -> Unit,
     val onOptions: ((ExportOptions) -> ExportOptions) -> Unit,
     val onCreate: () -> Unit,
@@ -203,6 +213,8 @@ fun ExportContent(
     result: ExportResult,
     actions: ExportActions,
     modifier: Modifier = Modifier,
+    /** Activities of the period left out by hand. */
+    excludedCount: Int = 0,
 ) {
     val fmt = currentFmt()
     val scroll = rememberScrollState()
@@ -249,6 +261,20 @@ fun ExportContent(
         Column(width.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (filter.isActive) {
                 HintCard(Icons.Outlined.FilterAlt, stringResource(R.string.export_filter_active))
+            }
+            SectionCard(stringResource(R.string.export_activities)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (excludedCount == 0) {
+                            stringResource(R.string.export_activities_none_excluded)
+                        } else {
+                            pluralStringResource(R.plurals.export_activities_excluded, excludedCount, excludedCount)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilledTonalButton(onClick = actions.onPickActivities) { Text(stringResource(R.string.export_activities_choose)) }
+                }
             }
             SectionCard(stringResource(R.string.export_format)) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -398,7 +424,7 @@ private val ExportFormat.label: Int
         ExportFormat.CSV -> R.string.export_format_csv
     }
 
-private val ExportResult.Failed.Reason.message: Int
+internal val ExportResult.Failed.Reason.message: Int
     get() = when (this) {
         ExportResult.Failed.Reason.NO_PERMISSION -> R.string.export_error_permission
         ExportResult.Failed.Reason.UNAVAILABLE -> R.string.error_unavailable

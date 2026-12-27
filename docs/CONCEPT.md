@@ -57,6 +57,7 @@
 4. **Session detail:** key metrics, heart rate curve with zones, segments/sets, laps, notes, source app.
 5. **Export:**
    - Period and activity filter (shared with the overview).
+   - Single activities can be left out. The overview still shows them, the totals and the comparison in the report are without them, and the report does not mention it, as it is given to others. The choice is kept in memory only, until the app is closed.
    - Detail level: **Compact** (key figures and a table of all sessions), **Standard** (plus the chart per day and the breakdown by type), **Detailed** (plus a section per session with heart rate curve, zones and exercises; a section never splits across pages).
    - Name from the settings and an optional comment in the header.
    - Format, preview (rendered PDF pages, first CSV lines), then share or save.

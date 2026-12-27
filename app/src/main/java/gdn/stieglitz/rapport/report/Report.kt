@@ -5,6 +5,7 @@ import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivitySource
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.ExerciseSummary
 import gdn.stieglitz.rapport.domain.HeartRateSample
 import gdn.stieglitz.rapport.domain.HeartRateZones
@@ -18,6 +19,7 @@ import gdn.stieglitz.rapport.domain.comparedWith
 import gdn.stieglitz.rapport.domain.exerciseSummaries
 import gdn.stieglitz.rapport.domain.filtered
 import gdn.stieglitz.rapport.domain.loadPrevious
+import gdn.stieglitz.rapport.domain.without
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
@@ -64,6 +66,8 @@ data class ReportOptions(
     val filter: ActivityFilter,
     val maxHeartRate: Int,
     val fields: Set<ReportField> = ReportField.ALL,
+    /** Left out without a note in the report, which is given to others; the comparison leaves them out too. */
+    val excluded: Exclusions = Exclusions.NONE,
 )
 
 /**
@@ -82,7 +86,7 @@ suspend fun buildReport(
     // from another period cannot empty the report
     val all = data.summary.activities
     val filter = options.filter.restrictTo(all.map { it.type }.toSet(), all.mapNotNull { it.sourceApp }.toSet())
-    val summary = data.filtered(filter, zone)
+    val summary = data.filtered(filter, zone).without(options.excluded, zone, data.duplicates)
     var readHeartRate = OptionalData.HEART_RATE !in data.access.missingOptional
     var heartRateIncomplete = false
     val details = if (options.level == DetailLevel.DETAILED) {
@@ -123,7 +127,9 @@ suspend fun buildReport(
         maxHeartRate = options.maxHeartRate,
         details = details,
         heartRateIncomplete = heartRateIncomplete,
-        comparison = previous?.let { summary.comparedWith(it.filtered(filter, zone), now.toLocalDateTime(zone).date) },
+        comparison = previous?.let {
+            summary.comparedWith(it.filtered(filter, zone).without(options.excluded, zone), now.toLocalDateTime(zone).date)
+        },
         fields = options.fields,
     )
 }

@@ -4,9 +4,11 @@ import gdn.stieglitz.rapport.domain.ActivityFilter
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
+import gdn.stieglitz.rapport.domain.Exclusions
 import gdn.stieglitz.rapport.domain.OptionalData
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.loadPeriod
+import gdn.stieglitz.rapport.domain.summarize
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.FakeActivitySource
 import gdn.stieglitz.rapport.testing.at
@@ -82,6 +84,33 @@ class ReportTest {
         assertEquals(before, report.comparison?.previous)
         assertNull(report.comparison?.distancePercent)
         assertEquals(before.toInstants(BERLIN), source.activityQueries.last())
+    }
+
+    @Test
+    fun `excluded activities are missing in totals, details and the comparison`() = runTest {
+        val before = samplePreviousWeek()
+        source.activities = week + before
+        val excluded = Exclusions.NONE.exclude(week[1]).exclude(before[0])
+        val report = buildReport(
+            loadPeriod(source, range, BERLIN),
+            options(DetailLevel.DETAILED).copy(excluded = excluded),
+            source,
+            BERLIN,
+            now,
+            DateRange(LocalDate(2026, 11, 30), LocalDate(2026, 12, 6)),
+        )
+        val rest = summarize(week - week[1], range, BERLIN)
+        assertEquals(rest, report.summary)
+        assertEquals(rest.activities, report.details.map { it.activity })
+        assertEquals(rest.count - (before.size - 1), report.comparison?.count)
+    }
+
+    @Test
+    fun `excluding everything a filter leaves does not bring back the rest`() = runTest {
+        val filter = ActivityFilter.NONE.toggle(ActivityType.CYCLING)
+        val excluded = week.filter { it.type == ActivityType.CYCLING }.fold(Exclusions.NONE) { all, a -> all.exclude(a) }
+        val options = options(DetailLevel.COMPACT, filter).copy(excluded = excluded)
+        assertEquals(0, buildReport(loadPeriod(source, range, BERLIN), options, source, BERLIN, now).summary.count)
     }
 
     @Test
