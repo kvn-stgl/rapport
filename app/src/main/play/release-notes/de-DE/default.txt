@@ -1,5 +1,4 @@
 Neu:
-• Übersichtlicherer Export: „Erstellen“, „Teilen“ und „Speichern“ sind immer im Blick.
-• Einzelne Aktivitäten aus dem Bericht weglassen.
-• Auf Wunsch steht im PDF-Diagramm das Datum neben dem Wochentag.
-• Behoben: Absturz, wenn eine Einstellung nicht gespeichert werden konnte.
+• Aktivitäten heißen jetzt so, wie sie sind: zum Beispiel „Tennis“ statt „Rückschlagsport“ oder „Laufband“ statt „Laufen“.
+• Eigene Sportarten für Crosstrainer, Treppensteigen, HIIT und Bootcamp, Klettern, Rollstuhl und Skaten.
+• CSV mit neuer Spalte für den genauen Namen.

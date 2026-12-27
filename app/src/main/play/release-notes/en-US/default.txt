@@ -1,5 +1,4 @@
 New:
-• Clearer export: "Create", "Share" and "Save" always stay in view.
-• Leave single activities out of the report.
-• If you like, the PDF chart shows the date next to the weekday.
-• Fixed: a crash when a setting could not be saved.
+• Activities show their exact name, for example "Tennis" instead of "Racket sports" or "Treadmill" instead of "Running".
+• Types of their own for elliptical, stair climbing, HIIT and boot camp, climbing, wheelchair and skating.
+• CSV with a new column for the exact name.
