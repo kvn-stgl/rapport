@@ -30,6 +30,7 @@ internal fun rawValues(activity: Activity): List<Pair<String, String>> = buildLi
     add("id" to activity.id)
     add("sourceApp" to activity.sourceApp.toString())
     add("type" to activity.type.name)
+    add("sport" to activity.sport.toString())
     activity.record?.let { r ->
         add("exerciseType" to r.exerciseType.toString())
         add("recordingMethod" to r.recordingMethod.toString())

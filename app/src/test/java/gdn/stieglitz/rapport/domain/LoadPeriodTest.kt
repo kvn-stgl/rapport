@@ -26,6 +26,12 @@ class LoadPeriodTest {
         val source = FakeActivitySource(activities = listOf(activity("2026-12-08T18:00")), steps = 12_000)
         assertTrue(loadPeriod(source, week, BERLIN).stepsWithoutWalks)
 
+        // A climb is no walk, a wheelchair session takes the place of one
+        source.activities += activity("2026-12-10T18:00", type = ActivityType.CLIMBING)
+        assertTrue(loadPeriod(source, week, BERLIN).stepsWithoutWalks)
+        val wheelchair = FakeActivitySource(activities = listOf(activity("2026-12-08T18:00", type = ActivityType.WHEELCHAIR)), steps = 900)
+        assertFalse(loadPeriod(wheelchair, week, BERLIN).stepsWithoutWalks)
+
         source.activities += activity("2026-12-09T18:00", type = ActivityType.WALKING)
         assertFalse(loadPeriod(source, week, BERLIN).stepsWithoutWalks)
     }

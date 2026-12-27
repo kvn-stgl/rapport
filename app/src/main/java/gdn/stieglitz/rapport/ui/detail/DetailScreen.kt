@@ -105,7 +105,7 @@ fun DetailContent(
 ) {
     val fmt = currentFmt()
     val activity = state.activity
-    val title = activity.title ?: stringResource(activity.type.label)
+    val title = activity.title ?: stringResource(activity.label)
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -177,7 +177,7 @@ private fun Header(activity: Activity, state: DetailState.Ready, fmt: Fmt, modif
                 Icon(activity.type.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(activity.type.label), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(activity.label), style = MaterialTheme.typography.titleLarge)
                 Text(
                     stringResource(
                         R.string.detail_when,

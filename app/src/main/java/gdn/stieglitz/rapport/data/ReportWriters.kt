@@ -39,6 +39,7 @@ class ReportWriters(private val context: Context) {
         val labels = CsvLabels(
             header = resources.getStringArray(R.array.csv_header).toList(),
             typeLabel = { resources.getString(it.label) },
+            activityLabel = { resources.getString(it.label) },
             appName = appNames::nameOf,
         )
         val text = CsvWriter(CsvFormat.forDecimalComma(decimalComma), labels).write(report.summary.activities, report.zone, report.fields)

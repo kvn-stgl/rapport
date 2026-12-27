@@ -188,8 +188,7 @@ class PdfReportRenderer(private val resources: Resources, private val fmt: Fmt, 
         add(Spacer(14f))
     }
 
-    private fun activityTitle(a: Activity): String =
-        a.title?.let { "${resources.getString(a.type.label)}: $it" } ?: resources.getString(a.type.label)
+    private fun activityTitle(a: Activity): String = a.title?.let { "${resources.getString(a.label)}: $it" } ?: resources.getString(a.label)
 
     private fun metricsLine(a: Activity, fields: Set<ReportField>): String {
         val m = a.metrics

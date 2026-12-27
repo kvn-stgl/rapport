@@ -51,6 +51,51 @@
     <string name="type_martial_arts">Kampfsport</string>
     <string name="type_water_sports">Wassersport</string>
     <string name="type_other">Sonstiges</string>
+    <string name="sport_calisthenics">Calisthenics</string>
+    <string name="sport_treadmill">Laufband</string>
+    <string name="sport_stationary_bike">Heimtrainer</string>
+    <string name="sport_open_water_swimming">Freiwasserschwimmen</string>
+    <string name="sport_snowshoeing">Schneeschuhwandern</string>
+    <string name="sport_exercise_class">Fitnesskurs</string>
+    <string name="sport_gymnastics">Turnen</string>
+    <string name="sport_yoga">Yoga</string>
+    <string name="sport_pilates">Pilates</string>
+    <string name="sport_stretching">Dehnen</string>
+    <string name="sport_guided_breathing">Atemübungen</string>
+    <string name="sport_rowing_machine">Rudergerät</string>
+    <string name="sport_stair_machine">Stepper</string>
+    <string name="sport_hiit">HIIT</string>
+    <string name="sport_boot_camp">Bootcamp</string>
+    <string name="sport_skiing">Skifahren</string>
+    <string name="sport_snowboarding">Snowboarden</string>
+    <string name="sport_ice_skating">Eislaufen</string>
+    <string name="sport_ice_hockey">Eishockey</string>
+    <string name="sport_soccer">Fußball</string>
+    <string name="sport_basketball">Basketball</string>
+    <string name="sport_volleyball">Volleyball</string>
+    <string name="sport_handball">Handball</string>
+    <string name="sport_baseball">Baseball</string>
+    <string name="sport_softball">Softball</string>
+    <string name="sport_cricket">Cricket</string>
+    <string name="sport_rugby">Rugby</string>
+    <string name="sport_american_football">American Football</string>
+    <string name="sport_australian_football">Australian Football</string>
+    <string name="sport_frisbee">Frisbee</string>
+    <string name="sport_golf">Golf</string>
+    <string name="sport_roller_hockey">Rollhockey</string>
+    <string name="sport_water_polo">Wasserball</string>
+    <string name="sport_tennis">Tennis</string>
+    <string name="sport_badminton">Badminton</string>
+    <string name="sport_squash">Squash</string>
+    <string name="sport_table_tennis">Tischtennis</string>
+    <string name="sport_racquetball">Racquetball</string>
+    <string name="sport_boxing">Boxen</string>
+    <string name="sport_fencing">Fechten</string>
+    <string name="sport_paddling">Paddeln</string>
+    <string name="sport_sailing">Segeln</string>
+    <string name="sport_surfing">Surfen</string>
+    <string name="sport_scuba_diving">Tauchen</string>
+    <string name="sport_paragliding">Gleitschirmfliegen</string>
     <string name="format_range">%1$s bis %2$s</string>
     <string name="format_hours_minutes">%1$d h %2$02d min</string>
     <string name="format_minutes">%1$d min</string>
@@ -298,6 +343,7 @@
         <item>Start</item>
         <item>Ende</item>
         <item>Art</item>
+        <item>Aktivität</item>
         <item>Titel</item>
         <item>Dauer (min)</item>
         <item>Distanz (km)</item>

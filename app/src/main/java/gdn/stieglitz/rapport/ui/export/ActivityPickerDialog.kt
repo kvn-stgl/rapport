@@ -98,7 +98,7 @@ private fun Choices(state: ActivityPicker.Ready, excluded: Exclusions, onInclude
                 activity.sourceApp?.let(appNames::nameOf),
             ).joinToString(stringResource(R.string.list_separator))
             OptionRow(
-                activity.title ?: stringResource(activity.type.label),
+                activity.title ?: stringResource(activity.label),
                 description,
                 Modifier.toggleable(on, role = Role.Checkbox) { onInclude(activity, it) },
             ) { Checkbox(on, onCheckedChange = null) }

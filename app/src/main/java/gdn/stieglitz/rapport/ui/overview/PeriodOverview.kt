@@ -426,7 +426,7 @@ private fun ActivityRow(
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    activity.title ?: stringResource(activity.type.label),
+                    activity.title ?: stringResource(activity.label),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (included) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

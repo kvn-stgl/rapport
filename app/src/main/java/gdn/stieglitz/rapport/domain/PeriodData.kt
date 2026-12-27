@@ -15,6 +15,7 @@ data class PeriodData(
     val duplicates: Map<String, List<Activity>> = emptyMap(),
 )
 
+// Without climbing: a climb says nothing about the walks of the period
 private val walkLike = setOf(ActivityType.WALKING, ActivityType.RUNNING, ActivityType.HIKING, ActivityType.WHEELCHAIR)
 
 /** Reads, deduplicates and summarizes the activities of [range]. */

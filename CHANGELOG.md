@@ -6,6 +6,8 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 
 - Elliptical is now an activity type of its own, with its own icon and color, in the overview, the filter, PDF and CSV. It was shown as "Workout" before.
 - More activity types of their own: wheelchair (was "Walking"), climbing (was "Hiking"), stair climbing, HIIT and boot camp (were "Workout"), skating (was "Other").
+- Activities show their exact name, for example "Tennis" instead of "Racket sports" or "Treadmill" instead of "Running": in the overview, the details, PDF and CSV. Filter, totals and colors keep the groups; the CSV has a new column "Activity" for the exact name next to "Type".
+- When two apps recorded the same activity, the more exact name is shown, for example "Elliptical" instead of "Workout".
 
 ## 0.7.0 (2026-12-27)
 
