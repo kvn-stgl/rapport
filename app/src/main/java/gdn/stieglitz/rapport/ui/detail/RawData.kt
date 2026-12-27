@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import gdn.stieglitz.rapport.R
 import gdn.stieglitz.rapport.domain.Activity
+import gdn.stieglitz.rapport.domain.countPerApp
 import gdn.stieglitz.rapport.ui.components.SectionCard
 import gdn.stieglitz.rapport.ui.debug.KeyValue
 
@@ -14,6 +15,8 @@ internal fun RawData(state: DetailState.Ready, modifier: Modifier) {
     SectionCard(stringResource(R.string.debug_raw_data), modifier) {
         rawValues(state.activity).forEach { (key, value) -> KeyValue(key, value) }
         KeyValue("heartRateSamples", state.heartRate?.size.toString())
+        // Heart rate is matched by time only, so it may come from other apps than the activity
+        state.heartRate?.let { samples -> countPerApp(samples) { it.sourceApp } }?.let { KeyValue("heartRateSourceApps", it) }
     }
     if (state.duplicates.isNotEmpty()) {
         SectionCard(stringResource(R.string.debug_hidden_duplicates), modifier) {

@@ -27,11 +27,13 @@ class LoggingActivitySource(
     override suspend fun activities(from: Instant, to: Instant): List<Activity> = logged(
         "activities($from, $to)",
         { "${it.size} records" },
-        { list -> list.groupingBy { it.sourceApp }.eachCount().entries.joinToString("\n") { (app, n) -> "$app: $n" }.ifEmpty { null } },
+        { list -> countPerApp(list) { it.sourceApp } },
     ) { source.activities(from, to) }
 
     override suspend fun heartRate(from: Instant, to: Instant): List<HeartRateSample> =
-        logged("heartRate($from, $to)", { "${it.size} samples" }) { source.heartRate(from, to) }
+        logged("heartRate($from, $to)", { "${it.size} samples" }, { list -> countPerApp(list) { it.sourceApp } }) {
+            source.heartRate(from, to)
+        }
 
     override suspend fun steps(from: Instant, to: Instant): Long? =
         logged("steps($from, $to)", { if (it == null) "no data" else "has data" }) { source.steps(from, to) }
@@ -58,3 +60,7 @@ class LoggingActivitySource(
         const val MAX_CAUSES = 5
     }
 }
+
+/** One line per app with the number of its [items], for the developer mode; null without any. */
+fun <T> countPerApp(items: List<T>, app: (T) -> String?): String? =
+    items.groupingBy(app).eachCount().entries.joinToString("\n") { (name, n) -> "$name: $n" }.ifEmpty { null }
