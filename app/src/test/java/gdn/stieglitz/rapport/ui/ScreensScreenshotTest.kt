@@ -24,6 +24,7 @@ import gdn.stieglitz.rapport.domain.PeriodData
 import gdn.stieglitz.rapport.domain.Settings
 import gdn.stieglitz.rapport.domain.SourceAccess
 import gdn.stieglitz.rapport.domain.SourceRecord
+import gdn.stieglitz.rapport.domain.Sport
 import gdn.stieglitz.rapport.domain.WeeklyReminder
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.domain.summarize
@@ -136,6 +137,18 @@ class ScreensScreenshotTest {
         )
         val summary = summarize(activities, range, BERLIN)
         capture("overview_more_types_de", content = overview(ready.copy(data = data.copy(summary = summary), summary = summary)))
+    }
+
+    @Test
+    @Config(qualifiers = "+de-h2000dp")
+    fun overview_exact_names_de() {
+        val activities = listOf(
+            activity("2026-12-07T18:00", 60.minutes, ActivityType.RACKET_SPORTS).copy(sport = Sport.TENNIS),
+            activity("2026-12-09T18:00", 45.minutes, ActivityType.RACKET_SPORTS).copy(sport = Sport.TABLE_TENNIS),
+            activity("2026-12-13T10:00", 30.minutes, ActivityType.RUNNING).copy(sport = Sport.TREADMILL),
+        )
+        val summary = summarize(activities, range, BERLIN)
+        capture("overview_exact_names_de", content = overview(ready.copy(data = data.copy(summary = summary), summary = summary)))
     }
 
     @Test

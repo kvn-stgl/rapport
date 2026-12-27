@@ -5,92 +5,85 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.Exercise
 import gdn.stieglitz.rapport.domain.SegmentKind
+import gdn.stieglitz.rapport.domain.Sport
 
 /** Maps Health Connect exercise types onto the app's coarser [ActivityType]. */
-internal fun activityTypeOf(exerciseType: Int): ActivityType = exerciseTypes[exerciseType] ?: ActivityType.OTHER
+internal fun activityTypeOf(exerciseType: Int): ActivityType =
+    sportOf(exerciseType)?.type ?: exerciseTypes[exerciseType] ?: ActivityType.OTHER
 
-private val exerciseTypes: Map<Int, ActivityType> = buildMap {
-    fun put(type: ActivityType, vararg codes: Int) = codes.forEach { put(it, type) }
-    with(ExerciseSessionRecord) {
-        put(
-            ActivityType.STRENGTH,
-            EXERCISE_TYPE_STRENGTH_TRAINING,
-            EXERCISE_TYPE_WEIGHTLIFTING,
-            EXERCISE_TYPE_CALISTHENICS,
-        )
-        put(ActivityType.WALKING, EXERCISE_TYPE_WALKING)
-        put(ActivityType.WHEELCHAIR, EXERCISE_TYPE_WHEELCHAIR)
-        put(ActivityType.RUNNING, EXERCISE_TYPE_RUNNING, EXERCISE_TYPE_RUNNING_TREADMILL)
-        put(ActivityType.CYCLING, EXERCISE_TYPE_BIKING, EXERCISE_TYPE_BIKING_STATIONARY)
-        put(ActivityType.SWIMMING, EXERCISE_TYPE_SWIMMING_POOL, EXERCISE_TYPE_SWIMMING_OPEN_WATER)
-        put(
-            ActivityType.HIKING,
-            EXERCISE_TYPE_HIKING,
-            EXERCISE_TYPE_SNOWSHOEING,
-        )
-        put(ActivityType.CLIMBING, EXERCISE_TYPE_ROCK_CLIMBING)
-        put(
-            ActivityType.WORKOUT,
-            EXERCISE_TYPE_OTHER_WORKOUT,
-            EXERCISE_TYPE_EXERCISE_CLASS,
-            EXERCISE_TYPE_GYMNASTICS,
-        )
-        put(
-            ActivityType.YOGA,
-            EXERCISE_TYPE_YOGA,
-            EXERCISE_TYPE_PILATES,
-            EXERCISE_TYPE_STRETCHING,
-            EXERCISE_TYPE_GUIDED_BREATHING,
-        )
-        put(ActivityType.HIIT, EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING, EXERCISE_TYPE_BOOT_CAMP)
-        put(ActivityType.STAIR_CLIMBING, EXERCISE_TYPE_STAIR_CLIMBING, EXERCISE_TYPE_STAIR_CLIMBING_MACHINE)
-        put(ActivityType.ELLIPTICAL, EXERCISE_TYPE_ELLIPTICAL)
-        put(ActivityType.ROWING, EXERCISE_TYPE_ROWING, EXERCISE_TYPE_ROWING_MACHINE)
-        put(
-            ActivityType.WINTER_SPORTS,
-            EXERCISE_TYPE_SKIING,
-            EXERCISE_TYPE_SNOWBOARDING,
-            EXERCISE_TYPE_ICE_SKATING,
-            EXERCISE_TYPE_ICE_HOCKEY,
-        )
-        put(
-            ActivityType.BALL_SPORTS,
-            EXERCISE_TYPE_SOCCER,
-            EXERCISE_TYPE_BASKETBALL,
-            EXERCISE_TYPE_VOLLEYBALL,
-            EXERCISE_TYPE_HANDBALL,
-            EXERCISE_TYPE_BASEBALL,
-            EXERCISE_TYPE_SOFTBALL,
-            EXERCISE_TYPE_CRICKET,
-            EXERCISE_TYPE_RUGBY,
-            EXERCISE_TYPE_FOOTBALL_AMERICAN,
-            EXERCISE_TYPE_FOOTBALL_AUSTRALIAN,
-            EXERCISE_TYPE_FRISBEE_DISC,
-            EXERCISE_TYPE_GOLF,
-            EXERCISE_TYPE_ROLLER_HOCKEY,
-            EXERCISE_TYPE_WATER_POLO,
-        )
-        put(
-            ActivityType.RACKET_SPORTS,
-            EXERCISE_TYPE_TENNIS,
-            EXERCISE_TYPE_BADMINTON,
-            EXERCISE_TYPE_SQUASH,
-            EXERCISE_TYPE_TABLE_TENNIS,
-            EXERCISE_TYPE_RACQUETBALL,
-        )
-        put(ActivityType.DANCING, EXERCISE_TYPE_DANCING)
-        put(ActivityType.MARTIAL_ARTS, EXERCISE_TYPE_MARTIAL_ARTS, EXERCISE_TYPE_BOXING, EXERCISE_TYPE_FENCING)
-        put(
-            ActivityType.WATER_SPORTS,
-            EXERCISE_TYPE_PADDLING,
-            EXERCISE_TYPE_SAILING,
-            EXERCISE_TYPE_SURFING,
-            EXERCISE_TYPE_SCUBA_DIVING,
-        )
-        put(ActivityType.SKATING, EXERCISE_TYPE_SKATING)
-        // Paragliding fits nowhere better
-        put(ActivityType.OTHER, EXERCISE_TYPE_PARAGLIDING)
-    }
+/** The exact sport of a Health Connect exercise type, or null when the [ActivityType] already names it. */
+internal fun sportOf(exerciseType: Int): Sport? = sports[exerciseType]
+
+private val exerciseTypes: Map<Int, ActivityType> = with(ExerciseSessionRecord) {
+    mapOf(
+        EXERCISE_TYPE_STRENGTH_TRAINING to ActivityType.STRENGTH,
+        // Many apps store any strength training as weightlifting, so it gets no name of its own
+        EXERCISE_TYPE_WEIGHTLIFTING to ActivityType.STRENGTH,
+        EXERCISE_TYPE_WALKING to ActivityType.WALKING,
+        EXERCISE_TYPE_WHEELCHAIR to ActivityType.WHEELCHAIR,
+        EXERCISE_TYPE_RUNNING to ActivityType.RUNNING,
+        EXERCISE_TYPE_BIKING to ActivityType.CYCLING,
+        EXERCISE_TYPE_SWIMMING_POOL to ActivityType.SWIMMING,
+        EXERCISE_TYPE_HIKING to ActivityType.HIKING,
+        EXERCISE_TYPE_ROCK_CLIMBING to ActivityType.CLIMBING,
+        EXERCISE_TYPE_OTHER_WORKOUT to ActivityType.WORKOUT,
+        EXERCISE_TYPE_ELLIPTICAL to ActivityType.ELLIPTICAL,
+        EXERCISE_TYPE_STAIR_CLIMBING to ActivityType.STAIR_CLIMBING,
+        EXERCISE_TYPE_ROWING to ActivityType.ROWING,
+        EXERCISE_TYPE_DANCING to ActivityType.DANCING,
+        EXERCISE_TYPE_MARTIAL_ARTS to ActivityType.MARTIAL_ARTS,
+        EXERCISE_TYPE_SKATING to ActivityType.SKATING,
+    )
+}
+
+private val sports: Map<Int, Sport> = with(ExerciseSessionRecord) {
+    mapOf(
+        EXERCISE_TYPE_CALISTHENICS to Sport.CALISTHENICS,
+        EXERCISE_TYPE_RUNNING_TREADMILL to Sport.TREADMILL,
+        EXERCISE_TYPE_BIKING_STATIONARY to Sport.STATIONARY_BIKE,
+        EXERCISE_TYPE_SWIMMING_OPEN_WATER to Sport.OPEN_WATER_SWIMMING,
+        EXERCISE_TYPE_SNOWSHOEING to Sport.SNOWSHOEING,
+        EXERCISE_TYPE_EXERCISE_CLASS to Sport.EXERCISE_CLASS,
+        EXERCISE_TYPE_GYMNASTICS to Sport.GYMNASTICS,
+        EXERCISE_TYPE_YOGA to Sport.YOGA,
+        EXERCISE_TYPE_PILATES to Sport.PILATES,
+        EXERCISE_TYPE_STRETCHING to Sport.STRETCHING,
+        EXERCISE_TYPE_GUIDED_BREATHING to Sport.GUIDED_BREATHING,
+        EXERCISE_TYPE_ROWING_MACHINE to Sport.ROWING_MACHINE,
+        EXERCISE_TYPE_STAIR_CLIMBING_MACHINE to Sport.STAIR_MACHINE,
+        EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING to Sport.HIIT,
+        EXERCISE_TYPE_BOOT_CAMP to Sport.BOOT_CAMP,
+        EXERCISE_TYPE_SKIING to Sport.SKIING,
+        EXERCISE_TYPE_SNOWBOARDING to Sport.SNOWBOARDING,
+        EXERCISE_TYPE_ICE_SKATING to Sport.ICE_SKATING,
+        EXERCISE_TYPE_ICE_HOCKEY to Sport.ICE_HOCKEY,
+        EXERCISE_TYPE_SOCCER to Sport.SOCCER,
+        EXERCISE_TYPE_BASKETBALL to Sport.BASKETBALL,
+        EXERCISE_TYPE_VOLLEYBALL to Sport.VOLLEYBALL,
+        EXERCISE_TYPE_HANDBALL to Sport.HANDBALL,
+        EXERCISE_TYPE_BASEBALL to Sport.BASEBALL,
+        EXERCISE_TYPE_SOFTBALL to Sport.SOFTBALL,
+        EXERCISE_TYPE_CRICKET to Sport.CRICKET,
+        EXERCISE_TYPE_RUGBY to Sport.RUGBY,
+        EXERCISE_TYPE_FOOTBALL_AMERICAN to Sport.AMERICAN_FOOTBALL,
+        EXERCISE_TYPE_FOOTBALL_AUSTRALIAN to Sport.AUSTRALIAN_FOOTBALL,
+        EXERCISE_TYPE_FRISBEE_DISC to Sport.FRISBEE,
+        EXERCISE_TYPE_GOLF to Sport.GOLF,
+        EXERCISE_TYPE_ROLLER_HOCKEY to Sport.ROLLER_HOCKEY,
+        EXERCISE_TYPE_WATER_POLO to Sport.WATER_POLO,
+        EXERCISE_TYPE_TENNIS to Sport.TENNIS,
+        EXERCISE_TYPE_BADMINTON to Sport.BADMINTON,
+        EXERCISE_TYPE_SQUASH to Sport.SQUASH,
+        EXERCISE_TYPE_TABLE_TENNIS to Sport.TABLE_TENNIS,
+        EXERCISE_TYPE_RACQUETBALL to Sport.RACQUETBALL,
+        EXERCISE_TYPE_BOXING to Sport.BOXING,
+        EXERCISE_TYPE_FENCING to Sport.FENCING,
+        EXERCISE_TYPE_PADDLING to Sport.PADDLING,
+        EXERCISE_TYPE_SAILING to Sport.SAILING,
+        EXERCISE_TYPE_SURFING to Sport.SURFING,
+        EXERCISE_TYPE_SCUBA_DIVING to Sport.SCUBA_DIVING,
+        EXERCISE_TYPE_PARAGLIDING to Sport.PARAGLIDING,
+    )
 }
 
 /** Kind and exercise of a Health Connect segment type. */

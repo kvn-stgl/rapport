@@ -5,6 +5,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.Exercise
 import gdn.stieglitz.rapport.domain.SegmentKind
+import gdn.stieglitz.rapport.domain.Sport
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -33,6 +34,22 @@ class HealthConnectMappingTest {
     @Test
     fun `every activity type is reachable from an exercise type`() {
         assertEquals(ActivityType.entries.toSet(), (0..200).map { activityTypeOf(it) }.toSet())
+    }
+
+    @Test
+    fun `an exact sport is known where the group says too little`() {
+        assertEquals(Sport.TENNIS, sportOf(ExerciseSessionRecord.EXERCISE_TYPE_TENNIS))
+        assertEquals(ActivityType.RACKET_SPORTS, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_TENNIS))
+        assertEquals(Sport.TREADMILL, sportOf(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL))
+        assertEquals(null, sportOf(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING))
+        assertEquals(Sport.entries.toSet(), (0..200).mapNotNull { sportOf(it) }.toSet())
+    }
+
+    @Test
+    fun `every Health Connect exercise type is mapped`() {
+        val unmapped = ExerciseSessionRecord.EXERCISE_TYPE_INT_TO_STRING_MAP.keys
+            .filter { activityTypeOf(it) == ActivityType.OTHER && sportOf(it) == null }
+        assertEquals(emptyList<Int>(), unmapped)
     }
 
     @Test

@@ -193,6 +193,7 @@ class HealthConnectActivitySource(private val context: Context) : ActivitySource
                 clientRecordId = metadata.clientRecordId,
                 clientRecordVersion = metadata.clientRecordVersion,
             ),
+            sport = sportOf(exerciseType),
         )
     }
 

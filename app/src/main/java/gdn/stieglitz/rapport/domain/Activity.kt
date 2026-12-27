@@ -24,6 +24,8 @@ data class Activity(
     val laps: List<Lap> = emptyList(),
     /** How the data source stored it, for the developer mode. */
     val record: SourceRecord? = null,
+    /** The exact sport within [type], when the source tells more than the type does. */
+    val sport: Sport? = null,
 ) {
     /** Wall-clock time between start and end. */
     val elapsed: Duration get() = end - start

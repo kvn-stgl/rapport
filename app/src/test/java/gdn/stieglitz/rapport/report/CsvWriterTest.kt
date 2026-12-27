@@ -3,6 +3,7 @@ package gdn.stieglitz.rapport.report
 import gdn.stieglitz.rapport.domain.ActivityMetrics
 import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.ReportField
+import gdn.stieglitz.rapport.domain.Sport
 import gdn.stieglitz.rapport.testing.BERLIN
 import gdn.stieglitz.rapport.testing.activity
 import kotlin.time.Duration.Companion.minutes
@@ -13,7 +14,7 @@ import org.junit.Test
 class CsvWriterTest {
     private val labels = CsvLabels(
         header = (1..CsvLabels.COLUMNS).map { "c$it" },
-        typeLabel = { it.name.lowercase() },
+        activityLabel = { (it.sport?.name ?: it.type.name).lowercase() },
         appName = { "App($it)" },
     )
 
@@ -39,6 +40,12 @@ class CsvWriterTest {
     fun `comma format uses dots and quotes values with commas`() {
         val row = rows(CsvFormat.forDecimalComma(false), run)[1]
         assertEquals("2026-12-08,07:30,08:04,running,\"Morning, easy\",34,6.12,403,148,171,,,App(com.example.watch),", row)
+    }
+
+    @Test
+    fun `the exact sport replaces the name of its group`() {
+        val match = activity("2026-12-08T07:30", type = ActivityType.RACKET_SPORTS).copy(sport = Sport.TENNIS)
+        assertTrue(rows(CsvFormat.forDecimalComma(false), match)[1].contains(",tennis,"))
     }
 
     @Test

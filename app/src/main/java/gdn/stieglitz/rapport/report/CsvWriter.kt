@@ -1,7 +1,6 @@
 package gdn.stieglitz.rapport.report
 
 import gdn.stieglitz.rapport.domain.Activity
-import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.ReportField
 import gdn.stieglitz.rapport.domain.day
 import kotlin.math.abs
@@ -37,7 +36,7 @@ class CsvWriter(private val format: CsvFormat, private val labels: CsvLabels) {
             a.day(zone).toString(),
             a.start.toLocalDateTime(zone).time.hhmm(),
             a.end.toLocalDateTime(zone).time.hhmm(),
-            labels.typeLabel(a.type),
+            labels.activityLabel(a),
             a.title.orEmpty(),
             a.duration.inWholeMinutes.toString(),
             m.distanceMeters?.let { number(it / 1000, 2) }.orEmpty(),
@@ -100,7 +99,7 @@ data class CsvFormat(val delimiter: Char, val decimalComma: Boolean) {
 class CsvLabels(
     /** Column titles in the order of [CsvWriter]'s columns (14). */
     val header: List<String>,
-    val typeLabel: (ActivityType) -> String,
+    val activityLabel: (Activity) -> String,
     val appName: (String) -> String,
 ) {
     init {

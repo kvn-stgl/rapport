@@ -9,6 +9,7 @@ import gdn.stieglitz.rapport.domain.ActivityType
 import gdn.stieglitz.rapport.domain.DateRange
 import gdn.stieglitz.rapport.domain.DetailLevel
 import gdn.stieglitz.rapport.domain.ReportField
+import gdn.stieglitz.rapport.domain.Sport
 import gdn.stieglitz.rapport.domain.loadPeriod
 import gdn.stieglitz.rapport.report.Report
 import gdn.stieglitz.rapport.report.ReportOptions
@@ -108,6 +109,15 @@ class PdfReportRendererTest {
     @Config(qualifiers = "de")
     fun chart_dates_de() {
         capture("chart_dates_de", report(DetailLevel.STANDARD, chartDates = true))
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun exact_names_de() {
+        val sports = mapOf(ActivityType.RUNNING to Sport.TREADMILL, ActivityType.CYCLING to Sport.STATIONARY_BIKE)
+        val report = report(DetailLevel.STANDARD)
+        val named = report.summary.activities.map { it.copy(sport = sports[it.type]) }
+        capture("exact_names_de", report.copy(summary = report.summary.copy(activities = named)))
     }
 
     @Test
