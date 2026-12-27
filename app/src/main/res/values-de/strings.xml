@@ -38,6 +38,12 @@
     <string name="type_workout">Workout</string>
     <string name="type_yoga">Yoga und Dehnen</string>
     <string name="type_rowing">Rudern</string>
+    <string name="type_elliptical">Crosstrainer</string>
+    <string name="type_stair_climbing">Treppensteigen</string>
+    <string name="type_hiit">HIIT und Bootcamp</string>
+    <string name="type_wheelchair">Rollstuhl</string>
+    <string name="type_climbing">Klettern</string>
+    <string name="type_skating">Skaten</string>
     <string name="type_winter_sports">Wintersport</string>
     <string name="type_ball_sports">Ballsport</string>
     <string name="type_racket_sports">Rückschlagsport</string>

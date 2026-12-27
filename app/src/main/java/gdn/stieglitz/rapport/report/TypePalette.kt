@@ -6,7 +6,7 @@ import gdn.stieglitz.rapport.domain.ActivityType
  * Colors per activity type as ARGB, shared by the in-app charts and the PDF so both look
  * alike. Pure Kotlin on purpose (iOS later).
  *
- * Types are grouped into eight hues that stay distinguishable for common color vision
+ * Types are grouped into nine hues that stay distinguishable for common color vision
  * deficiencies; related types share a hue, since a week rarely has more than a few types.
  */
 object TypePalette {
@@ -17,17 +17,36 @@ object TypePalette {
     private const val SKY = 0xFF2D8FD5.toInt()
     private const val ROSE = 0xFFC94C8A.toInt()
     private const val OLIVE = 0xFF6F8F2A.toInt()
+    private const val BROWN = 0xFF8A5A3C.toInt()
     private const val SLATE = 0xFF7A7F8C.toInt()
 
     fun argb(type: ActivityType): Int = when (type) {
         ActivityType.STRENGTH -> INDIGO
-        ActivityType.WALKING, ActivityType.HIKING -> TEAL
+
+        ActivityType.WALKING, ActivityType.HIKING, ActivityType.WHEELCHAIR -> TEAL
+
         ActivityType.RUNNING -> CORAL
+
         ActivityType.CYCLING -> AMBER
-        ActivityType.SWIMMING, ActivityType.ROWING, ActivityType.WATER_SPORTS, ActivityType.WINTER_SPORTS -> SKY
-        ActivityType.WORKOUT, ActivityType.MARTIAL_ARTS -> ROSE
+
+        ActivityType.SWIMMING,
+        ActivityType.ROWING,
+        ActivityType.WATER_SPORTS,
+        ActivityType.WINTER_SPORTS,
+        ActivityType.SKATING,
+        -> SKY
+
+        ActivityType.WORKOUT, ActivityType.HIIT, ActivityType.MARTIAL_ARTS -> ROSE
+
+        ActivityType.ELLIPTICAL, ActivityType.CLIMBING -> BROWN
+
         ActivityType.YOGA, ActivityType.DANCING -> OLIVE
-        ActivityType.BALL_SPORTS, ActivityType.RACKET_SPORTS, ActivityType.OTHER -> SLATE
+
+        ActivityType.STAIR_CLIMBING,
+        ActivityType.BALL_SPORTS,
+        ActivityType.RACKET_SPORTS,
+        ActivityType.OTHER,
+        -> SLATE
     }
 
     /** Colors of heart rate zones 1 to 5 (index 0 = below zone 1). */

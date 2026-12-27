@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow `vX.Y.Z` tags; see the README for how releases are built.
 
+## 0.7.1 (2026-12-27)
+
+- Elliptical is now an activity type of its own, with its own icon and color, in the overview, the filter, PDF and CSV. It was shown as "Workout" before.
+- More activity types of their own: wheelchair (was "Walking"), climbing (was "Hiking"), stair climbing, HIIT and boot camp (were "Workout"), skating (was "Other").
+
 ## 0.7.0 (2026-12-27)
 
 - Fixed: the app crashed when a setting could not be saved, for example because the storage was full. It now shows a message.

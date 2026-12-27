@@ -15,7 +15,24 @@ class HealthConnectMappingTest {
         assertEquals(ActivityType.WALKING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
         assertEquals(ActivityType.CYCLING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY))
         assertEquals(ActivityType.SWIMMING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL))
+        assertEquals(ActivityType.ELLIPTICAL, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL))
         assertEquals(ActivityType.WORKOUT, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT))
+    }
+
+    @Test
+    fun `types that a group would name wrongly have their own`() {
+        assertEquals(ActivityType.WHEELCHAIR, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_WHEELCHAIR))
+        assertEquals(ActivityType.CLIMBING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_ROCK_CLIMBING))
+        assertEquals(ActivityType.STAIR_CLIMBING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING))
+        assertEquals(ActivityType.STAIR_CLIMBING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE))
+        assertEquals(ActivityType.HIIT, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING))
+        assertEquals(ActivityType.HIIT, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_BOOT_CAMP))
+        assertEquals(ActivityType.SKATING, activityTypeOf(ExerciseSessionRecord.EXERCISE_TYPE_SKATING))
+    }
+
+    @Test
+    fun `every activity type is reachable from an exercise type`() {
+        assertEquals(ActivityType.entries.toSet(), (0..200).map { activityTypeOf(it) }.toSet())
     }
 
     @Test

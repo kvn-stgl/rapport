@@ -53,6 +53,30 @@ class DeduplicateTest {
     }
 
     @Test
+    fun `an elliptical session labeled workout by another app is the same session`() {
+        val watch =
+            activity("2026-12-08T07:00", 30.minutes, ActivityType.ELLIPTICAL, id = "watch", metrics = ActivityMetrics(avgHeartRate = 130))
+        val phone = activity("2026-12-08T07:03", 30.minutes, ActivityType.WORKOUT, id = "phone")
+        assertEquals(listOf("watch"), deduplicate(listOf(phone, watch)).map { it.id })
+    }
+
+    @Test
+    fun `types with a more general name in another app are the same session`() {
+        val pairs = listOf(
+            ActivityType.WHEELCHAIR to ActivityType.WALKING,
+            ActivityType.CLIMBING to ActivityType.HIKING,
+            ActivityType.STAIR_CLIMBING to ActivityType.WORKOUT,
+            ActivityType.HIIT to ActivityType.WORKOUT,
+            ActivityType.SKATING to ActivityType.OTHER,
+        )
+        for ((specific, general) in pairs) {
+            val a = activity("2026-12-08T07:00", 30.minutes, specific)
+            val b = activity("2026-12-08T07:03", 30.minutes, general)
+            assertEquals("$specific and $general", 1, deduplicate(listOf(a, b)).size)
+        }
+    }
+
+    @Test
     fun `unrelated types need an almost exact overlap`() {
         val cycling = activity("2026-12-08T07:00", 60.minutes, ActivityType.CYCLING)
         val workout = activity("2026-12-08T07:05", 60.minutes, ActivityType.WORKOUT)
