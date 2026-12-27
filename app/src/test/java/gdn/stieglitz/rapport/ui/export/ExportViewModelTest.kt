@@ -294,6 +294,26 @@ class ExportViewModelTest {
     }
 
     @Test
+    fun `changing the period or an option while a report is made starts over`() = runTest(dispatcher) {
+        val writing = CompletableDeferred<Unit>()
+        backend.blockFirstWrite = writing
+        val vm = vm()
+        vm.create()
+        advanceUntilIdle()
+        vm.selectPeriod(PeriodChoice(PeriodPreset.THIS_WEEK))
+        vm.update { it.copy(comment = "New") }
+        writing.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(vm.range(), (vm.result.value as ExportResult.Done).range)
+        assertEquals("New", backend.pdfReports.last().comment)
+
+        // Picking what is already selected keeps the finished report
+        vm.selectPeriod(PeriodChoice(PeriodPreset.THIS_WEEK))
+        vm.update { it.copy(comment = "New") }
+        assertTrue(vm.result.value is ExportResult.Done)
+    }
+
+    @Test
     fun `csv uses the csv writer`() = runTest(dispatcher) {
         val vm = vm()
         vm.update { it.copy(format = ExportFormat.CSV) }

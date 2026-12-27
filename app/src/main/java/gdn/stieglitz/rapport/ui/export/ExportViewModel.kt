@@ -247,16 +247,21 @@ class ExportViewModel(
     fun range(choice: PeriodChoice = period.value): DateRange = choice.resolve(today(), firstDayOfWeek())
 
     fun update(change: (ExportOptions) -> ExportOptions) {
-        val before = _options.value.level
+        val before = _options.value
         _options.update(change)
-        if (_options.value.level != before) levelChosen = true
-        // A finished export no longer matches the new options
-        if (_result.value !is ExportResult.Working) _result.value = ExportResult.None
+        if (_options.value.level != before.level) levelChosen = true
+        if (_options.value != before) choiceChanged()
     }
 
     fun selectPeriod(choice: PeriodChoice) {
+        val before = range()
         period.value = choice
-        if (_result.value !is ExportResult.Working) _result.value = ExportResult.None
+        if (range() != before) choiceChanged()
+    }
+
+    /** An export no longer matches: a finished one is dropped, a running one starts over. */
+    private fun choiceChanged() {
+        if (_result.value is ExportResult.Working) create() else _result.value = ExportResult.None
     }
 
     /** Creates the PDF for [range] right away, for the weekly reminder. */
