@@ -178,7 +178,7 @@ fun ExportScreen(modifier: Modifier = Modifier) {
             onPickActivities = vm::openPicker,
             onClearFilter = vm::clearFilter,
             onSettings = { change ->
-                scope.launch { if (!container.settingsStore.tryUpdate(change)) snackbar.showSnackbar(settingFailedText) }
+                scope.launch { if (!container.settingsStore.update(change)) snackbar.showSnackbar(settingFailedText) }
             },
             onSelectPeriod = vm::selectPeriod,
             onOptions = vm::update,

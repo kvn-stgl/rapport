@@ -86,6 +86,6 @@ class SettingsStoreTest {
         }
         assertEquals(Settings(), SettingsStore(failing).settings.first())
         assertNull(SettingsStore(failing).readOrNull())
-        assertEquals(false, SettingsStore(failing).tryUpdate { it.copy(compareInReport = false) })
+        assertEquals(false, SettingsStore(failing).update { it.copy(compareInReport = false) })
     }
 }
