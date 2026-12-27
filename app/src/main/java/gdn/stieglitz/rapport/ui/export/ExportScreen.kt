@@ -146,6 +146,7 @@ fun ExportScreen(modifier: Modifier = Modifier) {
     val noAppText = stringResource(R.string.export_no_app)
     val noPrintText = stringResource(R.string.export_no_print)
     val savedText = stringResource(R.string.export_saved)
+    val settingFailedText = stringResource(R.string.settings_save_failed)
     val saveFailedText = stringResource(R.string.export_save_failed)
     LaunchedEffect(saved) {
         val ok = saved ?: return@LaunchedEffect
@@ -176,7 +177,9 @@ fun ExportScreen(modifier: Modifier = Modifier) {
         actions = ExportActions(
             onPickActivities = vm::openPicker,
             onClearFilter = vm::clearFilter,
-            onSettings = { change -> scope.launch { container.settingsStore.update(change) } },
+            onSettings = { change ->
+                scope.launch { if (!container.settingsStore.tryUpdate(change)) snackbar.showSnackbar(settingFailedText) }
+            },
             onSelectPeriod = vm::selectPeriod,
             onOptions = vm::update,
             onCreate = vm::create,
@@ -241,7 +244,7 @@ fun ExportContent(
 ) {
     val fmt = currentFmt()
     val scroll = rememberScrollState()
-    var open by rememberSaveable { mutableStateOf<ExportDialog?>(null) }
+    var open by rememberSaveable(options.resets) { mutableStateOf<ExportDialog?>(null) }
     // The outcome appears above the options: bring it into view
     LaunchedEffect(result) {
         if (result is ExportResult.Done || result is ExportResult.Failed) scroll.animateScrollTo(0)
@@ -358,7 +361,9 @@ private fun filterText(filter: ActivityFilter): String {
     val context = LocalContext.current
     val appNames = remember(context) { AppNames(context.packageManager) }
     val types = filter.types.sortedBy { it.ordinal }.map { stringResource(it.label) }
-    return (types + filter.sources.map(appNames::nameOf).sorted()).joinToString(stringResource(R.string.list_separator))
+    val names = (types + filter.sources.map(appNames::nameOf).sorted()).joinToString(stringResource(R.string.list_separator))
+    // What the period contains is not known before the export, and buildReport drops the rest
+    return names + "\n" + stringResource(R.string.export_filter_hint)
 }
 
 @Composable
@@ -525,8 +530,11 @@ private fun Finished(done: ExportResult.Done, onView: () -> Unit) {
             }
         }
         if (done.pages.isNotEmpty()) {
-            // A tap on a page opens the report in full
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // A tap on a page opens the report in full. Centered as long as all pages fit side by side
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            ) {
                 done.pages.forEachIndexed { i, page ->
                     Image(
                         bitmap = page.asImageBitmap(),

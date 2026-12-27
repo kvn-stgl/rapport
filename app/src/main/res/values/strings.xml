@@ -249,6 +249,8 @@
     <string name="export_comment_hint">Optional, shown below the title of the PDF.</string>
     <string name="export_comment_add">Add</string>
     <string name="export_filter">Filter</string>
+    <string name="export_filter_hint">Selections without a match in the period are ignored.</string>
+    <string name="settings_save_failed">Could not save the setting.</string>
     <string name="export_contents">Contents</string>
     <string name="export_contents_hint_pdf">The settings keep this choice for the next reports. Without the active time, the PDF has no charts either.</string>
     <string name="export_contents_hint_csv">The settings keep this choice for the next reports.</string>

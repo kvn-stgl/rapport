@@ -167,7 +167,10 @@ internal fun MaxHeartRateDialog(value: Int?, onDismiss: () -> Unit, onApply: (In
 
 internal fun isMaxHeartRateInput(text: String) = text.isEmpty() || text.toIntOrNull() in Settings.MAX_HEART_RATE_RANGE
 
-/** Nothing is stored until "Apply", so an unfinished number never counts. */
+/**
+ * Nothing is stored until "Apply", so an unfinished number never counts. Only a [multiline] text is
+ * also kept on back or a tap outside, as it may be long; "Cancel" discards it.
+ */
 @Composable
 internal fun TextDialog(
     title: String,
@@ -186,7 +189,7 @@ internal fun TextDialog(
     val valid = isValid(field.text)
     val focus = remember { FocusRequester() }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (multiline && valid && field.text != value) onApply(field.text) else onDismiss() },
         title = { Text(title) },
         text = {
             // In here, as the dialog composes its content later than this function

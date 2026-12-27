@@ -1,6 +1,7 @@
 package gdn.stieglitz.rapport.data
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
@@ -66,6 +67,15 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
             prefs[REMINDER_DAY] = next.reminder.day.isoDayNumber
             prefs[REMINDER_MINUTE] = next.reminder.time.toSecondOfDay() / 60
         }
+    }
+
+    /** Like [update], but returns false when the file cannot be written, for example because the storage is full. */
+    suspend fun tryUpdate(transform: (Settings) -> Settings): Boolean = try {
+        update(transform)
+        true
+    } catch (e: IOException) {
+        Log.w("Settings", "Saving failed", e)
+        false
     }
 
     private fun Preferences.toSettings() = Settings(

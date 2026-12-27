@@ -125,7 +125,7 @@ class ExportContentTest {
     fun `the filter is named and can be cleared`() {
         filter = ActivityFilter.NONE.toggle(ActivityType.CYCLING).toggle(ActivityType.RUNNING)
         show()
-        compose.onNodeWithText("Running · Cycling").assertExists()
+        compose.onNodeWithText("Running · Cycling", substring = true).assertExists()
         compose.onNodeWithContentDescription("Clear filter").performScrollTo().performClick()
         assertEquals(ActivityFilter.NONE, filter)
         compose.onNodeWithText("Filter").assertDoesNotExist()
@@ -138,6 +138,15 @@ class ExportContentTest {
         inDialog("Compact").performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
         assertEquals(DetailLevel.COMPACT, options.level)
+    }
+
+    @Test
+    fun `a report started by the reminder closes an open dialog`() {
+        show()
+        compose.onNodeWithText("Detail level").performScrollTo().performClick()
+        compose.onNode(isDialog()).assertExists()
+        options = options.copy(resets = 1)
+        compose.onNode(isDialog()).assertDoesNotExist()
     }
 
     @Test

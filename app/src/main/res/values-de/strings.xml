@@ -247,6 +247,8 @@
     <string name="export_comment_hint">Optional, erscheint unter dem Titel des PDFs.</string>
     <string name="export_comment_add">Hinzufügen</string>
     <string name="export_filter">Filter</string>
+    <string name="export_filter_hint">Auswahl ohne Treffer im Zeitraum wird ignoriert.</string>
+    <string name="settings_save_failed">Die Einstellung konnte nicht gespeichert werden.</string>
     <string name="export_contents">Inhalt</string>
     <string name="export_contents_hint_pdf">Die Einstellungen merken sich die Auswahl für die nächsten Berichte. Ohne aktive Zeit entfallen im PDF auch die Diagramme.</string>
     <string name="export_contents_hint_csv">Die Einstellungen merken sich die Auswahl für die nächsten Berichte.</string>
