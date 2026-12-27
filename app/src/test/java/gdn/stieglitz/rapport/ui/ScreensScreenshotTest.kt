@@ -125,6 +125,20 @@ class ScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+de-h2000dp")
+    fun overview_more_types_de() {
+        val activities = listOf(
+            activity("2026-12-07T18:00", 40.minutes, ActivityType.STAIR_CLIMBING),
+            activity("2026-12-08T18:00", 35.minutes, ActivityType.HIIT),
+            activity("2026-12-09T18:00", 50.minutes, ActivityType.WHEELCHAIR, metrics = ActivityMetrics(distanceMeters = 5200.0)),
+            activity("2026-12-12T10:00", 90.minutes, ActivityType.CLIMBING),
+            activity("2026-12-13T10:00", 60.minutes, ActivityType.SKATING, metrics = ActivityMetrics(distanceMeters = 14500.0)),
+        )
+        val summary = summarize(activities, range, BERLIN)
+        capture("overview_more_types_de", content = overview(ready.copy(data = data.copy(summary = summary), summary = summary)))
+    }
+
+    @Test
     fun detail_strength() {
         val gym = week[0]
         capture("detail_strength") {

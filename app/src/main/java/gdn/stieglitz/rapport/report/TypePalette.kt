@@ -22,14 +22,31 @@ object TypePalette {
 
     fun argb(type: ActivityType): Int = when (type) {
         ActivityType.STRENGTH -> INDIGO
-        ActivityType.WALKING, ActivityType.HIKING -> TEAL
+
+        ActivityType.WALKING, ActivityType.HIKING, ActivityType.WHEELCHAIR -> TEAL
+
         ActivityType.RUNNING -> CORAL
+
         ActivityType.CYCLING -> AMBER
-        ActivityType.SWIMMING, ActivityType.ROWING, ActivityType.WATER_SPORTS, ActivityType.WINTER_SPORTS -> SKY
-        ActivityType.WORKOUT, ActivityType.MARTIAL_ARTS -> ROSE
-        ActivityType.ELLIPTICAL -> BROWN
+
+        ActivityType.SWIMMING,
+        ActivityType.ROWING,
+        ActivityType.WATER_SPORTS,
+        ActivityType.WINTER_SPORTS,
+        ActivityType.SKATING,
+        -> SKY
+
+        ActivityType.WORKOUT, ActivityType.HIIT, ActivityType.MARTIAL_ARTS -> ROSE
+
+        ActivityType.ELLIPTICAL, ActivityType.CLIMBING -> BROWN
+
         ActivityType.YOGA, ActivityType.DANCING -> OLIVE
-        ActivityType.BALL_SPORTS, ActivityType.RACKET_SPORTS, ActivityType.OTHER -> SLATE
+
+        ActivityType.STAIR_CLIMBING,
+        ActivityType.BALL_SPORTS,
+        ActivityType.RACKET_SPORTS,
+        ActivityType.OTHER,
+        -> SLATE
     }
 
     /** Colors of heart rate zones 1 to 5 (index 0 = below zone 1). */

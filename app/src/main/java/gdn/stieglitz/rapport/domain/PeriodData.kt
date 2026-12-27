@@ -15,7 +15,7 @@ data class PeriodData(
     val duplicates: Map<String, List<Activity>> = emptyMap(),
 )
 
-private val walkLike = setOf(ActivityType.WALKING, ActivityType.RUNNING, ActivityType.HIKING)
+private val walkLike = setOf(ActivityType.WALKING, ActivityType.RUNNING, ActivityType.HIKING, ActivityType.WHEELCHAIR)
 
 /** Reads, deduplicates and summarizes the activities of [range]. */
 suspend fun loadPeriod(source: ActivitySource, range: DateRange, zone: TimeZone): PeriodData {

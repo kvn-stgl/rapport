@@ -5,6 +5,7 @@ All notable changes. Versions follow `vX.Y.Z` tags; see the README for how relea
 ## 0.7.1 (2026-12-27)
 
 - Elliptical is now an activity type of its own, with its own icon and color, in the overview, the filter, PDF and CSV. It was shown as "Workout" before.
+- More activity types of their own: wheelchair (was "Walking"), climbing (was "Hiking"), stair climbing, HIIT and boot camp (were "Workout"), skating (was "Other").
 
 ## 0.7.0 (2026-12-27)
 
